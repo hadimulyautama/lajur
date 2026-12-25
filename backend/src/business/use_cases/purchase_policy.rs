@@ -32,6 +32,22 @@ impl<R:crate::business::ports::purchase_policy::PurchaseDefaultsRepository> Purc
  pub async fn apply_defaults(&self,a:&Actor,p:DefaultCommand)->Result<DefaultReceipt,Failure>{let p=validate_defaults(a,p)?;self.0.apply_defaults(a,&p).await}
 }
 
+pub fn validate_credit_default(actor:&Actor,p:CreditDefaultCommand)->Result<ValidatedCreditDefault,Failure>{
+ authority::require_company_admin(actor,&p.company_id)?;
+ if p.request_id==p.company_id||p.request_id==actor.id{return Err(Failure::invalid("request_id","Gunakan identitas permintaan baru."))}
+ if p.base_revision>=1_000_000{return Err(Failure::invalid("base_revision","Versi pemetaan tidak dapat diperbarui."))}
+ for (v,field,max) in [(&p.credit_account,"credit_account",64),(&p.reason,"reason",240)] {
+  text(v,max,true,field)?;
+  if v.trim()!=v||v.chars().any(char::is_control){return Err(Failure::invalid(field,"Isi tanpa spasi tepi atau karakter kontrol."))}
+ }
+ // The account itself is judged by the canonical metadata writer.
+ Ok(ValidatedCreditDefault(p))
+}
+impl<R:crate::business::ports::purchase_policy::SupplierCreditDefaultRepository> PurchasePolicy<R>{
+ pub async fn read_credit_default(&self,a:&Actor)->Result<CreditDefault,Failure>{authority::require_company_admin(a,&a.company)?;self.0.read_credit_default(a).await}
+ pub async fn apply_credit_default(&self,a:&Actor,p:CreditDefaultCommand)->Result<DefaultReceipt,Failure>{let p=validate_credit_default(a,p)?;self.0.apply_credit_default(a,&p).await}
+}
+
 #[cfg(test)]mod defaults443_tests {
  use super::*;
  fn id(s:&str)->Id{Id::parse(s,"id").unwrap()}
@@ -47,6 +63,20 @@ impl<R:crate::business::ports::purchase_policy::PurchaseDefaultsRepository> Purc
   let mut p=command();p.request_id=actor().id;assert!(validate_defaults(&actor(),p).is_err());
   let mut p=command();p.base_revision=1_000_000;assert!(validate_defaults(&actor(),p).is_err());
   let mut p=command();p.advance_account=" 1410".into();assert!(validate_defaults(&actor(),p).is_err());
+ }
+ fn credit()->CreditDefaultCommand{CreditDefaultCommand{company_id:actor().company,request_id:command().request_id,kind:CreditDefaultKind::SupplierCreditDefault,base_revision:0,credit_account:"1190".into(),reason:"Akun kredit retur".into()}}
+ #[test]fn credit_default_requires_admin_scope_and_bounded_input(){
+  assert!(validate_credit_default(&actor(),credit()).is_ok());
+  let mut a=actor();a.company_admin=false;assert_eq!(validate_credit_default(&a,credit()).err().unwrap().code,"forbidden");
+  let mut p=credit();p.request_id=actor().company;assert!(validate_credit_default(&actor(),p).is_err());
+  let mut p=credit();p.base_revision=1_000_000;assert!(validate_credit_default(&actor(),p).is_err());
+  for bad in [""," 1190","11\n90"]{let mut p=credit();p.credit_account=bad.into();assert!(validate_credit_default(&actor(),p).is_err());}
+ }
+ #[cfg(feature="channel")]
+ #[test]fn credit_default_wire_is_closed(){
+  let value=serde_json::to_value(credit()).unwrap();assert_eq!(value["kind"],"supplier_credit_default");
+  assert!(serde_json::from_value::<DefaultCommand>(value.clone()).is_err());
+  let mut forged=value;forged["actor_id"]=serde_json::json!(actor().id);assert!(serde_json::from_value::<CreditDefaultCommand>(forged).is_err());
  }
  #[cfg(feature="channel")]
  #[test]fn defaults443_wire_rejects_authority_and_unknown_fields(){

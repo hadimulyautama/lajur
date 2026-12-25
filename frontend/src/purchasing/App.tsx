@@ -19,6 +19,7 @@ import {ChoiceAccessChanged,type LoadChoices} from '../components/SearchSelect';
 import {DocumentForm} from './DocumentForm';
 import {openSources} from './openSources';
 import {readDefaults} from '../settings/defaultsApi';
+import {readCredit} from '../settings/creditDefaultApi';
 import {ApiError,accessChanged,amount,call,date,forget,pending,rupiah,scope,type Kind,type Pending,type InvalidPending,type Schema,type Session,type Stored} from './api';
 import '../receiving/receiving.scss';
 const labels:Record<Kind,string>={invoice:'Tagihan',return:'Retur',refund:'Refund'};
@@ -77,7 +78,7 @@ function Editor({session,onUncertain,onAccessLost}:{session:Session;onUncertain:
  const source=useQuery({queryKey:['purchasing',...scope(session),'source',kind,parentId],queryFn:({signal})=>call<Schema['PurchaseSource']>('/sources/'+parentId+'?'+new URLSearchParams({kind:kind!}),session,signal),enabled:!!kind&&!!parentId&&!editing,refetchOnWindowFocus:false,refetchOnReconnect:false});
  if(source.data&&!source.isFetching)sourceReady.current=true;
  // Only a convenience: without a mapping, or without its read right, the field starts empty.
- const mapping=useQuery({queryKey:['purchasing',...scope(session),'default-accounts'],queryFn:({signal})=>readDefaults(session,signal),enabled:kind==='invoice'&&!id,retry:false,refetchOnWindowFocus:false,refetchOnReconnect:false});
+ const mapping=useQuery({queryKey:['purchasing',...scope(session),'default-accounts',kind],queryFn:async({signal})=>{if(kind==='invoice')return (await readDefaults(session,signal)).purchase_defaults?.payable_account??null;const credit=await readCredit(session,signal);return credit.valid?credit.account:null;},enabled:(kind==='invoice'||kind==='return')&&!id,retry:false,refetchOnWindowFocus:false,refetchOnReconnect:false});
  const error=detail.error??source.error;useEffect(()=>{if(accessChanged(error))onAccessLost();},[error]);
  if(id&&(!detail.data||!detailReady.current))return <State error={detail.error} retry={()=>void detail.refetch()}/>;
  if(!kind)return <State error={new Error('Jenis transaksi tidak tersedia.')}/>;
@@ -92,7 +93,7 @@ function Editor({session,onUncertain,onAccessLost}:{session:Session;onUncertain:
  const origin=returnOrigin(location.pathname,location.search);
  const loadAccounts:LoadChoices=async(q,page,signal)=>{try{return await call<Schema['ChoicePage']>('/choices?'+new URLSearchParams({kind:kind==='invoice'?'payable_account':kind==='return'?'vendor_credit_account':'cash_account',q,page:String(page)}),session,signal);}catch(e){if(accessChanged(e)){onAccessLost();throw new ChoiceAccessChanged();}throw e;}};
  const loadGainAccounts:LoadChoices=async(q,page,signal)=>{try{return await call<Schema['ChoicePage']>('/choices?'+new URLSearchParams({kind:'asset_gain_account',q,page:String(page)}),session,signal);}catch(e){if(accessChanged(e)){onAccessLost();throw new ChoiceAccessChanged();}throw e;}};
- return <DocumentForm key={[id,mode,selected.document_id,selected.version_id,detail.data?.document.revision].join(':')} session={session} kind={kind} source={selected} stored={editing?detail.data!.document:undefined} action={action} initial={initial} defaultAccount={mapping.data?.purchase_defaults?.payable_account} loadAccounts={loadAccounts} loadGainAccounts={loadGainAccounts} onUncertain={onUncertain} onAccessLost={onAccessLost}
+ return <DocumentForm key={[id,mode,selected.document_id,selected.version_id,detail.data?.document.revision].join(':')} session={session} kind={kind} source={selected} stored={editing?detail.data!.document:undefined} action={action} initial={initial} defaultAccount={mapping.data??undefined} loadAccounts={loadAccounts} loadGainAccounts={loadGainAccounts} onUncertain={onUncertain} onAccessLost={onAccessLost}
   onCancel={()=>origin?window.location.assign(origin):navigate(id?'/dokumen/'+id:returnPath(location.state?.returnTo,'/sumber/'+kind),{state:location.state})} onApplied={ack=>{refreshApplied(session,ack.document_id);navigate('/dokumen/'+ack.document_id,{replace:true,state:location.state});}}/>;
 }
 function History({session,id,onAccessLost}:{session:Session;id:string;onAccessLost:()=>void}){

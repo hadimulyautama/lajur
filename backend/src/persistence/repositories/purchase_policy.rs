@@ -22,3 +22,21 @@ impl crate::business::ports::purchase_policy::PurchaseDefaultsRepository for Rep
   })
  }
 }
+
+impl crate::business::ports::purchase_policy::SupplierCreditDefaultRepository for Repository{
+ fn read_credit_default<'a>(&'a self,a:&'a Actor)->Operation<'a,CreditDefault>{
+  Box::pin(async move{
+   let r:CreditDefault=self.dao.call(&self.identity,&self.guard,a,Rpc::SupplierCreditDefaultRead,None,serde_json::json!({})).await?;
+   if r.company_id!=a.company||r.revision>1_000_000||(r.revision==0)!=r.account.is_none()||(r.valid&&r.account.is_none()){return Err(unavailable())}
+   Ok(r)
+  })
+ }
+ fn apply_credit_default<'a>(&'a self,a:&'a Actor,p:&'a ValidatedCreditDefault)->Operation<'a,DefaultReceipt>{
+  Box::pin(async move{
+   let command=p.command();
+   let r:DefaultReceipt=self.dao.call(&self.identity,&self.guard,a,Rpc::SupplierCreditDefaultApply,None,serde_json::to_value(command).map_err(|_|unavailable())?).await?;
+   if r.company_id!=a.company||r.request_id!=command.request_id||r.revision!=command.base_revision+1{return Err(unavailable())}
+   Ok(r)
+  })
+ }
+}

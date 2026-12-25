@@ -27,5 +27,13 @@ impl Validated {pub fn command(&self)->&Command{&self.0}}
 pub enum DefaultKind { #[cfg_attr(feature="channel",serde(rename="purchase_defaults"))] PurchaseDefaults }
 dto!(DefaultCommand {company_id:Id,request_id:Id,kind:DefaultKind,base_revision:u32,advance_account:String,payable_account:String,reason:String});
 dto!(DefaultReceipt {company_id:Id,request_id:Id,revision:u32});
+// Optional company default for the supplier credit account of a purchase return.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+pub enum CreditDefaultKind { #[cfg_attr(feature="channel",serde(rename="supplier_credit_default"))] SupplierCreditDefault }
+dto!(CreditDefault {company_id:Id,revision:u32,account:Option<super::reads::Choice>,valid:bool});
+dto!(CreditDefaultCommand {company_id:Id,request_id:Id,kind:CreditDefaultKind,base_revision:u32,credit_account:String,reason:String});
+pub struct ValidatedCreditDefault(pub(crate) CreditDefaultCommand);
+impl ValidatedCreditDefault {pub fn command(&self)->&CreditDefaultCommand{&self.0}}
 pub struct ValidatedDefaults(pub(crate) DefaultCommand);
 impl ValidatedDefaults {pub fn command(&self)->&DefaultCommand{&self.0}}

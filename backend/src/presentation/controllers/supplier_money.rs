@@ -53,6 +53,12 @@ pub async fn purchase_defaults(s:Inject<Services>,r:Request)->Response{
  direct_read(s,r,crate::business::models::direct_goods_money::ReadKind::Defaults).await
 }
 
+pub async fn supplier_credit_default(s:Inject<Services>,r:Request)->Response {
+ let ctx=match context(&r){Ok(v)=>v,Err(e)=>return error_response(e,None)};
+ if r.uri().query().is_some(){return error_response(Failure::invalid("filter","Pengaturan memakai perusahaan pada sesi."),None)}
+ let(actor,case)=s.scope_purchase_policy(ctx);
+ match case.read_credit_default(&actor).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,None)}
+}
 pub async fn purchase_policy(s:Inject<Services>,r:Request)->Response {
  let ctx=match context(&r){Ok(v)=>v,Err(e)=>return error_response(e,None)};
  if r.uri().query().is_some(){return error_response(Failure::invalid("filter","Pengaturan memakai perusahaan pada sesi."),None)}
@@ -70,6 +76,7 @@ pub async fn purchase_policy_status(s:Inject<Services>,Params(id):Params<String>
 #[serde(untagged)]
 enum MoneyCommand {
  Defaults(crate::business::models::purchase_policy::DefaultCommand),
+ CreditDefault(crate::business::models::purchase_policy::CreditDefaultCommand),
  Policy(crate::business::models::purchase_policy::Command),
  Legacy(Command),
  Direct(crate::business::models::direct_goods_money::Command),
@@ -83,6 +90,12 @@ async fn command(s:Inject<Services>,r:Request,operation:u8)->Response {
    if operation!=1{return error_response(Failure::invalid("kind","Pemetaan akun hanya memakai Simpan."),Some(&key))}
    let(actor,case)=s.scope_purchase_policy(ctx);
    match case.apply_defaults(&actor,p).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&key))}
+  }
+  MoneyCommand::CreditDefault(p)=>{
+   let key=p.request_id.clone();
+   if operation!=1{return error_response(Failure::invalid("kind","Pemetaan akun hanya memakai Simpan."),Some(&key))}
+   let(actor,case)=s.scope_purchase_policy(ctx);
+   match case.apply_credit_default(&actor,p).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&key))}
   }
   MoneyCommand::Policy(p)=>{
    let key=p.request_id.clone();

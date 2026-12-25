@@ -16,6 +16,8 @@ async def advances(request:Request):return await proxy(request,'/advances',SUPPL
 async def direct_goods_advances(request:Request):return await proxy(request,'/direct-goods-advances',SUPPLIER_MONEY)
 @router.get(PREFIX+'/purchase-defaults')
 async def purchase_defaults(request:Request):return await proxy(request,'/purchase-defaults',SUPPLIER_MONEY)
+@router.get(PREFIX+'/supplier-credit-default')
+async def supplier_credit_default(request:Request):return await proxy(request,'/supplier-credit-default',SUPPLIER_MONEY)
 @router.get(PREFIX+'/invoices')
 async def invoices(request:Request):return await proxy(request,'/invoices',SUPPLIER_MONEY)
 @router.get(PREFIX+'/suppliers')
