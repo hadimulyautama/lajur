@@ -137,6 +137,13 @@ def dashboard_markup():
     script,styles,_=value
     return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
 
+def purchase_documents_markup():
+    # Every goods-purchasing tab shares one workspace bundle.
+    value=artifact('src/purchasing/main.tsx')
+    if value is None:return ''
+    script,styles,_=value
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
+
 def purchase_entry_markup():
     value=artifact('src/purchasing-entry/main.tsx')
     if value is None:return ''

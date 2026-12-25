@@ -72,7 +72,7 @@ def _render_form(request,active,ident,values,record=None,*,source=None,**kwargs)
 
 
 @router.get(domain.BASE)
-def listing(request:Request,tab:str='penawaran',q:str='',status:str='semua'):
+def listing(request:Request,tab:str='penawaran',q:str='',status:str='semua',native:str=''):
     if not request.query_params:
         from . import purchase_entry221 as entry
         active=web._session(request)
@@ -87,6 +87,11 @@ def listing(request:Request,tab:str='penawaran',q:str='',status:str='semua'):
         return RedirectResponse('/pembelian/tagihan',303)
     active=active_session(request)
     if tab not in('penawaran','pemesanan')or len(q)>160 or status not in('semua',*domain.STATES):raise HTTPException(422,'Filter Pembelian tidak sah.')
+    if native!='1':
+        from .purchase_documents_web import shell
+        page=shell(tab,active)
+        if page is not None:return page
+    # Without the compiled workspace, or on request, the native list still works.
     kind='penawaran'if tab=='penawaran'else'pesanan';number=list_page();count=size();headers=('Nomor','Pemasok','Tanggal','Nilai komersial','Status')
     fixed=view.STYLE+view.nav(tab)+view.listing_actions(kind)+'<form method="get">'+view.hidden('tab',tab)+'<label>Cari nomor, pemasok atau barang<input name="q" maxlength="160" value="'+view.h(q)+'"></label><label>Status<select name="status">'+''.join('<option value="'+view.h(key)+'"'+(' selected'if key==status else'')+'>'+view.h(label)+'</option>'for key,label in(('semua','Semua status'),*domain.STATES.items()))+'</select></label><button>Tampilkan</button></form>'
     def load():

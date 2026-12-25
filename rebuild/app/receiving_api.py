@@ -38,9 +38,10 @@ CLOSING_PREVIEW=EndpointProfile('/api/v1/accounting/closing-preview','LAJUR_CLOS
 PERIOD_CONTROL=EndpointProfile('/api/v1/accounting/period-control','LAJUR_PERIOD_CONTROL_ENABLED','LAJUR_PERIOD_CONTROL_POSTING','Tutup Buku')
 ASSET_ADJUSTMENT=EndpointProfile('/api/v1/assets/adjustments','LAJUR_ASSET_ADJUSTMENT76_ENABLED','LAJUR_ASSET_ADJUSTMENT76_POSTING','Penyesuaian Aset')
 CANONICAL_REPORTS=EndpointProfile('/api/v1/accounting/reports','LAJUR_REPORTS76_ENABLED','LAJUR_POSTING_ENABLED','Laporan Keuangan')
+PURCHASE_DOCUMENTS=EndpointProfile('/api/v1/purchasing/documents','LAJUR_ASET_TETAP_ENABLED','LAJUR_POSTING_ENABLED','Penawaran dan Pemesanan')
 
 def writable(profile):
-    if profile in(CLOSING_PREVIEW,CANONICAL_REPORTS):return False
+    if profile in(CLOSING_PREVIEW,CANONICAL_REPORTS,PURCHASE_DOCUMENTS):return False
     return os.environ.get('LAJUR_POSTING_ENABLED')=='1'and os.environ.get(profile.posting_env)=='1'
 
 def error(code,message,status,*,field='',request_id=None):
@@ -118,7 +119,7 @@ def _dispatch(request,suffix,body,profile=RECEIVING):
     if not _budget.acquire(blocking=False):return error('unavailable','Penerimaan sedang sibuk. Coba lagi.',503)
     try:
         active=web._session(request)
-        if profile not in(RECEIVING,PURCHASING,ADVANCES,SUPPLIER_MONEY,LOT_CONVERSION,SALES_RETURN,CLOSING_PREVIEW,PERIOD_CONTROL,ASSET_ADJUSTMENT,CANONICAL_REPORTS):return error('forbidden','Kanal transaksi tidak tersedia.',403)
+        if profile not in(RECEIVING,PURCHASING,ADVANCES,SUPPLIER_MONEY,LOT_CONVERSION,SALES_RETURN,CLOSING_PREVIEW,PERIOD_CONTROL,ASSET_ADJUSTMENT,CANONICAL_REPORTS,PURCHASE_DOCUMENTS):return error('forbidden','Kanal transaksi tidak tersedia.',403)
         if os.environ.get(profile.enabled_env)!='1':
             return error('unavailable',profile.label+' belum diaktifkan.',503)
         if writing and not writable(profile):return error('forbidden','Pencatatan transaksi sedang dinonaktifkan.',403)
@@ -180,7 +181,7 @@ async def proxy(request,suffix,profile=RECEIVING):
 def _bootstrap(request,profile=RECEIVING):
     try:
         active=web._session(request)
-        if profile not in(RECEIVING,PURCHASING,ADVANCES,SUPPLIER_MONEY,LOT_CONVERSION,SALES_RETURN,CLOSING_PREVIEW,PERIOD_CONTROL,ASSET_ADJUSTMENT,CANONICAL_REPORTS):return error('forbidden','Kanal transaksi tidak tersedia.',403)
+        if profile not in(RECEIVING,PURCHASING,ADVANCES,SUPPLIER_MONEY,LOT_CONVERSION,SALES_RETURN,CLOSING_PREVIEW,PERIOD_CONTROL,ASSET_ADJUSTMENT,CANONICAL_REPORTS,PURCHASE_DOCUMENTS):return error('forbidden','Kanal transaksi tidak tersedia.',403)
         if os.environ.get(profile.enabled_env)!='1':return error('unavailable',profile.label+' belum diaktifkan.',503)
         if profile is LOT_CONVERSION and request.headers.getlist('x-lajur-company')!=[str(active[1])]:return error('conflict','Perusahaan telah berubah. Buka kembali halaman.',409,field='company_id')
         resolved=resolve(request,active)

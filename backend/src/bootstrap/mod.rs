@@ -95,6 +95,10 @@ impl Services {
         let(actor,identity,guard)=self.context_parts(context);
         (actor,crate::business::use_cases::canonical_reports::CanonicalReports(crate::persistence::repositories::canonical_reports::Repository::new(Arc::clone(&self.dao),identity,guard)))
     }
+    pub fn scope_purchase_documents(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::purchase_documents::PurchaseDocuments<crate::persistence::repositories::purchase_documents::Repository>){
+        let(actor,identity,guard)=self.context_parts(context);
+        (actor,crate::business::use_cases::purchase_documents::PurchaseDocuments(crate::persistence::repositories::purchase_documents::Repository::new(Arc::clone(&self.dao),identity,guard)))
+    }
     pub fn scope_direct_goods_money(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::direct_goods_money::DirectGoodsMoney<crate::persistence::repositories::direct_goods_money::Repository>,Day) {
         let(actor,identity,guard)=self.context_parts(context);
         let repository=crate::persistence::repositories::direct_goods_money::Repository::new(Arc::clone(&self.dao),identity,guard);
@@ -160,6 +164,7 @@ pub fn configure(database: Arc<Database>, verifier: Arc<Verifier>) -> Applicatio
             routes.api(endpoints::period_control::register);
             routes.api(endpoints::asset_adjustment::register);
             routes.api(endpoints::canonical_reports::register);
+            routes.api(endpoints::purchase_documents::register);
             routes.health("/up");
         })
 }

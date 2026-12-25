@@ -1,0 +1,36 @@
+use crate::business::{
+    models::{
+        Actor,
+        purchase_documents::{Query, Snapshot},
+    },
+    ports::{Operation, purchase_documents::PurchaseDocumentsRepository},
+};
+use crate::persistence::dao::receiving::{Dao, DbIdentity, Rpc, StartGuard};
+use serde_json::json;
+use std::sync::Arc;
+pub struct Repository {
+    dao: Arc<Dao>,
+    identity: DbIdentity,
+    guard: StartGuard,
+}
+impl Repository {
+    pub(crate) fn new(dao: Arc<Dao>, identity: DbIdentity, guard: StartGuard) -> Self {
+        Self { dao, identity, guard }
+    }
+}
+impl PurchaseDocumentsRepository for Repository {
+    fn list<'a>(&'a self, actor: &'a Actor, query: &'a Query) -> Operation<'a, Snapshot> {
+        Box::pin(async move {
+            self.dao
+                .call(
+                    &self.identity,
+                    &self.guard,
+                    actor,
+                    Rpc::PurchaseDocumentsRead,
+                    None,
+                    json!({"kind":query.kind.as_str(),"q":query.q,"status":query.status.as_str(),"page":query.page,"per_page":query.per_page}),
+                )
+                .await
+        })
+    }
+}

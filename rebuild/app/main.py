@@ -412,6 +412,8 @@ def health():
     return PlainTextResponse('ok', headers={'Cache-Control': 'no-store'})
 
 # Private read-only preview; no /laporan host, sidebar or closing writer.
+from .purchase_documents_web import router as purchase_documents_router
+app.include_router(purchase_documents_router)
 from .closing_preview_web import router as closing_preview_router
 app.include_router(closing_preview_router)
 from .period_control_web import router as period_control_router

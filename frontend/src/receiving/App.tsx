@@ -5,7 +5,8 @@ import {LoadingStatus} from '../components/LoadingStatus';
 import {RecoveryHold,missingRecovery} from '../components/RecoveryHold';
 import {Fragment,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {QueryClient,QueryClientProvider,useInfiniteQuery,useQuery} from '@tanstack/react-query';
-import {createBrowserRouter,RouterProvider,Link,Route,Routes,useNavigate,useParams,useSearchParams,useLocation} from 'react-router-dom';
+import {useWorkspaceRouter} from '../purchasing/workspace-router';
+import {RouterProvider,Link,Route,Routes,useNavigate,useParams,useSearchParams,useLocation} from 'react-router-dom';
 import {ApiError,request,scope,pending,pendingKey,forget,date,rupiah,returnPath,type Schema,type Session,type Pending,type InvalidPending} from './api';
 import {ReceiptForm} from './ReceiptForm';
 import {call as settlementRead,type Schema as SettlementSchema} from '../purchasing/api';
@@ -116,5 +117,4 @@ export function Application(){
  if(changed||bootstrap.error instanceof ApiError&&[401,403].includes(bootstrap.error.status))return <div className="receiving-app"><div role="alert">Sesi atau perusahaan berubah. Buka kembali halaman.<button type="button" onClick={()=>window.location.reload()}>Muat ulang</button></div></div>;
  return <div className="receiving-app"><Workspace key={pendingKey(session)} session={session}/></div>;
 }
-const router=createBrowserRouter([{path:"*",element:<Application/>}],{basename:"/pembelian/penerimaan"});
-export function ReceivingRoot(){return <QueryClientProvider client={client}><RouterProvider router={router}/></QueryClientProvider>;}
+export function ReceivingRoot(){const router=useWorkspaceRouter(<Application/>,'/pembelian/penerimaan');return <QueryClientProvider client={client}><RouterProvider router={router}/></QueryClientProvider>;}

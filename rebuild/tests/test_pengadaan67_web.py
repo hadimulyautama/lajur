@@ -105,7 +105,7 @@ class ProcurementRoutes(unittest.TestCase):
     def test_listing_provides_fixed_filter_and_skeleton_before_data_loader(self):
         self.request.query_params=QueryParams('tab=penawaran&q=Gabah')
         with patch.object(route.web,'_stream_page',side_effect=lambda title,active,request,load,skeleton,**kw:dict(load=load,skeleton=skeleton,**kw)),patch.object(domain,'listing')as listing:
-            result=route.listing(self.request,tab='penawaran',q='Gabah');listing.assert_not_called()
+            result=route.listing(self.request,tab='penawaran',q='Gabah',native='1');listing.assert_not_called()
         self.assertIn('name="q"',result['fixed']);self.assertIn('Memuat daftar',result['skeleton']);self.assertEqual(self.contexts,[])
     def test_root_without_selected_company_is_controlled_before_rendering(self):
         choices=[dict(id='inventory',read=True,href='/pembelian?tab=penawaran',label='Barang Persediaan',description='Fixture')]

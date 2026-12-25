@@ -11,7 +11,8 @@ import {SupplierMoneyApplication} from '../supplier-money/App';
 import {AdvancesApplication,InvoiceAdvanceAction} from '../advances/App';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {QueryClient,QueryClientProvider,useInfiniteQuery,useQuery} from '@tanstack/react-query';
-import {createBrowserRouter,RouterProvider,Link,Routes,Route,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
+import {useWorkspaceRouter} from './workspace-router';
+import {RouterProvider,Link,Routes,Route,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
 import {PagedTransactions,useMobileList,useAppendObserver,type TransactionRow} from '../components/PagedTransactions';
 import {ChoiceAccessChanged,type LoadChoices} from '../components/SearchSelect';
 import {DocumentForm} from './DocumentForm';
@@ -154,5 +155,4 @@ export function PurchasingApplication(){
  const session=bootstrap.data??first.current;if(session.actor_id!==first.current.actor_id||session.company_id!==first.current.company_id||accessChanged(bootstrap.error))return <div className="receiving-app"><State error={new Error('Sesi atau perusahaan berubah. Muat ulang halaman untuk melanjutkan.')}/><button onClick={()=>location.reload()}>Muat ulang</button></div>;
  return <div className="receiving-app"><Workspace key={scope(session).join(':')} session={session}/></div>;
 }
-const router=createBrowserRouter([{path:'*',element:<PurchasingApplication/>}],{basename:'/pembelian/penyelesaian'});
-export function PurchasingRoot(){return <QueryClientProvider client={client}><RouterProvider router={router}/></QueryClientProvider>;}
+export function PurchasingRoot(){const router=useWorkspaceRouter(<PurchasingApplication/>,'/pembelian/penyelesaian');return <QueryClientProvider client={client}><RouterProvider router={router}/></QueryClientProvider>;}

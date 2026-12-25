@@ -3,6 +3,7 @@
  * detail query and its returned ID, never from URL hints or guessed UUIDs.
  */
 export type PurchaseStage = 'penawaran' | 'pemesanan' | 'penerimaan' | 'tagihan' | 'retur' | 'pembayaran' | 'utang';
+export type PurchaseFamily = 'receiving' | 'purchasing' | 'documents';
 export type NavigationIdentity = {actor_id: string; company_id: string};
 export type DocumentEvidence = NavigationIdentity & {document_id: string; kind: unknown};
 const uuid = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
@@ -18,8 +19,9 @@ export function documentStage(kind: unknown): PurchaseStage | null {
   return null;
 }
 
-export function purchaseStage(family: 'receiving' | 'purchasing', pathname: string, identity?: NavigationIdentity, document?: DocumentEvidence): PurchaseStage | null {
+export function purchaseStage(family: PurchaseFamily, pathname: string, identity?: NavigationIdentity, document?: DocumentEvidence): PurchaseStage | null {
   if (family === 'receiving') return receiptPath.test(pathname) ? 'penerimaan' : null;
+  if (family === 'documents') return pathname === '/penawaran' ? 'penawaran' : pathname === '/pemesanan' ? 'pemesanan' : null;
   if (family !== 'purchasing') return null;
   if (new RegExp('^/baru/asset_receipt/'+uuid+'$').test(pathname)) return 'penerimaan';
   if (pathname === '/' || pathname === '/tagihan') return 'tagihan';
@@ -37,7 +39,7 @@ export function purchaseStage(family: 'receiving' | 'purchasing', pathname: stri
  * destination is unavailable, retain the authorized order parent. With no such
  * parent, the shell must show the DP breadcrumb without inventing a link.
  */
-export function visiblePurchaseStage(family: 'receiving' | 'purchasing', pathname: string, allowed: ReadonlySet<PurchaseStage>, identity?: NavigationIdentity, document?: DocumentEvidence): PurchaseStage | null {
+export function visiblePurchaseStage(family: PurchaseFamily, pathname: string, allowed: ReadonlySet<PurchaseStage>, identity?: NavigationIdentity, document?: DocumentEvidence): PurchaseStage | null {
   const stage = purchaseStage(family, pathname, identity, document);
   if (stage && allowed.has(stage)) return stage;
   if (family === 'purchasing' && advancePath.test(pathname) && allowed.has('pemesanan')) return 'pemesanan';

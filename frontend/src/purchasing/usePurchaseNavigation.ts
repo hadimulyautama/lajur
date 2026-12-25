@@ -1,10 +1,10 @@
 import {useLayoutEffect} from 'react';
-import {visiblePurchaseStage,type PurchaseStage,type NavigationIdentity,type DocumentEvidence} from './purchase-stage';
+import {visiblePurchaseStage,type PurchaseStage,type PurchaseFamily,type NavigationIdentity,type DocumentEvidence} from './purchase-stage';
 import {usePurchaseShellGuard} from './usePurchaseShellGuard';
 
 /** Enhances the server registry. It neither fetches data nor invents links. */
 export function usePurchaseNavigation({family,pathname,identity,evidence,back,blocked=false}:{
-  family:'receiving'|'purchasing';pathname:string;identity:NavigationIdentity;
+  family:PurchaseFamily;pathname:string;identity:NavigationIdentity;
   evidence?:DocumentEvidence;back:string;blocked?:boolean;
 }){
   usePurchaseShellGuard(blocked);
