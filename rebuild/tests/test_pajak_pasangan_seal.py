@@ -94,6 +94,8 @@ class PairSeal(unittest.TestCase):
         self.assertEqual(login.catalog_row(c,QUERY),(True,True,False))
         self.assertNotIn(QUERY.replace(login.TOKEN,login.COMPANY),c.calls)
     def test_source_tamper_blocks_pinned_contract(self):
+        # A process that starts from tampered files has proven nothing yet.
+        pair.pinned.forget()
         with patch.object(pair,'SYSTEM_AFTER',financial.SYSTEM_AFTER):self.assertFalse(pair.pinned())
         with patch.object(pair,'SYSTEM_QUERY_SHA','0'*64):self.assertFalse(pair.pinned())
     def test_public_getter_has_no_direct_registry_or_write_queries(self):

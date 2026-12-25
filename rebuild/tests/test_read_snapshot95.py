@@ -71,12 +71,35 @@ class Contract(unittest.TestCase):
    self.assertTrue(f.ready(c));n=len(raw.calls)
    self.assertEqual(c.execute(sql).fetchone(),(123,));self.assertEqual(c.execute(sql).fetchone(),(123,))
    self.assertTrue(f.ready(c));self.assertEqual(len(raw.calls),n+2)
- def test_cursor_transaction_commit_rollback_and_close_escape_clears_and_disables(self):
-  for method in ['cursor','transaction','commit','rollback','close']:
+ def test_cursor_commit_rollback_and_close_escape_clears_and_disables(self):
+  for method in ['commit','rollback','close']:
    raw=Raw()
    with ReadSnapshot(raw)as c:
     self.assertTrue(f.ready(c));getattr(c,method)()
     self.assertEqual(c.rows,{});self.assertFalse(c._reusable)
+ def test_cursor_keeps_reuse_for_plain_reads_only(self):
+  for use,kept in((lambda c:c.execute('SELECT 7').fetchall(),True),(lambda c:c.execute("SET LOCAL lock_timeout='500ms'"),True),(lambda c:c.execute("SET ROLE other"),False),(lambda c:c.execute('SELECT 1; COMMIT'),False),(lambda c:c.execute("SELECT set_config('a','b',true)"),False),(lambda c:c.executemany,False)):
+   raw=Raw();inner=SimpleNamespace(execute=lambda q,p=None:None,fetchall=lambda:[],executemany=None);raw.cursor=lambda **kw:inner
+   with ReadSnapshot(raw)as c:
+    c.rows[('verified','null')]=(True,);use(c.cursor(row_factory=dict));self.assertEqual(c._reusable,kept)
+  raw=Raw();raw.cursor=lambda *a,**kw:object()
+  with ReadSnapshot(raw)as c:c.cursor(name='export');self.assertFalse(c._reusable)
+ def test_failed_savepoint_returns_to_the_verified_metadata_of_the_same_snapshot(self):
+  for lost in (False,True):
+   raw=Raw()
+   class Savepoint:
+    def __enter__(self):return self
+    def __exit__(self,*args):
+     if lost:raw.info.transaction_status=TransactionStatus.IDLE
+     return False
+   raw.transaction=lambda:Savepoint()
+   with ReadSnapshot(raw)as c:
+    c.rows[('verified','null')]=(True,)
+    with self.assertRaises(ValueError):
+     with c.transaction():
+      c._invalidate(permanent=True);raise ValueError('Preview refused')
+    self.assertEqual((c._reusable,bool(c.rows)),(not lost,not lost))
+   raw.info.transaction_status=TransactionStatus.INTRANS
  def test_outside_context_does_not_cache(self):
   raw=Raw();c=ReadSnapshot(raw);self.assertTrue(f.ready(c));n=len(raw.calls)
   self.assertTrue(f.ready(c));self.assertEqual(len(raw.calls),2*n);self.assertEqual(c.rows,{})

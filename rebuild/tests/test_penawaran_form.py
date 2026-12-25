@@ -293,7 +293,7 @@ class QuoteHttpBoundary(unittest.TestCase):
         self.assertEqual(self.conn.writers()[0][1][3:5], ('hapus', 'dihapus'))
 
     def test_list_fetches_only_requested_window_plus_continuation_sentinel(self):
-        response = self.client.get(domain.BASE + '?per_page=20&page=3')
+        response = self.client.get(domain.BASE + '?native=1&per_page=20&page=3')
         self.assertEqual(response.status_code, 200)
         calls = [call for call in self.conn.calls if 'LIMIT %s OFFSET %s' in call[0]]
         self.assertEqual(len(calls), 1)

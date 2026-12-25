@@ -14,6 +14,62 @@ def _checks():
     return checks() + public_checks()
 
 
+def _harmless(query):
+    """An ordinary read, or a deadline that ends with this transaction."""
+    return (isinstance(query,str)and';'not in query and'set_config'not in query.lower()
+            and re.match(r"\s*(SELECT|WITH)\b|SET LOCAL (statement|lock)_timeout ?= ?'\d+m?s'$",query,re.I)is not None)
+
+
+class _Cursor:
+    """Row-factory cursors run ordinary reads; any other use disables reuse."""
+    def __init__(self,snapshot,inner):self._snapshot,self._inner=snapshot,inner
+
+    def __enter__(self):
+        self._inner.__enter__()
+        return self
+
+    def __exit__(self,*args):return self._inner.__exit__(*args)
+
+    def execute(self,query,params=None,**kwargs):
+        if kwargs or not _harmless(query):self._snapshot._invalidate(permanent=True)
+        try:self._inner.execute(query,params,**kwargs)
+        except BaseException:
+            self._snapshot._invalidate(permanent=True)
+            raise
+        return self
+
+    def fetchone(self):return self._inner.fetchone()
+    def fetchall(self):return self._inner.fetchall()
+    def __iter__(self):return iter(self._inner)
+
+    def __getattr__(self,name):
+        self._snapshot._invalidate(permanent=True)
+        return getattr(self._inner,name)
+
+
+class _Savepoint:
+    """A savepoint keeps the same RR/read-only snapshot, so its metadata too.
+
+    A failed preview rolls back to the exact state at entry. Anything that left
+    the outer transaction, or escaped it without an error, still disables reuse.
+    """
+    def __init__(self,snapshot,inner):self.snapshot,self.inner=snapshot,inner
+
+    def __enter__(self):
+        result=self.inner.__enter__()
+        self.rows=dict(self.snapshot.rows)
+        return result
+
+    def __exit__(self,kind,error,trace):
+        result=self.inner.__exit__(kind,error,trace)
+        snapshot=self.snapshot
+        if snapshot.connection.info.transaction_status!=TransactionStatus.INTRANS:
+            snapshot._invalidate(permanent=True)
+        elif kind is not None and snapshot._entered:
+            snapshot.rows.clear();snapshot.rows.update(self.rows);snapshot._reusable=True
+        return result
+
+
 class ReadSnapshot(HealthCatalogue):
     """Created only after _principal establishes RR/read-only and tenant binding."""
     def __init__(self,connection):
@@ -48,10 +104,7 @@ class ReadSnapshot(HealthCatalogue):
             # Ordinary data reads cannot change metadata in the established
             # RR/read-only transaction. They are never cached. Commands that
             # could cross the transaction/session boundary disable reuse.
-            read=(not kwargs and isinstance(query,str)
-                  and re.match(r'^\s*(SELECT|WITH)\b',query,re.I)
-                  and ';'not in query and 'set_config'not in query.lower())
-            if not read:self._invalidate(permanent=True)
+            if kwargs or not _harmless(query):self._invalidate(permanent=True)
             try:return self.connection.execute(query,params,**kwargs)
             except BaseException:
                 self._invalidate(permanent=True)
@@ -68,12 +121,18 @@ class ReadSnapshot(HealthCatalogue):
             raise
 
     def cursor(self,*args,**kwargs):
+        if self._entered and self._reusable and not args and set(kwargs)<={'row_factory'}:
+            return _Cursor(self,self.connection.cursor(**kwargs))
         self._invalidate(permanent=True)
         return self.connection.cursor(*args,**kwargs)
 
     def transaction(self,*args,**kwargs):
+        active=(self._entered and self._reusable
+                and self.connection.info.transaction_status==TransactionStatus.INTRANS)
+        inner=self.connection.transaction(*args,**kwargs)
+        if active:return _Savepoint(self,inner)
         self._invalidate(permanent=True)
-        return self.connection.transaction(*args,**kwargs)
+        return inner
 
     def commit(self):
         self._invalidate(permanent=True)

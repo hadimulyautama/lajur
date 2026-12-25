@@ -14,4 +14,5 @@ def once(proof):
         if not proven and proof() is True:
             proven.append(True)
         return bool(proven)
+    check.forget = proven.clear
     return check

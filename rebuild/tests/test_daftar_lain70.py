@@ -191,7 +191,7 @@ class DetailRecordContracts(unittest.TestCase):
   self.assertEqual(parsed.links.count('/jurnal/'+str(inverse)),1)
  def test_payment_cards_key_receipt_ids_and_keep_existing_actions(self):
   from app import pembelian_bayar_tampilan as payments,nomor_jurnal
-  a,b,journal=UUID(int=61),UUID(int=62),UUID(int=63);invoice=dict(id=IDENT,pembalik=None,pengganti=None,total=10000)
+  a,b,journal=UUID(int=61),UUID(int=62),UUID(int=63);invoice=dict(id=IDENT,pemasok=UUID(int=64),nomor='PB-1',pembalik=None,pengganti=None,total=10000)
   history=[(ident,None,'bayar',DAY,2000,'1110','Kas',journal,'Ref',datetime(2026,12,7,tzinfo=timezone.utc))for ident in(a,b)]
   state=dict(paid=4000,remaining=6000,installed=True,history=history,more=False,has_history=True)
   with patch.object(payments.domain,'state',return_value=state),patch.object(payments.gate,'writable',return_value=True),patch.object(nomor_jurnal,'labels',return_value={journal:'J-63'}):html=payments.section(Mock(),invoice)
