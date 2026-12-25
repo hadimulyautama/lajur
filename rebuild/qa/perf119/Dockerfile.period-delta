@@ -1,0 +1,4 @@
+ARG FIXTURE_IMAGE
+FROM ${FIXTURE_IMAGE}
+RUN /usr/local/bin/python -m pip install --no-cache-dir httpx==0.28.1
+RUN install -d -o postgres -g postgres /qa119

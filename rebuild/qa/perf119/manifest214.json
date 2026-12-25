@@ -1,0 +1,21 @@
+{
+  "runtime_sha": "cadd16f42f113be3881f2ac7022847c59b96c3c6",
+  "native_pages_sha256": "ac6944948057b5b1fcf9f1b02eb991c8ebe75d41ae766aaf4403996a31aafc19",
+  "observer149_sha256": "28cb8fa0d516ad171b756f1f066325958c80e6ca7e82b3ac598c9b2236226615",
+  "status": "REVIEW_ONLY_NOT_NATIVE_MEASURED",
+  "lease_wait": "UNAVAILABLE_NO_APPROVED_CALLER_SEAM",
+  "postgresql_cpu": "UNAVAILABLE_UNTIL_ATTESTED_OWNED_BACKEND_PID_COVERAGE",
+  "no_runtime_change": true,
+  "no_workflow_run": true,
+  "adapter_sha256": "25a7d798c3b0e47685d5c3484eca86692a6446e8156d76cc193a4e5af37455b4",
+  "adapter_tests_sha256": "9b27f088082295a9f0053da8819070b2fa4fa990efaa1ed9d9a4300b83aaa56e",
+  "review_delta": "Profile217: public metadata helper timers only; prior96 full-content checks and eight adapter contracts reused where identical; new pass-through helper test passed.",
+  "native216_proof": {
+    "run": 50498614453,
+    "job": 155816708203,
+    "contentComplete": 96,
+    "total": 96,
+    "cleanup": true
+  },
+  "workload": "Only25 concurrency,28 measured requests; reuse native216 plain/observed5/25."
+}
