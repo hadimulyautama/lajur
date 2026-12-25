@@ -65,4 +65,17 @@ class Scaffold(unittest.IsolatedAsyncioTestCase):
         for label in ('Penawaran','Pemesanan','Tagihan','Simpan Pembelian','Nomor faktur pemasok','Pembayaran: Bayar Nanti','data-loading="1"','aria-current="page"'):self.assertIn(label,first)
 
 
+class ShortForm(unittest.TestCase):
+    def form(self,**changes):
+        values=dict(csrf='c',company=str(uuid4()),permintaan=str(uuid4()),asal='',fingerprint='',referensi='',pemasok='',gudang='',tanggal='26-12-2026',tanggal_faktur='',jatuh_tempo='',nomor_faktur='',akun_utang='2100',items=[dict(produk='',satuan='',jumlah='',nilai='')])
+        return ui.editor(uuid4(),{**values,**changes},dict(ppn_siap=True))
+    def test_optional_fields_wait_in_a_closed_section_and_stay_in_the_form(self):
+        html=self.form();extra=html[html.index('data-extra'):html.index('</details><section class="impact"')]
+        for name in('jatuh_tempo','akun_utang','referensi'):self.assertIn('name="'+name+'"',extra);self.assertEqual(html.count('name="'+name+'"'),1)
+        self.assertTrue(extra.startswith('data-extra><summary>'));self.assertIn('valuta asing belum tersedia',html)
+    def test_section_opens_when_it_still_needs_an_answer(self):
+        for changes in(dict(akun_utang=''),dict(referensi='FP-1'),dict(items=[dict(produk='',satuan='',jumlah='',nilai='',mode_pajak='termasuk')])):
+            with self.subTest(changes=changes):self.assertIn('data-extra open>',self.form(**changes))
+
+
 if __name__=='__main__':unittest.main()

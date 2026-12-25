@@ -5,8 +5,8 @@ type Read=(page:number,size:number)=>Promise<Page>;
 const BATCH=20;
 /** Sources that still have something left to bill, return or refund, newest
  * first. The official reader judges each one, which costs time per source, so reading stops once a page is full
- * and a next page continues where the last one stopped. */
-export function openSources(offered:(source:Page['items'][number])=>boolean=()=>true){
+ * and a next page continues where the last one stopped. `finished` lists the opposite set, for reading only. */
+export function openSources(offered:(source:Page['items'][number])=>boolean=()=>true,finished=false){
  let query='',rows:Page['items']=[],next=1,done=false;
  return async(q:string,page:number,size:number,read:Read):Promise<Listed<Page['items'][number]>>=>{
   if(page===1||q!==query){query=q;rows=[];next=1;done=false;}
@@ -15,7 +15,7 @@ export function openSources(offered:(source:Page['items'][number])=>boolean=()=>
   while(!end&&found.length<=page*size){
    const batch=await read(at,BATCH);
    const seen=new Set(found.map(v=>v.document_id));
-   found=[...found,...batch.items.filter(v=>v.can_create&&offered(v)&&!seen.has(v.document_id))];
+   found=[...found,...batch.items.filter(v=>v.can_create!==finished&&offered(v)&&!seen.has(v.document_id))];
    at++;end=!batch.pagination.more;
   }
   if(q===query){rows=found;next=at;done=end;}

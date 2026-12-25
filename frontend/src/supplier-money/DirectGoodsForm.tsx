@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {useForm} from 'react-hook-form';
+import {DateField} from '../components/DateField';
 import {SearchSelect,ChoiceAccessChanged,type Choice,type LoadChoices} from '../components/SearchSelect';
 import type {Preset} from './usePreset';
 import {useDocumentGuard} from '../components/useDocumentGuard';
@@ -108,7 +109,7 @@ export function DirectGoodsForm({session,kind,draft,onApplied,onUncertain,onAcce
  {advanceMode&&(!defaults.data?<p role="status">{defaults.error?'Pengaturan Pembelian belum dapat dimuat.':'Memuat pengaturan Pembelian…'}</p>:!defaultReady?<p role="alert">Pengaturan akun Pembelian belum lengkap atau tidak berlaku. Administrator perlu melengkapinya sebelum DP dapat dicatat.</p>:<p>Akun uang muka: <strong>{profile!.advance_account.label}</strong>. Akun mengikuti pengaturan perusahaan.</p>)}
  <SearchSelect label="Pemasok" scope={scope(session).join(':')+':direct-supplier'} value={supplier} load={load('suppliers')} onChange={changeSupplier} required disabled={held} onAccessChanged={onAccessLost}/>
  {!advanceMode&&<><SearchSelect label="DP yang sudah dibayar" scope={scope(session).join(':')+':direct-paid:'+supplier?.value} value={paid} load={load('paid')} onChange={change(setPaid)} required disabled={held||!supplier} onAccessChanged={onAccessLost}/><SearchSelect label="Tagihan pembelian" scope={scope(session).join(':')+':direct-invoice:'+supplier?.value} value={invoice} load={load('invoices')} onChange={change(setInvoice)} required disabled={held||!supplier} onAccessChanged={onAccessLost}/></>}
- <div className="field-grid"><label>Tanggal<input type="date" max={session.today} {...form.register('date',{required:true})}/></label><label>Jumlah (Rp)<input inputMode="decimal" autoComplete="off" {...form.register('amount',{required:true,validate:x=>!!minor(x)})}/></label>
+ <div className="field-grid"><DateField label="Tanggal" value={v.date} max={session.today} onChange={value=>form.setValue('date',value,{shouldDirty:true})}/><label>Jumlah (Rp)<input inputMode="decimal" autoComplete="off" {...form.register('amount',{required:true,validate:x=>!!minor(x)})}/></label>
  {advanceMode&&<SearchSelect label="Rekening pembayaran" scope={scope(session).join(':')+':direct-cash'} value={cash} load={load('accounts')} onChange={change(setCash)} required disabled={held} onAccessChanged={onAccessLost}/>}
  <label>Referensi<input maxLength={240} {...form.register('reference',{required:true,maxLength:240})}/></label></div>
  {fields.map((x,i)=><p role="alert" key={i}>{x.message}</p>)}

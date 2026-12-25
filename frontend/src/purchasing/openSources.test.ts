@@ -18,3 +18,6 @@ it('leaves out sources another flow owns',async()=>{
  const open=openSources(source=>source.document_id!=='r0');
  expect((await open('',1,2,read)).items.map(v=>v.document_id)).toEqual(['r7','r14']);
 });
+it('lists the finished ones separately, never mixed with open sources',async()=>{
+ expect((await openSources(()=>true,true)('',1,3,read)).items.map(v=>v.document_id)).toEqual(['r1','r2','r3']);
+});

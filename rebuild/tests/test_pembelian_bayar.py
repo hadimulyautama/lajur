@@ -109,6 +109,13 @@ class PaymentUI(unittest.TestCase):
         with patch.object(gate,'writable',return_value=True):html=ui.editor(uuid4(),v,invoice=source)
         self.assertIn('href="'+url+'"',html)
 
+    def test_remaining_debt_is_offered_as_typed_text_not_prefilled(self):
+        ident=uuid4();v=values();v.update(tagihan=str(ident),jumlah='')
+        source=dict(id=ident,nomor='TP-TEST',jenis='masuk',pengganti=None,pembalik=None,total=100000,snapshot={'pemasok':{'nama':'Contoh'}},detail_url='/pembelian/tagihan/'+str(ident))
+        for remaining,typed in((35050,'350,50'),(60000,'600')):
+            with patch.object(gate,'writable',return_value=True):html=ui.editor(uuid4(),v,invoice=source,state=dict(remaining=remaining))
+            self.assertIn('data-fill="'+typed+'"',html);self.assertIn('name="jumlah" value=""',html)
+
     def test_payment_result_does_not_query_document_after_commit(self):
         class Conn(Connection):
             def transaction(self):return nullcontext()

@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useForm} from 'react-hook-form';
+import {DateField} from '../components/DateField';
 import {SearchSelect,ChoiceAccessChanged,type Choice,type LoadChoices} from '../components/SearchSelect';
 import {useDocumentGuard} from '../components/useDocumentGuard';
 import type {Preset} from './usePreset';
@@ -123,7 +124,7 @@ export function SupplierMoneyForm({session,kind,stored:latestStored,action,draft
      <p>Total pembayaran: <strong>{total?rupiah(total):'Lengkapi jumlah per tagihan'}</strong></p>
     </>}
     <div className="field-grid">
-     <label>Tanggal{editing?' asal':''}<input type="date" max={session.today} readOnly={editing} {...form.register('date',{required:true})}/></label>
+     <DateField label={editing?'Tanggal asal':'Tanggal'} value={values.date} max={session.today} readOnly={editing} onChange={value=>form.setValue('date',value,{shouldDirty:true})}/>
      {kind==='advance_refund'&&<label>Jumlah yang diterima (Rp)<input inputMode="decimal" autoComplete="off" placeholder="Contoh: 8000000" {...form.register('amount',{required:true,validate:v=>!!minor(v)||'Masukkan jumlah lebih dari nol, tanpa pemisah ribuan.'})} aria-invalid={!!amountError}/>{amountError&&<span role="alert">{amountError}</span>}</label>}
      <SearchSelect label={kind==='advance_refund'?'Rekening penerimaan':'Rekening pembayaran'} scope={scope(session).join(':')+':supplier-money-cash'} value={cash} load={load('accounts')} onChange={change(setCash)} required disabled={held} onAccessChanged={onAccessLost}/>
      <label>Referensi<input maxLength={240} {...form.register('reference',{required:!single,maxLength:240})}/></label>

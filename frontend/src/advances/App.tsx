@@ -4,6 +4,7 @@ import {LoadingStatus} from '../components/LoadingStatus';
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {useInfiniteQuery,useQuery,useQueryClient} from '@tanstack/react-query';
 import {Link,Route,Routes,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
+import {AdvanceTrail,type TrailRow} from '../components/AdvanceTrail';
 import {PagedTransactions,useAppendObserver,useMobileList,type TransactionRow} from '../components/PagedTransactions';
 import {AdvanceForm} from './AdvanceForm';
 import {accessChanged,call,date,forget,path,pending,rupiah,scope,type Kind,type Pending,type InvalidPending,type Schema,type Session} from './api';
@@ -107,13 +108,29 @@ export function AdvancesApplication({parent}:{parent:Session}){
  const s=bootstrap.data;if(s.actor_id!==parent.actor_id||s.company_id!==parent.company_id||accessChanged(bootstrap.error))return <State error={new Error('Perusahaan atau akses berubah. Buka kembali halaman.')}/>;
  return <Workspace key={scope(s).join(':')} session={s}/>;
 }
+/** Allocations of one order that name this bill, each with the advance it used. */
+async function orderTrail(session:Session,order:string,invoice:string,signal?:AbortSignal):Promise<TrailRow[]>{
+ const found:Schema['MoneySummary'][]=[];
+ for(let page=1;page<=10;page++){
+  const list=await call<Schema['MoneySummaryPage']>('/orders/'+order+'/documents?'+new URLSearchParams({kind:'allocation',q:'',page:String(page),per_page:'100'}),session,signal);
+  found.push(...list.items.filter(v=>v.invoice_id===invoice&&v.status==='active'));
+  if(!list.pagination.more)break;
+ }
+ const open=(id:string)=>'/pembelian/penyelesaian/dp/dokumen/'+id,advances=new Map<string,Promise<Schema['MoneyDetail']>>();
+ const read=(id:string)=>{const known=advances.get(id)??call<Schema['MoneyDetail']>('/documents/'+id,session,signal);advances.set(id,known);return known;};
+ return Promise.all(found.map(async v=>{const source=(await call<Schema['MoneyDetail']>('/documents/'+v.document_id,session,signal)).command.source.advance;
+  return {id:v.document_id,date:v.date,amount:v.amount_minor,allocation:{number:v.number,href:open(v.document_id)},advance:source?{number:(await read(source.document_id)).summary.number,href:open(source.document_id)}:null};}));
+}
 /** Receipt-backed invoice only. Legacy direct invoices cannot use this DP path. */
-export function InvoicePayments({session,id,active,fallback=null}:{session:Session;id:string;active:boolean;fallback?:ReactNode}){
+export function InvoicePayments({session,id,active,fallback=null,actions=null}:{session:Session;id:string;active:boolean;fallback?:ReactNode;/** The bill's own next steps, beside the advance's. */actions?:ReactNode}){
  const bootstrap=useQuery({queryKey:['advances-bootstrap',...scope(session)],queryFn:({signal})=>call<Session>('/bootstrap',session,signal),retry:false});
  const ready=!!bootstrap.data&&bootstrap.data.actor_id===session.actor_id&&bootstrap.data.company_id===session.company_id&&!bootstrap.error&&active;
  const source=useQuery({queryKey:[...moneyPrefix(session),'invoice',id],queryFn:({signal})=>call<Schema['MoneyInvoice']>('/invoices/'+id,session,signal),enabled:ready,retry:false});
- if(!ready||!source.data||source.error)return fallback;
+ const allocated=source.data?.allocated_minor??'0';
+ const trail=useQuery({queryKey:[...moneyPrefix(session),'trail',id,allocated],enabled:ready&&allocated!=='0',queryFn:({signal})=>orderTrail(session,source.data!.order_id,id,signal),retry:false});
+ if(!ready||!source.data||source.error)return <>{fallback}{actions&&<div className="receiving-actions">{actions}</div>}</>;
  const v=source.data;
  return <><dl className="receiving-facts"><div><dt>Nilai tagihan</dt><dd>{rupiah(v.gross_minor)}</dd></div><div><dt>DP dialokasikan</dt><dd>{rupiah(v.allocated_minor)}</dd></div><div><dt>Dibayar</dt><dd>{rupiah(v.paid_minor)}</dd></div><div><dt>Sisa utang</dt><dd><strong>{rupiah(v.remaining_minor)}</strong></dd></div></dl>
- {bootstrap.data!.capabilities.write&&v.remaining_minor!=='0'&&<div className="receiving-actions"><Link className="btn btn-outline-secondary" to={path(v.order_id)+'/baru/allocation?'+new URLSearchParams({invoice:id})}>Alokasikan DP</Link></div>}</>;
+ <div className="receiving-actions">{actions}{bootstrap.data!.capabilities.write&&v.remaining_minor!=='0'&&<Link className="btn btn-outline-secondary" to={path(v.order_id)+'/baru/allocation?'+new URLSearchParams({invoice:id})}>Alokasikan DP</Link>}</div>
+ {allocated!=='0'&&(trail.error?<State error={trail.error} retry={()=>void trail.refetch()}/>:<AdvanceTrail rows={trail.data} allocated={allocated}/>)}</>;
 }

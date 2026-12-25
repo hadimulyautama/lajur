@@ -2,6 +2,7 @@ import {useState,type ReactNode} from 'react';
 import {QueryClient,QueryClientProvider,useQuery} from '@tanstack/react-query';
 import {BrowserRouter} from 'react-router-dom';
 import {LoadingStatus} from '../components/LoadingStatus';
+import {AdvanceTrail,type TrailRow} from '../components/AdvanceTrail';
 import {PagedTransactions} from '../components/PagedTransactions';
 import {accessChanged,date,request,rupiah,scope,type Session} from '../receiving/api';
 import type {components} from '../api/purchase-documents.generated';
@@ -17,6 +18,8 @@ type OrderInvoices=AdvanceComponents['schemas']['MoneyInvoicePage'];
 type Order=ReceivingComponents['schemas']['Order'];
 type Receipts=ReceivingComponents['schemas']['Receipts'];
 type Invoice=MoneyComponents['schemas']['Invoice'];
+type MoneyPage=MoneyComponents['schemas']['SupplierMoneySummaryPage'];
+type MoneyDetail=MoneyComponents['schemas']['SupplierMoneyDetail'];
 type Paid=MoneyComponents['schemas']['DirectGoodsPaidAdvance'];
 /** The server page names one document; every figure comes from the APIs. */
 export type Source={kind:'order'|'asset'|'direct';id:string;supplier:string;number:string;writable:boolean;/** Order only: its own value, and whether goods receipts are in use. */total?:string;receiving?:boolean};
@@ -94,6 +97,23 @@ function OrderOverview({session,source}:{session:Session;source:Source}){
   load={(q,page,size,signal)=>get<EntryPage>(ADVANCES,'/orders/'+v.id+'/documents?'+new URLSearchParams({q,page:String(page),per_page:String(size)}),session,signal)}
   row={r=>({id:r.document_id,date:r.date,name:r.reference,number:r.number,amount:r.amount_minor,status:r.status==='deleted'?'Dihapus':r.kind==='advance'?'DP':'Alokasi',hint:r.kind==='advance'?'Sisa '+rupiah(r.remaining_minor):'Ke '+r.invoice_number,href:'/pembelian/penyelesaian/dp/dokumen/'+r.document_id})}/>}</>;
 }
+/** The list of allocations does not name its bill; each allocation's own detail
+ * does. Read them newest first and stop once the allocated amount is explained. */
+async function directTrail(session:Session,source:Source,allocated:string,signal?:AbortSignal):Promise<TrailRow[]>{
+ const from='?'+new URLSearchParams({from:'/pembelian/tagihan/'+source.id}),rows:TrailRow[]=[];let left=BigInt(allocated);
+ for(let page=1;page<=5&&left>0n;page++){
+  const list=await get<MoneyPage>(MONEY,'/documents?'+new URLSearchParams({supplier_id:source.supplier,kind:'direct_goods_allocation',q:'',page:String(page),per_page:'20'}),session,signal);
+  const details=await Promise.all(list.items.filter(v=>v.status==='active').map(v=>get<MoneyDetail>(MONEY,'/documents/'+v.document_id,session,signal)));
+  for(const d of details){
+   if(!('invoice'in d.input)||d.input.invoice.document_id!==source.id)continue;
+   const dp=d.sources.find(v=>'kind'in v&&v.kind==='paid_advance');
+   rows.push({id:d.summary.document_id,date:d.input.date,amount:d.input.amount_minor,allocation:{number:d.summary.number,href:d.summary.detail_path+from},advance:dp?{number:dp.number,href:dp.source_path+from}:null});
+   left-=BigInt(d.input.amount_minor);
+  }
+  if(!list.pagination.more)break;
+ }
+ return rows;
+}
 /** Direct purchase: a supplier advance can settle it without an order. */
 function Direct({session,source}:{session:Session;source:Source}){
  const by=new URLSearchParams({supplier_id:source.supplier,q:source.number,page:'1',per_page:'100'});
@@ -104,12 +124,16 @@ function Direct({session,source}:{session:Session;source:Source}){
  }});
  const due=!!query.data&&owed(query.data.remaining_minor),write=source.writable&&session.capabilities.write&&due;
  const advances=useQuery({queryKey:['purchase-payments',...scope(session),'direct',source.supplier],enabled:write,queryFn:({signal})=>get<{items:Paid[]}>(MONEY,'/direct-goods-advances?'+new URLSearchParams({supplier_id:source.supplier,q:'',page:'1',per_page:'100'}),session,signal)});
+ const allocated=query.data?.allocated_minor??'0';
+ const trail=useQuery({queryKey:['purchase-payments',...scope(session),source.id,'trail',allocated],enabled:owed(allocated),queryFn:({signal})=>directTrail(session,source,allocated,signal)});
  if(accessChanged(query.error))return <p role="alert">Akses atau perusahaan berubah. Buka kembali halaman ini.</p>;
  if(!query.data)return query.error?<Failure error={query.error} retry={()=>void query.refetch()}/>:<LoadingStatus/>;
  const v=query.data,held=advances.data?.items.some(row=>owed(row.remaining_minor)),values={supplier:source.supplier,invoice:source.id,nomor:source.number,from:'/pembelian/tagihan/'+source.id};
  return <section className="receiving-section"><h3>Pembayaran</h3><Facts rows={[['Nilai tagihan',v.gross_minor],['DP dialokasikan',v.allocated_minor],['Dibayar',v.paid_minor],['Sisa utang',v.remaining_minor]]}/>
+  {!due&&<p className="receiving-note"><strong>Lunas.</strong> Tidak ada sisa utang.</p>}
   {write&&<div className="receiving-actions"><Action main href={'/pembelian/tagihan/'+source.id+'/bayar'}>Catat pembayaran</Action>{held&&<Action href={form('direct_goods_allocation',values)}>Alokasikan DP</Action>}<Action href={form('batch_payment',values)}>Bayar bersama tagihan lain</Action></div>}
-  {write&&advances.data&&!held&&<p className="receiving-note">Pemasok ini belum mempunyai sisa DP pembelian langsung.</p>}</section>;
+  {write&&advances.data&&!held&&<p className="receiving-note">Pemasok ini belum mempunyai sisa DP pembelian langsung.</p>}
+  {owed(allocated)&&(trail.error?<Failure error={trail.error} retry={()=>void trail.refetch()}/>:<AdvanceTrail rows={trail.data} allocated={allocated}/>)}</section>;
 }
 export function PurchasePayments({source}:{source:Source}){
  const session=useQuery({queryKey:['purchase-payments-session'],queryFn:({signal})=>get<Session>(MONEY,'/bootstrap',null,signal)});
