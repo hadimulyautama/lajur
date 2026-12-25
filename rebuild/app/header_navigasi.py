@@ -2,18 +2,21 @@
 from contextvars import ContextVar
 from contextlib import contextmanager
 from html import escape
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qsl
 import re
 
 _request = ContextVar('lajur_header_request', default=('', 'GET', ''))
+_header_query = ContextVar('lajur_header_query', default='')
 
 @contextmanager
 def page_context(path):
     """Use the server-known GET editor while rendering a nonredirecting form POST."""
     token = _request.set((path, 'GET', ''))
+    query_token = _header_query.set('')
     try:
         yield
     finally:
+        _header_query.reset(query_token)
         _request.reset(token)
 
 class HeaderRequestContext:
@@ -71,9 +74,11 @@ class HeaderRequestContext:
             candidates.extend((parent, route(path)[0]))
             safe_ref = next((p for p in candidates if is_get(p)), '')
         token = _request.set((scope.get('path', ''), scope.get('method', 'GET'), safe_ref))
+        query_token = _header_query.set(scope.get('query_string', b'').decode('latin1'))
         try:
             await self.app(scope, receive, send)
         finally:
+            _header_query.reset(query_token)
             _request.reset(token)
 
 ROOTS = (
@@ -267,6 +272,29 @@ def logical_path():
         return referer
     return path
 
+def _purchase_crumbs(path, crumbs, query):
+    """Presentation-only category ancestry; URLs and business routes stay intact."""
+    try:
+        values = dict(parse_qsl(query, keep_blank_values=True, max_num_fields=64))
+    except ValueError:
+        values = {}
+    tab = values.get('tab', '')
+    root = [('/pembelian', 'Pembelian')]
+    if path == '/pembelian':
+        # The unqualified URL is the chooser, not a stock list.
+        if tab not in ('penawaran', 'pemesanan'):
+            return crumbs, False
+        return [*root, ('', 'Persediaan')], True
+    if path == '/pembelian-aset':
+        return [*root, ('', 'Aset Tetap')], True
+    if path.startswith('/pembelian/dokumen/') or path == '/pembelian/baru':
+        if crumbs and crumbs[0][0] == '/pembelian':
+            return [*root, ('/pembelian?tab=penawaran', 'Persediaan'), *crumbs[1:]], False
+    if path.startswith('/pembelian-aset/') and crumbs and crumbs[0][0] == '/pembelian-aset':
+        stage = tab if tab in ('penawaran', 'pemesanan', 'penerimaan', 'tagihan') else 'penawaran'
+        return [*root, ('/pembelian-aset?tab=' + stage, 'Aset Tetap'), *crumbs[1:]], False
+    return crumbs, False
+
 def page_header(title):
     path, method, referer = _request.get()
     if method != 'GET' and referer:
@@ -276,11 +304,13 @@ def page_header(title):
         if base and base == ref_base:
             path = referer
     root, crumbs = route(path, title)
+    crumbs, category_index = _purchase_crumbs(path, crumbs, _header_query.get())
+    purchase = len(crumbs) > 1 and crumbs[0] == ('/pembelian', 'Pembelian') and crumbs[1][1] in ('Persediaan', 'Aset Tetap')
     parent = next((href for href, _ in reversed(crumbs) if href), '')
     items = []
     for href, label in crumbs:
-        items.append('<li>' + ('<a href="' + escape(href, quote=True) + '">' + escape(label) + '</a>' if href and href != parent else '<span' + (' aria-current="page"' if not href else '') + '>' + escape(label) + '</span>') + '</li>')
-    back = '<a id="page-back" class="page-back" data-nav-back href="' + escape(parent or root or '#main-content', quote=True) + '" aria-label="Kembali"' + ('' if parent else ' hidden') + '>' + icon('back') + '<span class="page-back-label">Kembali</span></a>'
+        items.append('<li>' + ('<a href="' + escape(href, quote=True) + '">' + escape(label) + '</a>' if href and (href != parent or purchase) else '<span' + (' aria-current="page"' if not href else '') + '>' + escape(label) + '</span>') + '</li>')
+    back = '<a id="page-back" class="page-back" data-nav-back href="' + escape(parent or root or '#main-content', quote=True) + '" aria-label="Kembali"' + (' data-purchase-category-back' if category_index else '') + ('' if parent else ' hidden') + '>' + icon('back') + '<span class="page-back-label">Kembali</span></a>'
     return '<div class="page-location" data-navigation-path="' + escape(logical_path(), quote=True) + '"><nav aria-label="Breadcrumb"><ol id="page-breadcrumb">' + ''.join(items) + '</ol></nav><div class="page-heading-row"><h1 class="page-route-label">' + escape(title) + '</h1>' + back + '</div></div><p id="navigation-pending" class="navigation-pending" role="alert" hidden></p>'
 
 _ICONS = {
@@ -410,14 +440,14 @@ SCRIPT = r'''<script>(()=>{
  function save(){try{state.at=now();const entries=Object.entries(state.links).filter(([p,v])=>safe(p)&&entryURL(v)).sort((a,b)=>b[1].at-a[1].at).slice(0,40);state.links=Object.fromEntries(entries);if(state.restore&&!entryURL(state.restore))state.restore=null;sessionStorage.setItem(key,JSON.stringify(state));}catch(e){}}
  const current=document.querySelector('.page-location')?.dataset.navigationPath||location.pathname;
  if(state.arrival&&fresh(state.arrival.at,60000)&&entryURL(state.arrival.entry)&&state.arrival.requested==='/biaya/dokumen/baru'&&/^\/biaya\/dokumen\/[0-9a-f-]{36}$/.test(current)&&new URLSearchParams(location.search).get('baru')==='1'){state.links[current]=state.arrival.entry;state.arrival=null;save();}
- const back=document.getElementById('page-back'),fallback=back?.getAttribute('href'),initiallyHidden=back?.hidden;
+ const back=document.getElementById('page-back'),fallback=back?.getAttribute('href'),initiallyHidden=back?.hidden,categoryBack=back?.hasAttribute('data-purchase-category-back');
  function resolvedParent(){
   if(!new RegExp('^/pembelian/pembayaran/'+contextId+'/hapus$').test(current))return null;
   const value=main.querySelector('[data-navigation-parent]')?.getAttribute('data-navigation-parent'),target=value&&safe(value);
   return target&&new RegExp('^/pembelian/(?:tagihan/|penyelesaian/dokumen/|pembayaran/tagihan/)'+contextId+'$').test(new URL(target,location.origin).pathname)?target:null;
  }
  function backPresentation(target,parent){const catalog=!!target&&new URL(target,location.origin).pathname==='/laporan';if(initiallyHidden&&!parent&&!catalog)return{href:fallback,hidden:true,catalog:false};return target&&new URL(target,location.origin).pathname!==current?{href:target,hidden:false,catalog}:{href:parent||fallback,hidden:parent?false:initiallyHidden,catalog:false};}
- function applyBack(){if(!back)return;const plan=backPresentation(entryURL(state.links[current]),resolvedParent());back.href=plan.href;back.hidden=plan.hidden;
+ function applyBack(){if(!back)return;if(categoryBack){back.href=fallback;back.hidden=false;return;}const plan=backPresentation(entryURL(state.links[current]),resolvedParent());back.href=plan.href;back.hidden=plan.hidden;
   const crumbs=document.getElementById('page-breadcrumb'),marker=crumbs?.querySelector('[data-catalog-parent]');
   if(plan.catalog&&initiallyHidden&&!marker&&crumbs){const li=document.createElement('li'),label=document.createElement('span');li.dataset.catalogParent='1';label.textContent='Laporan';li.append(label);crumbs.prepend(li);}else if(!plan.catalog&&marker)marker.remove();
  }if(back){applyBack();new MutationObserver(()=>applyBack()).observe(main,{childList:true,subtree:true});}
@@ -433,6 +463,7 @@ SCRIPT = r'''<script>(()=>{
   if(!target||!safe(location.href)||a.closest('.account-menu'))return;
   const dest=new URL(target,location.origin).pathname;
   if(a.closest('#main-navigation')){delete state.links[dest];state.restore=null;save();return;}
+  if(categoryBack&&(a.hasAttribute('data-nav-back')||a.closest('#page-breadcrumb'))){state.restore=null;save();return;}
   if(dest===current)return;
   const backControl=a.hasAttribute('data-nav-back')||a.closest('#page-breadcrumb'),parent=resolvedParent()||fallback;
   if(backControl||parent&&new URL(parent,location.origin).pathname===dest){
