@@ -8,7 +8,7 @@ import {usePurchaseDocumentEvidence} from './usePurchaseDocumentEvidence';
 import {LoadingStatus} from '../components/LoadingStatus';
 import {RecoveryHold,missingRecovery} from '../components/RecoveryHold';
 import {SupplierMoneyApplication} from '../supplier-money/App';
-import {AdvancesApplication,InvoiceAdvanceAction} from '../advances/App';
+import {AdvancesApplication,InvoicePayments} from '../advances/App';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {QueryClient,QueryClientProvider,useInfiniteQuery,useQuery} from '@tanstack/react-query';
 import {useWorkspaceRouter} from './workspace-router';
@@ -30,6 +30,8 @@ function refreshApplied(session:Session,id:string){
  void client.invalidateQueries({queryKey:['purchasing',...scope(session)]});
  void client.invalidateQueries({queryKey:['purchase-list',...scope(session)]});
 }
+/** The server shell says whether supplier payments are switched on. */
+const supplierMoney=()=>!!document.querySelector('[data-supplier-money]');
 function State({error,retry}:{error?:unknown;retry?:()=>void}){return error?<div role="alert" className="receiving-error">{message(error)}{retry&&<button type="button" className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button>}</div>:<LoadingStatus/>;}
 function returnPath(raw:unknown,fallback='/tagihan'){
  if(typeof raw!=='string'||raw.length>1400)return fallback;
@@ -50,7 +52,7 @@ function status(row:Schema['PurchaseDocumentSummary']){
 }
 function List({session,kind,onAccessLost}:{session:Session;kind:Kind;onAccessLost:()=>void}){
  const render=(r:Schema['PurchaseDocumentSummary']):TransactionRow=>({id:r.document_id,date:r.date,name:r.supplier.label,number:r.number,amount:r.total_minor,status:status(r),hint:r.kind==='invoice'?(r.origin==='direct'?'Tagihan langsung':'Dari penerimaan')+' · '+r.source_number:'Sumber '+r.source_number,...r.origin==='direct'?{href:r.detail_path}:{to:'/dokumen/'+r.document_id}});
- const action=kind==='invoice'?<div className="receiving-actions"><a className="btn btn-outline-secondary" href="/pembelian/tagihan/baru">＋ Tagihan langsung</a><Link className="btn btn-primary" to="/sumber/invoice">Tagih penerimaan</Link></div>:<Link className="btn btn-primary" to={'/sumber/'+kind}>＋ {kind==='return'?'Catat retur':'Terima refund'}</Link>;
+ const action=kind==='invoice'?<div className="receiving-actions"><a className="btn btn-outline-secondary" href="/pembelian/tagihan/baru">＋ Tagihan langsung</a>{supplierMoney()&&<Link className="btn btn-outline-secondary" to="/uangsupplier/baru/direct_goods_advance?from=/pembelian/penyelesaian/tagihan">＋ DP pembelian langsung</Link>}<Link className="btn btn-primary" to="/sumber/invoice">Tagih penerimaan</Link></div>:<Link className="btn btn-primary" to={'/sumber/'+kind}>＋ {kind==='return'?'Catat retur':'Terima refund'}</Link>;
  return <PagedTransactions identity={[...scope(session),'documents',kind]} titleRole="page" title={kind==='refund'?'Riwayat refund':labels[kind]+' Pembelian'} description={kind==='invoice'?'Tagihan langsung dan dari penerimaan berada dalam daftar yang sama.':kind==='return'?'Retur barang atau unit aset menghasilkan kredit pemasok; pembayaran asal tetap. Buka detail Retur untuk membuka Pembelian sumber.':'Uang yang benar-benar diterima dari pemasok, terpisah dari kredit retur.'} action={session.capabilities.write?action:undefined} empty="Belum ada transaksi yang cocok." onAccessLost={onAccessLost}
   load={(q,page,size,signal)=>call<Schema['PurchaseDocumentPage']>('/documents?'+new URLSearchParams({kind,q,page:String(page),per_page:String(size)}),session,signal)} row={render}/>;
 }
@@ -124,7 +126,8 @@ function Detail({session,onAccessLost}:{session:Session;onAccessLost:()=>void}){
    <div className="receiving-actions">{documentAction('update','Ubah','ubah')}{documentAction('delete','Hapus','hapus')}{documentAction('duplicate','Duplikat','duplikat')}</div>
   </section>
   <section className="receiving-section"><h3>{s.kind==='invoice'?'Pembayaran':s.kind==='return'?'Kredit pemasok & refund':'Uang diterima'}</h3><p>{s.kind==='invoice'?'Sisa utang':s.kind==='return'?'Kredit pemasok yang masih tersedia':'Jumlah refund'} <strong>{rupiah(s.kind==='refund'?s.total_minor:s.remaining_minor)}</strong>.</p><p>{s.kind==='invoice'?'Retur tidak otomatis mengurangi utang atau memindahkan pembayaran.':s.kind==='return'?'Retur tidak otomatis menambah kas. Catat refund hanya ketika uang benar-benar diterima.':'Refund mengurangi kredit pemasok; bukan pendapatan atau pengurangan stok.'}</p>
-   <div className="receiving-actions">{s.kind==='invoice'&&<InvoiceAdvanceAction session={session} id={id!} active={s.status==='active'}/>}{session.capabilities.write&&d.actions.pay.allowed&&<a className="btn btn-primary" href={'/pembelian/tagihan/'+id+'/bayar'}>Catat pembayaran</a>}{session.capabilities.write&&d.actions.create_return.allowed&&<Link className="btn btn-outline-secondary" to={'/baru/return/'+id} state={{returnTo:'/dokumen/'+id}}>Catat retur</Link>}{session.capabilities.write&&d.actions.refund.allowed&&<Link className="btn btn-primary" to={'/baru/refund/'+id} state={{returnTo:'/dokumen/'+id}}>Terima refund</Link>}</div>
+   {s.kind==='invoice'&&<InvoicePayments session={session} id={id!} active={s.status==='active'}/>}
+   <div className="receiving-actions">{session.capabilities.write&&d.actions.pay.allowed&&<a className="btn btn-primary" href={'/pembelian/tagihan/'+id+'/bayar'}>Catat pembayaran</a>}{session.capabilities.write&&d.actions.pay.allowed&&supplierMoney()&&<Link className="btn btn-outline-secondary" to={'/uangsupplier/baru/batch_payment?'+new URLSearchParams({supplier:s.supplier.value,invoice:id!,nomor:s.number,from:'/pembelian/penyelesaian/dokumen/'+id})}>Bayar bersama tagihan lain</Link>}{session.capabilities.write&&d.actions.create_return.allowed&&<Link className="btn btn-outline-secondary" to={'/baru/return/'+id} state={{returnTo:'/dokumen/'+id}}>Catat retur</Link>}{session.capabilities.write&&d.actions.refund.allowed&&<Link className="btn btn-primary" to={'/baru/refund/'+id} state={{returnTo:'/dokumen/'+id}}>Terima refund</Link>}</div>
   </section>{s.kind==='invoice'&&<PaymentHistory session={session} id={id!} onAccessLost={onAccessLost}/>}<History session={session} id={id!} onAccessLost={onAccessLost}/>
  </>;
 }

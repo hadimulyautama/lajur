@@ -2,7 +2,7 @@
  * Document evidence must come from the existing exact, actor/company-scoped
  * detail query and its returned ID, never from URL hints or guessed UUIDs.
  */
-export type PurchaseStage = 'penawaran' | 'pemesanan' | 'penerimaan' | 'tagihan' | 'retur' | 'pembayaran' | 'utang';
+export type PurchaseStage = 'penawaran' | 'pemesanan' | 'penerimaan' | 'tagihan' | 'retur' | 'utang';
 export type PurchaseFamily = 'receiving' | 'purchasing' | 'documents';
 export type NavigationIdentity = {actor_id: string; company_id: string};
 export type DocumentEvidence = NavigationIdentity & {document_id: string; kind: unknown};
@@ -10,7 +10,7 @@ const uuid = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const documentPath = new RegExp('^/dokumen/(' + uuid + ')(?:/(?:ubah|hapus|duplikat))?$');
 const sourcePath = new RegExp('^/(?:sumber/(invoice|return|refund)|baru/(invoice|return|refund)/' + uuid + ')$');
 const advancePath = new RegExp('^/dp/(?:pesanan/' + uuid + '(?:/baru/(?:advance|allocation))?|dokumen/' + uuid + '(?:/(?:ubah|hapus))?)$');
-const moneyPath = new RegExp('^/uangsupplier(?:/baru/(?:advance_refund|batch_payment)|/dokumen/' + uuid + '(?:/(?:ubah|hapus))?)?$');
+const moneyPath = new RegExp('^/uangsupplier(?:/baru/(?:advance_refund|batch_payment|direct_goods_advance|direct_goods_allocation)|/dokumen/' + uuid + '(?:/(?:ubah|hapus))?)?$');
 const receiptPath = new RegExp('^(?:/|/orders|/new/' + uuid + '|/' + uuid + '(?:/edit)?)$');
 
 export function documentStage(kind: unknown): PurchaseStage | null {
@@ -26,7 +26,9 @@ export function purchaseStage(family: PurchaseFamily, pathname: string, identity
   if (new RegExp('^/baru/asset_receipt/'+uuid+'$').test(pathname)) return 'penerimaan';
   if (pathname === '/' || pathname === '/tagihan') return 'tagihan';
   if (pathname === '/retur' || pathname === '/refund') return 'retur';
-  if (advancePath.test(pathname) || moneyPath.test(pathname)) return 'pembayaran';
+  // Payments belong to the document that owes them; there is no tab of their own.
+  if (advancePath.test(pathname)) return 'pemesanan';
+  if (moneyPath.test(pathname)) return pathname === '/uangsupplier' ? null : 'tagihan';
   const source = sourcePath.exec(pathname);
   if (source) return documentStage(source[1] || source[2]);
   const target = documentPath.exec(pathname);
@@ -35,15 +37,12 @@ export function purchaseStage(family: PurchaseFamily, pathname: string, identity
   return documentStage(document.kind);
 }
 
-/** DP has its own gate (70), separate from supplier-money (71). If the money
- * destination is unavailable, retain the authorized order parent. With no such
- * parent, the shell must show the DP breadcrumb without inventing a link.
+/** Only a stage the server offered is marked. Without one, the shell shows the
+ * breadcrumb and does not invent a link.
  */
 export function visiblePurchaseStage(family: PurchaseFamily, pathname: string, allowed: ReadonlySet<PurchaseStage>, identity?: NavigationIdentity, document?: DocumentEvidence): PurchaseStage | null {
   const stage = purchaseStage(family, pathname, identity, document);
-  if (stage && allowed.has(stage)) return stage;
-  if (family === 'purchasing' && advancePath.test(pathname) && allowed.has('pemesanan')) return 'pemesanan';
-  return null;
+  return stage && allowed.has(stage) ? stage : null;
 }
 
 /** Canonical safe parent for direct entry; existing validated return state wins.
@@ -53,7 +52,8 @@ export function purchaseParent(pathname:string,kind?:unknown):string{
   const base='/pembelian/penyelesaian';
   if(new RegExp('^/baru/asset_receipt/'+uuid+'$').test(pathname))return '/pembelian-aset';
   const list=(value:unknown)=>value==='return'?'/retur':value==='refund'?'/refund':'/tagihan';
-  if(['/', '/tagihan','/retur','/refund','/uangsupplier'].includes(pathname))return '/pembelian';
+  if(['/', '/tagihan','/retur','/refund'].includes(pathname))return '/pembelian';
+  if(pathname==='/uangsupplier')return '/kas-bank';
   const document=documentPath.exec(pathname);
   if(document){
     if(/\/(?:ubah|hapus|duplikat)$/.test(pathname))return base+'/dokumen/'+document[1];
@@ -62,10 +62,10 @@ export function purchaseParent(pathname:string,kind?:unknown):string{
   const source=sourcePath.exec(pathname);
   if(source)return base+list(source[1]||source[2]);
   if(advancePath.test(pathname)){
-    if(pathname.includes('/pesanan/'))return pathname.includes('/baru/')?base+pathname.replace(/\/baru\/(advance|allocation)$/,''):'/pembelian?tab=pemesanan';
+    if(pathname.includes('/pesanan/'))return '/pembelian/dokumen/'+pathname.split('/')[3];
     if(/\/(ubah|hapus)$/.test(pathname))return base+pathname.replace(/\/(ubah|hapus)$/,'');
     return '/pembelian?tab=pemesanan';
   }
-  if(moneyPath.test(pathname))return base+(/\/(ubah|hapus)$/.test(pathname)?pathname.replace(/\/(ubah|hapus)$/,''):'/uangsupplier');
+  if(moneyPath.test(pathname))return base+(/\/(ubah|hapus)$/.test(pathname)?pathname.replace(/\/(ubah|hapus)$/,''):pathname.includes('/baru/')?'/tagihan':'/uangsupplier');
   return '/pembelian';
 }

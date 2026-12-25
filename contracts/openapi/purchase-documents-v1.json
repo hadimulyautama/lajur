@@ -379,6 +379,101 @@
           }
         }
       }
+    },
+    "/api/v1/purchasing/documents/payments": {
+      "get": {
+        "operationId": "purchasePayments",
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payments"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -731,6 +826,94 @@
           },
           "pagination": {
             "$ref": "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "Payments": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "scope",
+          "kind",
+          "number",
+          "status",
+          "supplier",
+          "invoiced",
+          "advance_minor",
+          "allocated_minor",
+          "refunded_minor",
+          "advance_remaining_minor",
+          "gross_minor",
+          "paid_minor",
+          "payable_minor"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "goods_order",
+              "asset_purchase"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "penawaran",
+              "pesanan",
+              "pembelian"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/Supplier"
+          },
+          "invoiced": {
+            "type": "boolean"
+          },
+          "advance_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Nilai tagihan bila sudah diakui; selain itu nilai dokumen."
+          },
+          "allocated_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Nilai tagihan bila sudah diakui; selain itu nilai dokumen."
+          },
+          "refunded_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Nilai tagihan bila sudah diakui; selain itu nilai dokumen."
+          },
+          "advance_remaining_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Nilai tagihan bila sudah diakui; selain itu nilai dokumen."
+          },
+          "gross_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Nilai tagihan bila sudah diakui; selain itu nilai dokumen."
+          },
+          "paid_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Nilai tagihan bila sudah diakui; selain itu nilai dokumen."
+          },
+          "payable_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Nilai tagihan bila sudah diakui; selain itu nilai dokumen."
           }
         }
       }

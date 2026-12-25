@@ -2,15 +2,18 @@ import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {useForm} from 'react-hook-form';
 import {SearchSelect,ChoiceAccessChanged,type Choice,type LoadChoices} from '../components/SearchSelect';
+import type {Preset} from './usePreset';
 import {useDocumentGuard} from '../components/useDocumentGuard';
 import {ApiError,accessChanged,call,forget,pending,priceInput,priceMinor,remember,rupiah,scope,date,type Schema,type Session,type Pending} from './api';
 type Kind=Schema['DirectGoodsMoneyKind'];
 type Command=Schema['DirectGoodsAdvanceCommand']|Schema['DirectGoodsAllocationCommand'];
 type WriteCommand=Extract<Schema['WriteSupplierMoneyCommand'],{kind:Kind}>;
-type Props={session:Session;kind:Kind;draft?:Pending;onApplied:(value:Schema['PurchaseApplied'])=>void;onUncertain:(value:Pending)=>void;onAccessLost:()=>void;onCancel:()=>void};
+type Props={session:Session;kind:Kind;draft?:Pending;onApplied:(value:Schema['PurchaseApplied'])=>void;onUncertain:(value:Pending)=>void;onAccessLost:()=>void;onCancel:()=>void;preset?:Preset};
 type Values={date:string;amount:string;reference:string};
 type PaidPick=Pick<Schema['DirectGoodsPaidAdvance'],'source'>&Partial<Pick<Schema['DirectGoodsPaidAdvance'],'remaining_minor'>>;
 type InvoicePick=Pick<Schema['Invoice'],'source'>&Partial<Pick<Schema['Invoice'],'remaining_minor'>>;
+const versionChoice=(x:Schema['Invoice']|Schema['DirectGoodsPaidAdvance']):Choice=>({value:x.source.document_id+':'+x.source.version_id+':'+x.source.revision,label:x.number,description:'Sisa '+rupiah(x.remaining_minor),disabled:x.remaining_minor==='0',data:x});
+const paidChoice=(x:Schema['DirectGoodsPaidAdvance'])=>versionChoice(x),invoiceChoice=(x:Schema['Invoice'])=>versionChoice(x);
 const minor=(raw:string)=>{const n=priceMinor(raw);return n&&BigInt(n)<=100000000000000n?n:null;};
 const same=(a:{document_id:string;version_id:string;revision:number},b:{document_id:string;version_id:string;revision:number})=>a.document_id===b.document_id&&a.version_id===b.version_id&&a.revision===b.revision;
 const exceeds=(value:string,balance:string|undefined)=>balance!==undefined&&(!/^(0|[1-9][0-9]*)$/.test(balance)||BigInt(value)>BigInt(balance));
@@ -23,7 +26,7 @@ function Impact({value:v}:{value:Schema['DirectGoodsMoneyPreview']}){
  <details><summary>Rincian jurnal</summary><div className="table-wrap"><table><thead><tr><th>Akun</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>{v.journal.map((x,i)=><tr key={i}><td>{x.label}</td><td>{rupiah(x.debit_minor)}</td><td>{rupiah(x.credit_minor)}</td></tr>)}</tbody></table></div></details></section>;
 }
 /** Create-only direct Goods form. Every balance/default/posting decision is owned by the canonical server. */
-export function DirectGoodsForm({session,kind,draft,onApplied,onUncertain,onAccessLost,onCancel}:Props){
+export function DirectGoodsForm({session,kind,draft,onApplied,onUncertain,onAccessLost,onCancel,preset}:Props){
  const advanceMode=kind==='direct_goods_advance';
  const old=draft?.command.kind===kind&&draft.command.action==='create'?draft.command:undefined;
  const oldAdvance=old?.kind==='direct_goods_advance'?old.input:undefined,oldAllocation=old?.kind==='direct_goods_allocation'?old.input:undefined;
@@ -34,10 +37,10 @@ export function DirectGoodsForm({session,kind,draft,onApplied,onUncertain,onAcce
  const [fields,setFields]=useState<Schema['Error']['fields']>([]);const changedByUser=useRef(false),notified=useRef(false);
  const form=useForm<Values>({mode:'onChange',defaultValues:{date:old?.input?.date??session.today,amount:old?.input?priceInput(old.input.amount_minor):'',reference:old?.input?.reference??''}});
  const v=form.watch();const amount=minor(v.amount);
- const [supplier,setSupplier]=useState<Choice|null>(oldAdvance?{value:oldAdvance.supplier_id,label:draft!.display.label}:null);
+ const [supplier,setSupplier]=useState<Choice|null>(oldAdvance?{value:oldAdvance.supplier_id,label:draft!.display.label}:old?null:preset?.supplier??null);
  const [cash,setCash]=useState<Choice|null>(oldAdvance?{value:oldAdvance.cash_account,label:oldAdvance.cash_account}:null);
- const [paid,setPaid]=useState<Choice|null>(oldAllocation?{value:oldAllocation.advance.document_id,label:'DP sumber tersimpan',data:{source:{scope:'direct_goods_advance',...oldAllocation.advance}}}:null);
- const [invoice,setInvoice]=useState<Choice|null>(oldAllocation?{value:oldAllocation.invoice.document_id,label:'Tagihan sumber tersimpan',data:{source:oldAllocation.invoice}}:null);
+ const [paid,setPaid]=useState<Choice|null>(oldAllocation?{value:oldAllocation.advance.document_id,label:'DP sumber tersimpan',data:{source:{scope:'direct_goods_advance',...oldAllocation.advance}}}:preset?.paid?paidChoice(preset.paid):null);
+ const [invoice,setInvoice]=useState<Choice|null>(oldAllocation?{value:oldAllocation.invoice.document_id,label:'Tagihan sumber tersimpan',data:{source:oldAllocation.invoice}}:preset?.invoice?.source.scope==='direct_goods'?invoiceChoice(preset.invoice):null);
  const defaults=useQuery({queryKey:['direct-goods-defaults',...scope(session)],queryFn:({signal})=>call<Schema['PurchaseDefaultsReply']>('/purchase-defaults',session,signal),enabled:advanceMode});
  const profile=defaults.data?.purchase_defaults;const defaultReady=!!profile&&profile.company_id===session.company_id&&profile.revision>0&&!defaults.data?.purchase_defaults_issue;
  useEffect(()=>{if((changedScope||accessChanged(defaults.error))&&!notified.current){notified.current=true;setAccessHold(true);onAccessLost();}},[changedScope,defaults.error,onAccessLost]);
@@ -77,8 +80,8 @@ export function DirectGoodsForm({session,kind,draft,onApplied,onUncertain,onAcce
   const params=new URLSearchParams({q,page:String(page),per_page:'20'});
   try{
    if(which==='paid'||which==='invoices'){if(!supplier)return {items:[],page,more:false};params.set('supplier_id',supplier.value);}
-   if(which==='paid'){const r=await call<Schema['DirectGoodsPaidAdvancePage']>('/direct-goods-advances?'+params,session,signal);return {page:r.pagination.page,more:r.pagination.more,items:r.items.map(x=>({value:x.source.document_id+':'+x.source.version_id+':'+x.source.revision,label:x.number,description:'Sisa '+rupiah(x.remaining_minor),disabled:x.remaining_minor==='0',data:x}))};}
-   if(which==='invoices'){const r=await call<Schema['InvoicePage']>('/invoices?'+params,session,signal);return {page:r.pagination.page,more:r.pagination.more,items:r.items.filter(x=>x.source.scope==='direct_goods').map(x=>({value:x.source.document_id+':'+x.source.version_id+':'+x.source.revision,label:x.number,description:'Sisa '+rupiah(x.remaining_minor),disabled:x.remaining_minor==='0',data:x}))};}
+   if(which==='paid'){const r=await call<Schema['DirectGoodsPaidAdvancePage']>('/direct-goods-advances?'+params,session,signal);return {page:r.pagination.page,more:r.pagination.more,items:r.items.map(paidChoice)};}
+   if(which==='invoices'){const r=await call<Schema['InvoicePage']>('/invoices?'+params,session,signal);return {page:r.pagination.page,more:r.pagination.more,items:r.items.filter(x=>x.source.scope==='direct_goods').map(invoiceChoice)};}
    const r=await call<Schema['ChoicePage']>('/'+which+'?'+params,session,signal);return {items:r.items,page:r.pagination.page,more:r.pagination.more};
   }catch(e){if(accessChanged(e)){setAccessHold(true);onAccessLost();throw new ChoiceAccessChanged();}throw e;}
  },[session.actor_id,session.company_id,supplier?.value,onAccessLost]);

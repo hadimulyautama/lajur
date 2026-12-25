@@ -238,6 +238,11 @@ async fn purchase_documents_route_is_signed_read_only_and_fails_closed() {
     let reply = app.get(sales).header("authorization", signed("GET", sales, b"")).await;
     reply.assert_status(503);
     assert!(reply.json()["message"].as_str().unwrap().starts_with("Daftar Penjualan"));
+    let payments = "/api/v1/purchasing/documents/payments?id=11111111-1111-4111-8111-111111111111";
+    app.get(payments).await.assert_status(403);
+    let reply = app.get(payments).header("authorization", signed("GET", payments, b"")).await;
+    reply.assert_status(503);
+    assert!(reply.json()["message"].as_str().unwrap().starts_with("Ringkasan pembayaran"));
     let assets = "/api/v1/purchasing/documents/assets?stage=tagihan&status=lunas";
     app.get(assets).await.assert_status(403);
     let reply = app.get(assets).header("authorization", signed("GET", assets, b"")).await;

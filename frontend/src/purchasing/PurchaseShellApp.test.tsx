@@ -42,7 +42,7 @@ function mount(family:'receiving'|'purchasing',path:string){
 }
 function stable(shell:Element|null,heading:Element|null){
  expect(document.querySelector('[data-purchase-shell]')).toBe(shell);expect(document.querySelector('h1')).toBe(heading);expect(document.querySelectorAll('h1')).toHaveLength(1);
- expect(document.querySelectorAll('[data-purchase-navigation]')).toHaveLength(1);expect(document.querySelectorAll('[data-purchase-stage]')).toHaveLength(7);
+ expect(document.querySelectorAll('[data-purchase-navigation]')).toHaveLength(1);expect(document.querySelectorAll('[data-purchase-stage]')).toHaveLength(6);
  expect(document.querySelector('[data-purchase-stage="retur"]')).not.toBeNull();expect(document.querySelector('[data-purchase-stage="utang"]')).not.toBeNull();
 }
 it('Receiving retains the actual SSR shell during delayed bootstrap, empty list and source navigation',async()=>{

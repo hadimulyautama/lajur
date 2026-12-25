@@ -23,6 +23,11 @@ async def assets(request:Request):
     if not gate.enabled():return _closed()
     return await receiving_api.proxy(request,'/assets',PROFILE)
 
+@router.get(API+'/payments')
+async def payments(request:Request):
+    if not gate.enabled():return _closed()
+    return await receiving_api.proxy(request,'/payments',PROFILE)
+
 def shell(stage,active,*,asset=False):
     """The page carries no business data; None keeps the native list available."""
     bundle=frontend_assets.purchase_documents_markup()

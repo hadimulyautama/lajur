@@ -1,8 +1,8 @@
 //! Read-only list of commercial purchase documents for one verified company.
 use crate::business::{
     models::{
-        Actor, Failure,
-        purchase_documents::{AssetDocument, AssetQuery, Document, Query},
+        Actor, Failure, Id,
+        purchase_documents::{AssetDocument, AssetQuery, Document, Payments, Query},
         reads::Page,
     },
     ports::purchase_documents::PurchaseDocumentsRepository,
@@ -38,6 +38,36 @@ impl<R: PurchaseDocumentsRepository> PurchaseDocuments<R> {
         })?;
         Ok(snapshot.documents)
     }
+    pub async fn payments(&self, actor: &Actor, company: &Id, id: Id) -> Result<Payments, Failure> {
+        if actor.company != *company || !actor.company_admin {
+            return Err(Failure::forbidden());
+        }
+        let snapshot = self.0.payments(actor, &id).await?;
+        if snapshot.company_id != actor.company {
+            return Err(Failure::forbidden());
+        }
+        if !balanced(&id, &snapshot.payments) {
+            return Err(Failure {
+                code: "unavailable",
+                field: String::new(),
+                message: "Ringkasan pembayaran belum dapat diverifikasi. Coba lagi.",
+            });
+        }
+        Ok(snapshot.payments)
+    }
+}
+/// An advance is allocated, returned or still held; no more than the invoice is owed.
+fn balanced(id: &Id, value: &Payments) -> bool {
+    let number = |raw: &str| amount(raw).then(|| raw.parse::<i128>().ok()).flatten();
+    let sum = |parts: [&str; 3]| parts.into_iter().map(number).sum::<Option<i128>>();
+    value.id == *id
+        && ["goods_order", "asset_purchase"].contains(&value.scope.as_str())
+        && number(&value.advance_minor).is_some()
+        && number(&value.advance_minor)
+            == sum([&value.allocated_minor, &value.refunded_minor, &value.advance_remaining_minor])
+        && number(&value.paid_minor).is_some()
+        && number(&value.payable_minor).is_some()
+        && number(&value.payable_minor) <= number(&value.gross_minor)
 }
 
 #[cfg(all(test, feature = "runtime"))]
@@ -46,7 +76,7 @@ mod tests {
     use crate::business::{
         models::{
             Id,
-            purchase_documents::{AssetStage, Kind, Snapshot, StatusFilter},
+            purchase_documents::{AssetStage, Kind, PaymentSnapshot, Snapshot, StatusFilter},
             reads::{Choice, PageInfo},
         },
         ports::Operation,
@@ -80,6 +110,27 @@ mod tests {
             };
             let documents = Page { items: vec![item], pagination: self.0.documents.pagination.clone() };
             Box::pin(async move { Ok(Snapshot { company_id: self.0.company_id.clone(), documents }) })
+        }
+        fn payments<'a>(&'a self, _: &'a Actor, _: &'a Id) -> Operation<'a, PaymentSnapshot> {
+            self.1.fetch_add(1, Ordering::SeqCst);
+            let row = &self.0.documents.items[0];
+            let payments = Payments {
+                id: row.id.clone(),
+                scope: "goods_order".into(),
+                kind: "pesanan".into(),
+                number: row.number.clone(),
+                status: "disetujui".into(),
+                supplier: row.supplier.clone(),
+                advance_minor: "30000".into(),
+                allocated_minor: "20000".into(),
+                refunded_minor: "4000".into(),
+                advance_remaining_minor: "6000".into(),
+                invoiced: true,
+                gross_minor: row.total_minor.clone(),
+                paid_minor: "15000".into(),
+                payable_minor: "25000".into(),
+            };
+            Box::pin(async move { Ok(PaymentSnapshot { company_id: self.0.company_id.clone(), payments }) })
         }
     }
     fn actor() -> Actor {
@@ -196,5 +247,22 @@ mod tests {
         assert_eq!(case.0.1.load(Ordering::SeqCst), 0);
         assert!(AssetStage::parse("retur").is_err());
         assert!(AssetStage::Order.filter("lunas").is_err());
+    }
+    #[tokio::test]
+    async fn payments_are_published_only_when_they_add_up() {
+        let read = |case: PurchaseDocuments<Fake>, by: Actor, wanted: u8| async move {
+            case.payments(&by, &id(2), id(wanted)).await.map_err(|error| error.code)
+        };
+        assert_eq!(read(case(), actor(), 3).await.unwrap().advance_remaining_minor, "6000");
+        assert_eq!(read(case(), actor(), 8).await.unwrap_err(), "unavailable");
+        let mut unbalanced = case();
+        unbalanced.0.0.documents.items[0].total_minor = "24999".into();
+        assert_eq!(read(unbalanced, actor(), 3).await.unwrap_err(), "unavailable");
+        let mut foreign = case();
+        foreign.0.0.company_id = id(9);
+        assert_eq!(read(foreign, actor(), 3).await.unwrap_err(), "forbidden");
+        let mut viewer = actor();
+        viewer.company_admin = false;
+        assert_eq!(read(case(), viewer, 3).await.unwrap_err(), "forbidden");
     }
 }

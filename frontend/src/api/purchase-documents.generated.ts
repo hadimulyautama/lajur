@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/purchasing/documents/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["purchasePayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -137,6 +153,32 @@ export interface components {
         AssetDocumentPage: {
             items: components["schemas"]["AssetDocument"][];
             pagination: components["schemas"]["Pagination"];
+        };
+        Payments: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            scope: "goods_order" | "asset_purchase";
+            /** @enum {string} */
+            kind: "penawaran" | "pesanan" | "pembelian";
+            number: string;
+            status: string;
+            supplier: components["schemas"]["Supplier"];
+            invoiced: boolean;
+            /** @description Nilai tagihan bila sudah diakui; selain itu nilai dokumen. */
+            advance_minor: string;
+            /** @description Nilai tagihan bila sudah diakui; selain itu nilai dokumen. */
+            allocated_minor: string;
+            /** @description Nilai tagihan bila sudah diakui; selain itu nilai dokumen. */
+            refunded_minor: string;
+            /** @description Nilai tagihan bila sudah diakui; selain itu nilai dokumen. */
+            advance_remaining_minor: string;
+            /** @description Nilai tagihan bila sudah diakui; selain itu nilai dokumen. */
+            gross_minor: string;
+            /** @description Nilai tagihan bila sudah diakui; selain itu nilai dokumen. */
+            paid_minor: string;
+            /** @description Nilai tagihan bila sudah diakui; selain itu nilai dokumen. */
+            payable_minor: string;
         };
     };
     responses: never;
@@ -313,6 +355,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssetDocumentPage"];
+                };
+            };
+            /** @description Ditolak atau belum tersedia; tanpa diagnosis sensitif. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Ditolak atau belum tersedia; tanpa diagnosis sensitif. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Ditolak atau belum tersedia; tanpa diagnosis sensitif. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Ditolak atau belum tersedia; tanpa diagnosis sensitif. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Ditolak atau belum tersedia; tanpa diagnosis sensitif. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    purchasePayments: {
+        parameters: {
+            query: {
+                id: string;
+            };
+            header: {
+                "X-Lajur-Company": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payments"];
                 };
             };
             /** @description Ditolak atau belum tersedia; tanpa diagnosis sensitif. */

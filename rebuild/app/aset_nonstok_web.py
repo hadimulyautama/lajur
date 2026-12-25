@@ -1,4 +1,5 @@
 """Dedicated asset-purchasing candidate entry; isolated synthetic scope only."""
+import os
 from html import escape
 from . import aset_ui_web as ui
 from uuid import UUID,uuid4
@@ -299,4 +300,6 @@ def formal_purchase_actions(h,writable):
     for action in('dp','akui','alokasi','bayar'):
         if ready and writable and eligible[action]:body+='<a class="action" href="'+domain.BASE+'/'+str(h['id'])+'/form/'+action+'">'+LABELS[action]+'</a>'
         else:unavailable.append('<li>'+LABELS[action]+' — '+escape(reasons[action]if not eligible[action]else'Pemetaan akun belum lengkap.'if not ready else'Penyimpanan sedang dinonaktifkan.')+'</li>')
+    if ready and writable and b['dp']>0 and os.getenv('LAJUR_SUPPLIER_MONEY71_ENABLED')=='1':
+        body+='<a class="action" href="/pembelian/penyelesaian/uangsupplier/baru/advance_refund?'+escape(urlencode({'supplier':h['pemasok'],'owner':h['id'],'from':domain.BASE+'/'+str(h['id'])}))+'">Terima sisa DP</a>'
     return body+('<details><summary>Aksi yang belum tersedia</summary><ul>'+''.join(unavailable)+'</ul></details>'if unavailable else'')

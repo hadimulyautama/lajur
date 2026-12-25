@@ -13,12 +13,13 @@ class ReportSeparation(unittest.TestCase):
   names=('LAJUR_ASET_TETAP_ENABLED','LAJUR_RECEIVING_ENABLED','LAJUR_PURCHASING69_ENABLED','LAJUR_SUPPLIER_MONEY71_ENABLED')
   for values in product(('0','1'),repeat=4):
    with self.subTest(gates=values),patch.dict(os.environ,{**dict(zip(names,values)),'LAJUR_POSTING_ENABLED':'1'}):
-    expected=tuple(row for row in baseline.destinations()if row[0]!='utang')
+    expected=tuple(row for row in baseline.destinations()if row[0]not in('utang','pembayaran'))
     self.assertEqual(current.destinations(),expected)
     self.assertEqual(current.nav('utang'),'')
     for stage,_,_ in expected:
      html,n=re.subn(r'<li><a href="/pembelian/utang"[^>]*>Utang Pemasok</a></li>','',baseline.nav(stage))
      self.assertEqual(n,1)
+     html=re.sub(r'<li><a href="/pembelian/penyelesaian/uangsupplier"[^>]*>.*?</li>','',html)
      html,titles=re.subn(r'<p class="page-sections-title">Halaman Pembelian</p>','',html)
      self.assertEqual(titles,1)
      self.assertIn('aria-label="Halaman Pembelian"',current.nav(stage))

@@ -18,8 +18,12 @@ def summary_html(invoice,state):
 def section(conn,invoice,page=1):
     st=domain.state(conn,invoice,page=page);out=STYLE+summary_html(invoice,st)
     if not st['installed']:return out+'<p>Pembayaran pembelian sedang disiapkan.</p>'
-    if not invoice['pembalik'] and not invoice['pengganti'] and st['remaining']>0:
+    active=not invoice['pembalik'] and not invoice['pengganti']
+    if active and st['remaining']>0:
         out+=('<p><a class="action" href="'+PURCHASE_BASE+'/'+str(invoice['id'])+'/bayar">Catat pembayaran</a></p>' if gate.writable() else '<p>Pencatatan pembayaran sedang dijeda.</p>')
+    if active:
+        from . import purchase_payments_panel
+        out=STYLE+purchase_payments_panel.markup('direct',invoice['id'],invoice['pemasok'],invoice['nomor'],writable=gate.writable(),native=out[len(STYLE):])
     out+='<h2 id="riwayat-pembayaran">Riwayat pembayaran</h2>'
     if not st['history']:return out+history_controls([],'bayar_page','Pembayaran per halaman')+('<p>Halaman riwayat ini kosong. <a href="'+PURCHASE_BASE+'/'+str(invoice['id'])+'">Buka halaman awal</a></p>' if st['has_history'] else '<p>Belum ada pembayaran untuk versi tagihan ini.</p>')
     out+='<div data-list-items data-record-items>'

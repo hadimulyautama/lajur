@@ -17,11 +17,8 @@ def destinations():
     if os.getenv('LAJUR_PURCHASING69_ENABLED')=='1':
         links=[(key,'/pembelian/penyelesaian/tagihan'if key=='tagihan'else url,label)for key,url,label in links]
         index=next(i+1 for i,x in enumerate(links)if x[0]=='tagihan')
-        extra=[]
-        if os.getenv('LAJUR_SUPPLIER_MONEY71_ENABLED')=='1':
-            extra.append(('pembayaran','/pembelian/penyelesaian/uangsupplier','Pembayaran & DP'))
-        extra.append(('retur','/pembelian/penyelesaian/retur','Retur'))
-        links[index:index]=extra
+        # Advances and payments are recorded on the order or invoice they belong to.
+        links.insert(index,('retur','/pembelian/penyelesaian/retur','Retur'))
     return tuple(links)
 
 
@@ -65,4 +62,5 @@ def shell(stage,context=None,*,asset=False):
     goods=nav('')if asset and sections else''if asset else nav(stage)
     if asset:goods=goods.replace('<nav data-purchase-navigation ','<nav data-purchase-navigation hidden ',1)
     assets=asset_nav(stage,hidden=not asset)if asset or sections else''
-    return '<section data-purchase-shell>'+heading+sections+goods+assets+'<p data-purchase-context aria-live="polite">'+escape('Aset Tetap'if asset else label)+'</p><style>[data-purchase-shell] nav[hidden]{display:none}</style></section>'
+    money=' data-supplier-money'if os.getenv('LAJUR_SUPPLIER_MONEY71_ENABLED')=='1'else''
+    return '<section data-purchase-shell'+money+'>'+heading+sections+goods+assets+'<p data-purchase-context aria-live="polite">'+escape('Aset Tetap'if asset else label)+'</p><style>[data-purchase-shell] nav[hidden]{display:none}</style></section>'

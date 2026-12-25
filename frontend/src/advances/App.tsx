@@ -1,6 +1,6 @@
 import {usePurchaseShellGuard} from '../purchasing/usePurchaseShellGuard';
 import {LoadingStatus} from '../components/LoadingStatus';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {useInfiniteQuery,useQuery,useQueryClient} from '@tanstack/react-query';
 import {Link,Route,Routes,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
 import {PagedTransactions,useAppendObserver,useMobileList,type TransactionRow} from '../components/PagedTransactions';
@@ -33,14 +33,22 @@ function DetailAccounts({session,document}:{session:Session;document:Schema['Mon
  const input=document.command.input;const dpId=document.command.source.advance?.document_id;const dp=useQuery({queryKey:[...moneyPrefix(session),'document',dpId],queryFn:({signal})=>call<Schema['MoneyDetail']>('/documents/'+dpId,session,signal),enabled:!!dpId});
  return <dl className="receiving-facts">{input&&'cash_account'in input&&<><div><dt>Rekening pembayaran</dt><dd>{input.cash_account}</dd></div><div><dt>Akun uang muka pemasok</dt><dd>{input.advance_account}</dd></div></>}{dpId&&<div><dt>DP sumber</dt><dd><Link to={'/dp/dokumen/'+dpId}>{dp.data?.summary.number??'Buka DP sumber'}</Link></dd></div>}</dl>;
 }
+function RefundAction({session,orderId,id}:{session:Session;orderId:string;id:string}){
+ const order=useQuery({queryKey:[...moneyPrefix(session),'order',orderId],queryFn:({signal})=>call<Schema['MoneyOrder']>('/orders/'+orderId,session,signal)});
+ if(!order.data||!document.querySelector('[data-supplier-money]'))return null;
+ return <Link className="btn btn-outline-secondary" to={'/uangsupplier/baru/advance_refund?'+new URLSearchParams({supplier:order.data.supplier.value,owner:orderId,dp:id,from:'/pembelian/penyelesaian/dp/dokumen/'+id})}>Terima sisa DP</Link>;
+}
+/** The shell's Kembali follows the order once the document has named it. */
+function OrderParent({href}:{href:string}){useLayoutEffect(()=>{document.getElementById('page-back')?.setAttribute('href',href);},[href]);return null;}
 function Detail({session,onAccessLost}:{session:Session;onAccessLost:()=>void}){
  const{id}=useParams();const query=useQuery({queryKey:[...moneyPrefix(session),'document',id],queryFn:({signal})=>call<Schema['MoneyDetail']>('/documents/'+id,session,signal)});
  useEffect(()=>{if(accessChanged(query.error))onAccessLost();},[query.error]);
  if(!query.data)return <State error={query.error} retry={()=>void query.refetch()}/>;
+ const order='/pembelian/dokumen/'+query.data.summary.order_id;
  const d=query.data,s=d.summary;
- return <>{query.isError&&<State error={query.error} retry={()=>void query.refetch()}/>}<div className="receiving-heading"><div><span className="eyebrow">{s.kind==='advance'?'DP Pembelian':'Alokasi DP'} · {s.number}</span><h2>{s.reference}</h2><span className="receiving-badge">{s.status==='deleted'?'Dihapus':'Aktif'}</span></div><Back to={path(s.order_id)}/></div>
+ return <><OrderParent href={order}/>{query.isError&&<State error={query.error} retry={()=>void query.refetch()}/>}<div className="receiving-heading"><div><span className="eyebrow">{s.kind==='advance'?'DP Pembelian':'Alokasi DP'} · {s.number}</span><h2>{s.reference}</h2><span className="receiving-badge">{s.status==='deleted'?'Dihapus':'Aktif'}</span></div><a className="btn btn-outline-secondary back-link" href={order}>← Kembali</a></div>
  <section className="receiving-section"><dl className="receiving-facts"><div><dt>Tanggal</dt><dd>{date(s.date)}</dd></div><div><dt>Jumlah</dt><dd>{rupiah(s.amount_minor)}</dd></div><div><dt>Pesanan</dt><dd><a href={'/pembelian/dokumen/'+s.order_id}>{s.order_number}</a></dd></div>{s.kind==='advance'&&<div><dt>Sisa DP</dt><dd>{rupiah(s.remaining_minor)}</dd></div>}{s.invoice_id&&<div><dt>Tagihan tujuan</dt><dd><Link to={'/dokumen/'+s.invoice_id}>{s.invoice_number}</Link></dd></div>}</dl><DetailAccounts session={session} document={d}/>
- <div className="receiving-actions">{session.capabilities.write&&(['update','delete']as const).map(action=>d.actions[action].allowed?<Link key={action} className={'btn btn-outline-'+(action==='delete'?'danger':'secondary')} to={'/dp/dokumen/'+id+'/'+(action==='delete'?'hapus':'ubah')}>{action==='delete'?'Hapus':'Ubah'}</Link>:<span key={action} className="receiving-hold">{action==='delete'?'Hapus':'Ubah'}: {d.actions[action].reason}</span>)}{session.capabilities.write&&s.kind==='advance'&&s.status==='active'&&s.remaining_minor!=='0'&&<Link className="btn btn-primary" to={path(s.order_id)+'/baru/allocation?'+new URLSearchParams({advance:s.document_id})}>Alokasikan DP</Link>}</div>
+ <div className="receiving-actions">{session.capabilities.write&&(['update','delete']as const).map(action=>d.actions[action].allowed?<Link key={action} className={'btn btn-outline-'+(action==='delete'?'danger':'secondary')} to={'/dp/dokumen/'+id+'/'+(action==='delete'?'hapus':'ubah')}>{action==='delete'?'Hapus':'Ubah'}</Link>:<span key={action} className="receiving-hold">{action==='delete'?'Hapus':'Ubah'}: {d.actions[action].reason}</span>)}{session.capabilities.write&&s.kind==='advance'&&s.status==='active'&&s.remaining_minor!=='0'&&<Link className="btn btn-primary" to={path(s.order_id)+'/baru/allocation?'+new URLSearchParams({advance:s.document_id})}>Alokasikan DP</Link>}{session.capabilities.write&&s.kind==='advance'&&s.status==='active'&&s.remaining_minor!=='0'&&<RefundAction session={session} orderId={s.order_id} id={id!}/>}</div>
  </section><History session={session} id={id!} onAccessLost={onAccessLost}/></>;
 }
 function Editor({session,onAccessLost,onUncertain,onApplied,draft,onDraftConsumed}:{session:Session;onAccessLost:()=>void;onUncertain:(v:Pending)=>void;onApplied:(v:Schema['PurchaseApplied'])=>void;draft?:Pending;onDraftConsumed:()=>void}){
@@ -99,10 +107,12 @@ export function AdvancesApplication({parent}:{parent:Session}){
  return <Workspace key={scope(s).join(':')} session={s}/>;
 }
 /** Receipt-backed invoice only. Legacy direct invoices cannot use this DP path. */
-export function InvoiceAdvanceAction({session,id,active}:{session:Session;id:string;active:boolean}){
+export function InvoicePayments({session,id,active}:{session:Session;id:string;active:boolean}){
  const bootstrap=useQuery({queryKey:['advances-bootstrap',...scope(session)],queryFn:({signal})=>call<Session>('/bootstrap',session,signal),retry:false});
- const ready=!!bootstrap.data?.capabilities.write&&bootstrap.data.actor_id===session.actor_id&&bootstrap.data.company_id===session.company_id&&!bootstrap.error&&active;
+ const ready=!!bootstrap.data&&bootstrap.data.actor_id===session.actor_id&&bootstrap.data.company_id===session.company_id&&!bootstrap.error&&active;
  const source=useQuery({queryKey:[...moneyPrefix(session),'invoice',id],queryFn:({signal})=>call<Schema['MoneyInvoice']>('/invoices/'+id,session,signal),enabled:ready,retry:false});
- if(!ready||!source.data||source.error||source.data.remaining_minor==='0')return null;
- return <Link className="btn btn-outline-secondary" to={path(source.data.order_id)+'/baru/allocation?'+new URLSearchParams({invoice:id})}>Alokasikan DP</Link>;
+ if(!ready||!source.data||source.error)return null;
+ const v=source.data;
+ return <><dl className="receiving-facts"><div><dt>Nilai tagihan</dt><dd>{rupiah(v.gross_minor)}</dd></div><div><dt>DP dialokasikan</dt><dd>{rupiah(v.allocated_minor)}</dd></div><div><dt>Dibayar</dt><dd>{rupiah(v.paid_minor)}</dd></div></dl>
+ {bootstrap.data!.capabilities.write&&v.remaining_minor!=='0'&&<div className="receiving-actions"><Link className="btn btn-outline-secondary" to={path(v.order_id)+'/baru/allocation?'+new URLSearchParams({invoice:id})}>Alokasikan DP</Link></div>}</>;
 }

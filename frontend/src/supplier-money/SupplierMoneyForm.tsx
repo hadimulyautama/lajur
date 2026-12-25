@@ -2,21 +2,23 @@ import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useForm} from 'react-hook-form';
 import {SearchSelect,ChoiceAccessChanged,type Choice,type LoadChoices} from '../components/SearchSelect';
 import {useDocumentGuard} from '../components/useDocumentGuard';
+import type {Preset} from './usePreset';
 import {SupplierMoneyImpact} from './Impact';
 import {ApiError,accessChanged,call,forget,pending,priceInput,priceMinor,remember,rupiah,scope,type Schema,type Session,type Command,type WriteCommand,type Pending,type LegacyPending} from './api';
 
 type Values={date:string;amount:string;reference:string;reason:string};
 type Allocation={source:Schema['InvoiceSource'];number:string;amount:string;availableMinor?:string};
-type Props={session:Session;kind:Schema['MoneyKind'];draft?:LegacyPending;stored?:Schema['LegacySupplierMoneyDetail'];action?:'update'|'delete';onApplied:(ack:Schema['PurchaseApplied'])=>void;onUncertain:(pending:Pending)=>void;onAccessLost:()=>void;onCancel:()=>void};
+type Props={session:Session;kind:Schema['MoneyKind'];draft?:LegacyPending;stored?:Schema['LegacySupplierMoneyDetail'];action?:'update'|'delete';onApplied:(ack:Schema['PurchaseApplied'])=>void;onUncertain:(pending:Pending)=>void;onAccessLost:()=>void;onCancel:()=>void;preset?:Preset};
 const maximum=100000000000000n;
 function minor(raw:string){const n=priceMinor(raw);return n&&BigInt(n)<=maximum?n:null;}
 function inputRefund(input:Schema['MoneyInput']|undefined):Schema['RefundInput']|undefined {return input&&'source'in input?input:undefined;}
 function inputPayment(input:Schema['MoneyInput']|undefined):Schema['PaymentInput']|undefined {return input&&'allocations'in input?input:undefined;}
+const advanceChoice=(v:Schema['Advance']):Choice=>({value:v.source.scope+':'+v.source.advance_event_id,label:v.number,description:v.supplier.label+' · Sisa '+rupiah(v.remaining_minor),disabled:v.remaining_minor==='0',data:v});
 const sourceKey=(source:Schema['InvoiceSource'])=>source.document_id;
 
 /** Candidate form. All posted source balances and account effects come from the
  * server preview and are rechecked by the canonical writer under locks. */
-export function SupplierMoneyForm({session,kind,stored:latestStored,action,draft,onApplied,onUncertain,onAccessLost,onCancel}:Props){
+export function SupplierMoneyForm({session,kind,stored:latestStored,action,draft,onApplied,onUncertain,onAccessLost,onCancel,preset}:Props){
  const [stored]=useState(()=>latestStored);
  const [staleDocument,setStaleDocument]=useState(false);
  const deleting=action==='delete',editing=!!action,single=kind==='single_payment';
@@ -37,11 +39,11 @@ export function SupplierMoneyForm({session,kind,stored:latestStored,action,draft
  const form=useForm<Values>({mode:'onChange',defaultValues:{date:old?.date??session.today,amount:oldRefund?priceInput(oldRefund.amount_minor):'',reference:old?.reference??(kind==='advance_refund'?'Pengembalian sisa DP':'Pembayaran tagihan pemasok'),reason:restored?.command.reason??''}});
  const values=form.watch();
  const [cash,setCash]=useState<Choice|null>(old?{value:old.cash_account,label:stored?.cash_account.label??old.cash_account}:null);
- const [supplier,setSupplier]=useState<Choice|null>(oldPayment?{value:oldPayment.supplier_id,label:stored?.summary.supplier.label??restored?.display.label??oldPayment.supplier_id}:null);
- const committedSupplier=useRef(oldPayment?.supplier_id??null);
- const [advance,setAdvance]=useState<Choice|null>(oldRefund?{value:oldRefund.source.scope+':'+oldRefund.source.advance_event_id,label:'DP sumber tersimpan',data:{source:oldRefund.source}}:null);
+ const [supplier,setSupplier]=useState<Choice|null>(oldPayment?{value:oldPayment.supplier_id,label:stored?.summary.supplier.label??restored?.display.label??oldPayment.supplier_id}:kind==='batch_payment'?preset?.supplier??null:null);
+ const committedSupplier=useRef(oldPayment?.supplier_id??supplier?.value??null);
+ const [advance,setAdvance]=useState<Choice|null>(oldRefund?{value:oldRefund.source.scope+':'+oldRefund.source.advance_event_id,label:'DP sumber tersimpan',data:{source:oldRefund.source}}:preset?.advance?advanceChoice(preset.advance):null);
  const [invoicePick,setInvoicePick]=useState<Choice|null>(null);
- const [allocations,setAllocations]=useState<Allocation[]>(()=>oldPayment?.allocations.map((v,i)=>({source:v.source,number:single?stored?.sources[i]?.number??'Tagihan tersimpan '+(i+1):'Tagihan tersimpan '+(i+1),amount:priceInput(v.amount_minor)}))??[]);
+ const [allocations,setAllocations]=useState<Allocation[]>(()=>oldPayment?.allocations.map((v,i)=>({source:v.source,number:single?stored?.sources[i]?.number??'Tagihan tersimpan '+(i+1):'Tagihan tersimpan '+(i+1),amount:priceInput(v.amount_minor)}))??(kind==='batch_payment'&&preset?.invoice&&preset.invoice.remaining_minor!=='0'?[{source:preset.invoice.source,number:preset.invoice.number,amount:priceInput(preset.invoice.remaining_minor),availableMinor:preset.invoice.remaining_minor}]:[]));
  const [pickerError,setPickerError]=useState('');
  useEffect(()=>{if(!invoicePick)return;const invoice=invoicePick.data as Schema['Invoice']|undefined;
   if(invoice){if(allocations.some(v=>sourceKey(v.source)===sourceKey(invoice.source)))setPickerError('Tagihan ini sudah dipilih. Ubah jumlah pada baris yang ada.');else if(allocations.length>=100)setPickerError('Maksimal 100 tagihan dalam satu pembayaran.');else{setPickerError('');setChoiceDirty(true);setAllocations([...allocations,{source:invoice.source,number:invoice.number,amount:priceInput(invoice.remaining_minor),availableMinor:invoice.remaining_minor}]);}}
@@ -77,11 +79,11 @@ export function SupplierMoneyForm({session,kind,stored:latestStored,action,draft
  },[key,attempt,session.capabilities.write]);
  const load=useCallback((which:'advances'|'accounts'|'suppliers'|'invoices'):LoadChoices=>async(q,page,signal)=>{
   try{const params=new URLSearchParams({q,page:String(page),per_page:'20'});if(which==='invoices'){if(!supplier)return {items:[],page,more:false};params.set('supplier_id',supplier.value);}
-   if(which==='advances'){const r=await call<Schema['AdvancePage']>('/advances?'+params,session,signal);return {page:r.pagination.page,more:r.pagination.more,items:r.items.map(v=>({value:v.source.scope+':'+v.source.advance_event_id,label:v.number,description:v.supplier.label+' · Sisa '+rupiah(v.remaining_minor),disabled:v.remaining_minor==='0',data:v}))};}
+   if(which==='advances'){if(preset?.supplierId)params.set('supplier_id',preset.supplierId);const r=await call<Schema['AdvancePage']>('/advances?'+params,session,signal);return {page:r.pagination.page,more:r.pagination.more,items:r.items.filter(v=>!preset?.owner||v.source.owner_document_id===preset.owner).map(advanceChoice)};}
    if(which==='invoices'){const r=await call<Schema['InvoicePage']>('/invoices?'+params,session,signal);return {page:r.pagination.page,more:r.pagination.more,items:r.items.map(v=>({value:sourceKey(v.source),label:v.number,description:'Sisa '+rupiah(v.remaining_minor),disabled:v.remaining_minor==='0'||allocations.some(a=>sourceKey(a.source)===sourceKey(v.source)),data:v}))};}
    const r=await call<Schema['ChoicePage']>('/'+which+'?'+params,session,signal);return {items:r.items,page:r.pagination.page,more:r.pagination.more};
   }catch(e){if(accessChanged(e)){setAccessHold(true);onAccessLost();throw new ChoiceAccessChanged();}throw e;}
- },[session.actor_id,session.company_id,supplier,allocations,onAccessLost]);
+ },[session.actor_id,session.company_id,supplier,allocations,onAccessLost,preset]);
  const change=(setter:(v:Choice|null)=>void)=>(v:Choice|null)=>{setter(v);setChoiceDirty(true);};
  const changeSupplier=(v:Choice|null)=>{setSupplier(v);setChoiceDirty(true);if(v&&v.value!==committedSupplier.current){committedSupplier.current=v.value;setAllocations([]);setInvoicePick(null);setPickerError('');}};
  const cancel=()=>{if(guard.cancel())onCancel();};

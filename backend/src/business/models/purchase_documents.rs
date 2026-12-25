@@ -156,3 +156,31 @@ pub struct AssetDocument {
     pub amount_minor: String,
     pub status: String,
 }
+
+/// What was paid, allocated and still owed on one order or asset purchase.
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "channel", serde(deny_unknown_fields))]
+pub struct Payments {
+    pub id: Id,
+    pub scope: String,
+    pub kind: String,
+    pub number: String,
+    pub status: String,
+    pub supplier: Choice,
+    pub advance_minor: String,
+    pub allocated_minor: String,
+    pub refunded_minor: String,
+    pub advance_remaining_minor: String,
+    pub invoiced: bool,
+    pub gross_minor: String,
+    pub paid_minor: String,
+    pub payable_minor: String,
+}
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "channel", serde(deny_unknown_fields))]
+pub struct PaymentSnapshot {
+    pub company_id: Id,
+    pub payments: Payments,
+}

@@ -7,6 +7,10 @@ from .header_navigasi import icon
 from .isian_tanggal import field as date_field,STYLE as DATE_STYLE,SCRIPT as DATE_SCRIPT
 from . import pembelian_ppn_aset66_tampilan as tax_ui
 
+def payments(record,writable,native=''):
+    from . import purchase_payments_panel
+    return purchase_payments_panel.markup('asset',record['id'],'',record['nomor'],writable=writable,native=native)
+
 STYLE=ui.STYLE+'''<style>.purchase-workflow button[hidden]{display:none!important}.purchase-workflow{min-width:0}.purchase-tabs{display:flex;flex-wrap:wrap;gap:4px;overflow:visible;border-bottom:1px solid var(--line);margin:12px 0 22px;padding:0}.purchase-tabs a{display:inline-flex;align-items:center;min-height:44px;padding:9px 12px;box-sizing:border-box;border-bottom:2px solid transparent;border-radius:0;color:var(--link);text-decoration:none;line-height:1.4;overflow-wrap:anywhere}.purchase-tabs [aria-current=page]{background:transparent;font-weight:700;border-bottom-color:var(--link);color:var(--ink);box-shadow:none}.purchase-tabs a:hover{background:var(--soft)}.purchase-tabs a:focus-visible{outline:3px solid var(--focus,var(--link));outline-offset:-3px}.purchase-workflow .purchase-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}.purchase-workflow .purchase-actions a{display:inline-flex;gap:7px;align-items:center}.purchase-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}.purchase-summary>div{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.purchase-summary dt{color:var(--muted);font-size:13px}.purchase-summary dd{margin:8px 0 0;font-size:20px;font-weight:650;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.purchase-workflow .purchase-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.purchase-workflow label{min-width:0}.purchase-workflow .purchase-line{border:1px solid var(--line);border-radius:10px;margin:16px 0;padding:16px}.purchase-workflow .purchase-line legend{padding:0 6px;font-weight:650}.purchase-workflow .impact{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--soft);margin:18px 0}.purchase-workflow .impact h2{margin-top:0}.purchase-workflow .muted{color:var(--muted)}.purchase-workflow .purchase-guard{padding:14px;border-left:3px solid var(--line);margin:16px 0}.purchase-workflow .record-id{overflow-wrap:anywhere}.purchase-workflow .secondary{background:var(--surface);color:var(--link);border:1px solid var(--line)}.purchase-workflow .danger{color:var(--alert)}@media(max-width:760px){.purchase-summary,.purchase-workflow .purchase-fields{grid-template-columns:minmax(0,1fr)}.purchase-tabs a{padding:9px 12px}.purchase-workflow .purchase-actions>*{flex:1;min-width:140px}.purchase-workflow input,.purchase-workflow select{font-size:16px}}</style>'''
 
 
@@ -72,7 +76,8 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True,receipt77_re
         body+='<section class="panel"><h2>Pemesanan</h2>'
         if kind=='penawaran':body+=link(root+'/pesan','Buat Pemesanan')if writable and record['status']=='disetujui'and not record['pesanan']else'<p>Setujui Penawaran sebelum membuat Pemesanan.</p>'
         else:body+='<p>'+('Pembelian langsung; tidak membutuhkan Pemesanan sebelumnya.'if kind=='pembelian'else'Barang pada Pemesanan belum diakui sebagai aset.')+'</p>'+link(root+'?tab=penerimaan','Lanjut ke Penerimaan')
-        body+='<p class="muted">DP dapat dicatat dari Tagihan &amp; Pembayaran. DP tidak membuat register aset.</p></section>'
+        body+='<p class="muted">DP tidak membuat register aset.</p></section>'
+        if kind!='penawaran':body+=payments(record,writable,link(root+'/keuangan/dp','Catat DP',secondary=True)if writable and record['status']=='disetujui'else'')
     elif stage=='penerimaan':
         body+='<section class="panel"><h2>Penerimaan barang</h2>'
         if kind=='penawaran':body+='<p>Buat Pemesanan dari Penawaran yang disetujui terlebih dahulu.</p>'
@@ -103,14 +108,17 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True,receipt77_re
         body+='</section>'
     else:
         if kind=='pembelian'and not balance['akui_aktif']:body+=lifecycle.direct_asset_pending_notice()
-        body+='<dl class="purchase-summary">'+''.join('<div><dt>'+h(label)+'</dt><dd>'+ui.money(int(balance[key]))+'</dd></div>'for key,label in(('gross','Nilai Tagihan'),('dp','DP belum dialokasikan'),('utang','Sisa Utang')))+'</dl><section class="panel"><h2>Tagihan &amp; Pembayaran</h2>'
+        panel=payments(record,writable,(link(root+'/keuangan/dp','Catat DP',secondary=True)+(link(root+'/keuangan/bayar','Catat Pembayaran')if balance['akui_aktif']and balance['utang']>0 else''))if writable and record['status']=='disetujui'else'')
+        panel=panel if'lajur-purchase-payments'in panel else''
+        if kind!='penawaran'and panel:body+=panel+'<section class="panel"><h2>Tagihan &amp; Pembayaran</h2>'
+        else:body+='<dl class="purchase-summary">'+''.join('<div><dt>'+h(label)+'</dt><dd>'+ui.money(int(balance[key]))+'</dd></div>'for key,label in(('gross','Nilai Tagihan'),('dp','DP belum dialokasikan'),('utang','Sisa Utang')))+'</dl><section class="panel"><h2>Tagihan &amp; Pembayaran</h2>'
         body+=tax_ui.STYLE+'<p class="muted">'+('PPN dapat diatur per barang saat Catat Tagihan. Bunga dan biaya tambahan belum didukung.'if ppn_ready else'Pokok rupiah tanpa komponen PPN, bunga atau biaya tambahan. Komponen tersebut belum didukung di jalur ini.')+' Pencatatan Tagihan tidak mengaktifkan penyusutan.</p><div class="purchase-actions">'
         if writable and kind!='penawaran'and record['status']=='disetujui':
-            body+=link(root+'/keuangan/dp','Catat DP',secondary=True)
+            if not panel:body+=link(root+'/keuangan/dp','Catat DP',secondary=True)
             if not balance['akui_aktif']:
                 if record['receipt']and record['receipt']['status']=='diterima':body+=link(root+'/keuangan/akui','Catat Tagihan'if receipt_registered or receipt_improvement else'Catat Tagihan & Daftarkan Aset')
                 else:body+=link(root+'?tab=penerimaan','Lengkapi Penerimaan')
-            elif balance['utang']>0:
+            elif balance['utang']>0 and not panel:
                 if balance['dp']>0:body+=link(root+'/keuangan/alokasi','Alokasikan DP',secondary=True)
                 body+=link(root+'/keuangan/bayar','Catat Pembayaran')
         body+='</div><h3>Kejadian Tagihan dan DP</h3><div data-list-items data-record-items>'

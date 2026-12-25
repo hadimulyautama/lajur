@@ -52,6 +52,29 @@ pub async fn assets(services: Inject<Services>, request: Request) -> Response {
         Err(error) => error_response(error, None),
     }
 }
+pub fn payment_document(raw: &str) -> Result<Id, Failure> {
+    let mut fields = url::form_urlencoded::parse(raw.as_bytes());
+    match (fields.next(), fields.next()) {
+        (Some((key, value)), None) if key == "id" => Id::parse(&value, "id"),
+        _ => Err(Failure::invalid("id", "Pilih satu dokumen Pembelian.")),
+    }
+}
+pub async fn payments(services: Inject<Services>, request: Request) -> Response {
+    let context = match request.extension::<Arc<VerifiedContext>>().cloned() {
+        Some(value) => value,
+        None => return error_response(Failure::forbidden(), None),
+    };
+    let id = match payment_document(request.uri().query().unwrap_or("")) {
+        Ok(value) => value,
+        Err(error) => return error_response(error, None),
+    };
+    let company = context.company().clone();
+    let (actor, case) = services.scope_purchase_documents(context);
+    match case.payments(&actor, &company, id).await {
+        Ok(value) => success(value, 200),
+        Err(error) => error_response(error, None),
+    }
+}
 pub async fn documents(services: Inject<Services>, request: Request) -> Response {
     let context = match request.extension::<Arc<VerifiedContext>>().cloned() {
         Some(value) => value,
@@ -101,5 +124,13 @@ mod tests {
         }
         let value = asset_query("stage=tagihan&status=lunas", id()).unwrap();
         assert_eq!((value.stage.as_str(), value.status.as_str()), ("tagihan", "lunas"));
+    }
+    #[test]
+    fn payments_take_exactly_one_document() {
+        let one = "id=11111111-1111-4111-8111-111111111111";
+        assert_eq!(payment_document(one).unwrap(), id());
+        for raw in ["", "id=x", "scope=stok", &format!("{one}&{one}"), &format!("{one}&company_id=x")] {
+            assert!(payment_document(raw).is_err(), "{raw}");
+        }
     }
 }

@@ -18,7 +18,7 @@ def asset_recognition_notice():
  return '<p class="asset-note">Aset dapat diakui walau tagihan belum lunas. Lengkapi faktur pemasok yang sah dan rincian perolehan; kas tidak berubah hanya karena pengakuan. Penyusutan tetap memerlukan aktivasi tersendiri.</p>'
 
 def direct_invoice_notice():
- return '<p class="notice" data-direct-settlement>Tagihan Langsung tidak membutuhkan Pemesanan. Pembayaran lunas atau cicilan setelah Tagihan dicatat dari detail ini. DP yang sudah dibayar sebelum Tagihan adalah sumber terpisah; jangan mencatat pembayaran kas lagi untuk menggantikannya. Alokasi DP tersebut ke Tagihan Langsung tanpa Pemesanan belum tersedia.</p>'
+ return '<p class="notice" data-direct-settlement>Tagihan Langsung tidak membutuhkan Pemesanan. Pembayaran lunas atau cicilan setelah Tagihan dicatat dari detail ini. DP pembelian langsung yang sudah dibayar dialokasikan dari detail ini; jangan mencatat pembayaran kas lagi untuk menggantikannya.</p>'
 
 def direct_asset_pending_notice():
  return '<p class="asset-note" data-direct-asset-pending>Dokumen Pembelian Langsung belum menjadi Tagihan yang diakui. Lengkapi Penerimaan dan faktur pemasok yang sah; aset dan utang dicatat saat pengakuan berhasil, tanpa menunggu pelunasan.</p>'
