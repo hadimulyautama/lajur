@@ -3,6 +3,7 @@ import {QueryClient,QueryClientProvider,useQuery} from '@tanstack/react-query';
 import {BrowserRouter} from 'react-router-dom';
 import {LoadingStatus} from '../components/LoadingStatus';
 import {AdvanceTrail,type TrailRow} from '../components/AdvanceTrail';
+import {inTurn} from '../components/inTurn';
 import {PagedTransactions} from '../components/PagedTransactions';
 import {accessChanged,date,request,rupiah,scope,type Session} from '../receiving/api';
 import type {components} from '../api/purchase-documents.generated';
@@ -105,8 +106,8 @@ async function directTrail(session:Session,source:Source,allocated:string,signal
   // The list filters by its older kinds only, so allocations are picked out here.
   const list=await get<MoneyPage>(MONEY,'/documents?'+new URLSearchParams({supplier_id:source.supplier,q:'',page:String(page),per_page:'100'}),session,signal);
   const open=list.items.filter(v=>v.kind==='direct_goods_allocation'&&v.status==='active');
-  for(let at=0;at<open.length&&left>0n;at+=10){
-   const details=await Promise.all(open.slice(at,at+10).map(v=>get<MoneyDetail>(MONEY,'/documents/'+v.document_id,session,signal)));
+  for(let at=0;at<open.length&&left>0n;at+=2){
+   const details=await inTurn(open.slice(at,at+2),v=>get<MoneyDetail>(MONEY,'/documents/'+v.document_id,session,signal));
    for(const d of details){
     if(!('invoice'in d.input)||d.input.invoice.document_id!==source.id)continue;
     const dp=d.sources.find(v=>'kind'in v&&v.kind==='paid_advance');

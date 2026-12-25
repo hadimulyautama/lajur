@@ -5,6 +5,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {useInfiniteQuery,useQuery,useQueryClient} from '@tanstack/react-query';
 import {Link,Route,Routes,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
 import {AdvanceTrail,type TrailRow} from '../components/AdvanceTrail';
+import {inTurn} from '../components/inTurn';
 import {PagedTransactions,useAppendObserver,useMobileList,type TransactionRow} from '../components/PagedTransactions';
 import {originHref,withOrigin} from '../supplier-money/navigation';
 import {AdvanceForm} from './AdvanceForm';
@@ -119,8 +120,8 @@ async function orderTrail(session:Session,order:string,invoice:string,signal?:Ab
  }
  const open=(id:string)=>withOrigin('/pembelian/penyelesaian/dp/dokumen/'+id,'/dokumen/'+invoice+'#jejak-dp'),advances=new Map<string,Promise<Schema['MoneyDetail']>>();
  const read=(id:string)=>{const known=advances.get(id)??call<Schema['MoneyDetail']>('/documents/'+id,session,signal);advances.set(id,known);return known;};
- return Promise.all(found.map(async v=>{const source=(await call<Schema['MoneyDetail']>('/documents/'+v.document_id,session,signal)).command.source.advance;
-  return {id:v.document_id,date:v.date,amount:v.amount_minor,allocation:{number:v.number,href:open(v.document_id)},advance:source?{number:(await read(source.document_id)).summary.number,href:open(source.document_id)}:null};}));
+ return inTurn(found,async v=>{const source=(await call<Schema['MoneyDetail']>('/documents/'+v.document_id,session,signal)).command.source.advance;
+  return {id:v.document_id,date:v.date,amount:v.amount_minor,allocation:{number:v.number,href:open(v.document_id)},advance:source?{number:(await read(source.document_id)).summary.number,href:open(source.document_id)}:null};});
 }
 /** Receipt-backed invoice only. Legacy direct invoices cannot use this DP path. */
 export function InvoicePayments({session,id,active,fallback=null,actions=null}:{session:Session;id:string;active:boolean;fallback?:ReactNode;/** The bill's own next steps, beside the advance's. */actions?:ReactNode}){
