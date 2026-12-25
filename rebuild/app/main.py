@@ -416,6 +416,8 @@ from .purchase_documents_web import router as purchase_documents_router
 app.include_router(purchase_documents_router)
 from .expenses_web import router as expenses_router
 app.include_router(expenses_router)
+from .cash_bank_web import router as cash_bank_router
+app.include_router(cash_bank_router)
 from .sales_documents_web import router as sales_documents_router
 app.include_router(sales_documents_router)
 from .closing_preview_web import router as closing_preview_router

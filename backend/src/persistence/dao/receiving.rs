@@ -51,6 +51,7 @@ pub enum Rpc {
     AssetDocumentsRead,
     PurchasePaymentsRead,
     ExpensesRead,
+    CashBankRead,
     SalesDocumentsRead,
     PurchasePreview,
     PurchaseApply,
@@ -95,6 +96,7 @@ pub fn unavailable() -> Failure {
 fn unavailable_for(rpc: Rpc) -> Failure {
     match rpc {
         Rpc::PurchasePaymentsRead=>Failure{code:"unavailable",field:String::new(),message:"Ringkasan pembayaran belum dapat dimuat. Coba lagi."},
+        Rpc::CashBankRead=>Failure{code:"unavailable",field:String::new(),message:"Data Kas & Bank belum dapat dimuat. Coba lagi."},
         Rpc::ExpensesRead=>Failure{code:"unavailable",field:String::new(),message:"Daftar Biaya belum dapat dimuat. Coba lagi."},
         Rpc::SalesDocumentsRead=>Failure{code:"unavailable",field:String::new(),message:"Daftar Penjualan belum dapat dimuat. Coba lagi."},
         Rpc::AssetDocumentsRead=>Failure{code:"unavailable",field:String::new(),message:"Daftar Pembelian Aset belum dapat dimuat. Coba lagi."},
@@ -214,7 +216,7 @@ impl Dao {
         let asset_adjustment=matches!(rpc,Rpc::AssetAdjustmentRead|Rpc::AssetAdjustmentApply);
         let period_control=matches!(rpc,Rpc::PeriodControlRead|Rpc::PeriodControlApply);
         let closing=matches!(rpc,Rpc::ClosingPreviewRead);
-        let purchasing=matches!(rpc,Rpc::PurchasePaymentsRead|Rpc::PurchaseDocumentsRead|Rpc::AssetDocumentsRead|Rpc::ExpensesRead|Rpc::SalesDocumentsRead|Rpc::PurchaseRead|Rpc::PurchasePreview|Rpc::PurchaseApply);
+        let purchasing=matches!(rpc,Rpc::CashBankRead|Rpc::PurchasePaymentsRead|Rpc::PurchaseDocumentsRead|Rpc::AssetDocumentsRead|Rpc::ExpensesRead|Rpc::SalesDocumentsRead|Rpc::PurchaseRead|Rpc::PurchasePreview|Rpc::PurchaseApply);
         let receipt77=purchasing&&(matches!(kind,Some("asset_receipt_context"|"asset_receipt_choices"))||payload.get("kind").and_then(Value::as_str)==Some("asset_receipt_recognition"));
         let advances=matches!(rpc,Rpc::AdvanceRead|Rpc::AdvancePreview|Rpc::AdvanceApply|Rpc::AdvanceCancel);
         let supplier_money=matches!(rpc,Rpc::PurchaseDefaultsApply|Rpc::PurchasePolicyRead|Rpc::PurchasePolicyApply|Rpc::PurchasePolicyStatus|Rpc::SupplierMoneyRead|Rpc::SupplierMoneyPreview|Rpc::SupplierMoneyApply|Rpc::SupplierMoneyCancel);
@@ -295,6 +297,11 @@ impl Dao {
                 Rpc::Read=>sqlx::query_scalar("SELECT lajur.baca_penerimaan_barang68($1::text,$2::jsonb)").bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::Preview=>sqlx::query_scalar("SELECT lajur.pratinjau_penerimaan_barang68($1::jsonb)").bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::Apply=>sqlx::query_scalar("SELECT lajur.simpan_penerimaan_barang68($1::jsonb)").bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::CashBankRead=>{
+                    let readable:Vec<String>=sqlx::query_scalar(super::cash_bank::READABLE_SQL).bind(super::cash_bank::optional()).fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
+                    let query=kind.and_then(|kind|super::cash_bank::sql(kind,&readable)).ok_or_else(unavailable)?;
+                    sqlx::query_scalar(sqlx::AssertSqlSafe(query)).bind(Json(payload)).fetch_one(&mut *tx).await
+                },
                 Rpc::ExpensesRead=>sqlx::query_scalar(kind.and_then(super::expenses::sql).ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::SalesDocumentsRead=>sqlx::query_scalar(kind.and_then(super::sales_documents::sql).ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::PurchasePaymentsRead=>sqlx::query_scalar(super::purchase_documents::PAYMENTS_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,

@@ -101,7 +101,8 @@ ROOTS = (
     ('/jurnal-manual', 'Jurnal Manual'),
     ('/jurnal-umum', 'Jurnal Umum'),
     ('/laporan/laba-rugi', 'Laba Rugi'),
-    ('/buku-besar', 'Buku Besar'), ('/kas-bank', 'Kas & Bank'),
+    ('/buku-besar', 'Buku Besar'), ('/kas-bank/mutasi', 'Mutasi Kas & Bank'),
+    ('/kas-bank/pembayaran-pemasok', 'Pembayaran Pemasok'), ('/kas-bank', 'Kas & Bank'),
     ('/biaya-terutang', 'Biaya Terutang Lama'),
     ('/biaya', 'Biaya'), ('/penjualan', 'Penjualan'),
     ('/manufaktur', 'Manufaktur'), ('/produk', 'Produk dan Satuan'),
@@ -296,11 +297,13 @@ def _purchase_crumbs(path, crumbs, query):
     return crumbs, False
 
 # A page opened from a tab row has no Back button; only pages below it do.
-TAB_LISTS = ('/biaya/berulang', '/biaya-dibayar-di-muka', '/manufaktur/konversi')
+TAB_LISTS = ('/kas-bank/mutasi', '/kas-bank/pembayaran-pemasok', '/biaya/berulang', '/biaya-dibayar-di-muka', '/manufaktur/konversi')
 
 def _section_crumbs(path, crumbs):
     """Tabs keep their own routes but sit inside the menu entry that opens them."""
-    for root, parent in (('/biaya-dibayar-di-muka', ('/biaya', 'Biaya')),
+    for root, parent in (('/kas-bank/mutasi', ('/kas-bank', 'Kas & Bank')),
+                         ('/kas-bank/pembayaran-pemasok', ('/kas-bank', 'Kas & Bank')),
+                         ('/biaya-dibayar-di-muka', ('/biaya', 'Biaya')),
                          ('/manufaktur/konversi', ('/manufaktur', 'Manufaktur'))):
         if path == root or path.startswith(root + '/'):
             return [parent, *crumbs]

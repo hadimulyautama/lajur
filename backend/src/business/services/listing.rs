@@ -1,6 +1,6 @@
 //! Rules every paged read shares: bounded filters and a page that adds up.
 use super::input::Day;
-use crate::business::models::{Actor, Failure, Id, reads::Snapshot};
+use crate::business::models::{Actor, Failure, reads::Snapshot};
 use std::collections::BTreeSet;
 
 fn inconsistent() -> Failure {
@@ -29,11 +29,11 @@ pub fn day(value: &str) -> bool {
     Day::parse(value, "date").is_ok()
 }
 /// `row` names each entry and says whether it belongs to the requested list.
-pub fn verify<'a, T: 'a>(
+pub fn verify<'a, T: 'a, K: Ord>(
     actor: &Actor,
     (number, per_page): (u32, u32),
     snapshot: &'a Snapshot<T>,
-    row: impl Fn(&'a T) -> (&'a Id, bool),
+    row: impl Fn(&'a T) -> (K, bool),
 ) -> Result<(), Failure> {
     if snapshot.documents.pagination.total.is_none() {
         return Err(inconsistent());
@@ -41,11 +41,11 @@ pub fn verify<'a, T: 'a>(
     verify_uncounted(actor, (number, per_page), snapshot, row)
 }
 /// Same rules for a list whose source may not report how many rows exist.
-pub fn verify_uncounted<'a, T: 'a>(
+pub fn verify_uncounted<'a, T: 'a, K: Ord>(
     actor: &Actor,
     (number, per_page): (u32, u32),
     snapshot: &'a Snapshot<T>,
-    row: impl Fn(&'a T) -> (&'a Id, bool),
+    row: impl Fn(&'a T) -> (K, bool),
 ) -> Result<(), Failure> {
     if snapshot.company_id != actor.company {
         return Err(Failure::forbidden());

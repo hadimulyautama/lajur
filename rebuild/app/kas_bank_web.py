@@ -69,8 +69,16 @@ def _ringkasan(saldo=None, mutasi=None, *, reconciliation=False, statuses=None):
 
 
 @router.get('/kas-bank')
+@router.get('/kas-bank/mutasi')
+@router.get('/kas-bank/pembayaran-pemasok')
 def kas_bank_page(request: Request):
     session = _session(request)
+    from . import cash_bank_web as lists
+    tab=next(key for key,page in lists.PAGES.items()if page[1]==request.url.path)
+    if not lists.available(tab):raise HTTPException(404, 'Tidak tersedia.')
+    response=lists.shell(request,session,tab)
+    if response is not None:return response
+    if tab!='rekening':return RedirectResponse('/kas-bank?native=1',status_code=303)
 
     def load():
         with web._principal(session, read_snapshot=True) as connection:

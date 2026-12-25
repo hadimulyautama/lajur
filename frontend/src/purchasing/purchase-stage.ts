@@ -53,7 +53,7 @@ export function purchaseParent(pathname:string,kind?:unknown):string{
   if(new RegExp('^/baru/asset_receipt/'+uuid+'$').test(pathname))return '/pembelian-aset';
   const list=(value:unknown)=>value==='return'?'/retur':value==='refund'?'/refund':'/tagihan';
   if(['/', '/tagihan','/retur','/refund'].includes(pathname))return '/pembelian';
-  if(pathname==='/uangsupplier')return '/kas-bank';
+  if(pathname==='/uangsupplier')return '/kas-bank/pembayaran-pemasok';
   const document=documentPath.exec(pathname);
   if(document){
     if(/\/(?:ubah|hapus|duplikat)$/.test(pathname))return base+'/dokumen/'+document[1];

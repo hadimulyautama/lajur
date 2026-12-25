@@ -21,6 +21,7 @@ pub mod combined76;
 pub mod canonical_reports;
 
 pub mod purchase_documents;
+pub mod cash_bank;
 pub mod expenses;
 pub mod sales_documents;
 

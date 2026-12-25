@@ -1,7 +1,7 @@
 /** Same-origin source return only. No arbitrary redirect or browser history guess. */
 const id='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const internal=new RegExp('^/(?:tagihan|dokumen/'+id+'|dp/dokumen/'+id+'|uangsupplier(?:/dokumen/'+id+')?)$');
-const native=new RegExp('^/(?:pembelian/tagihan|pembelian-aset/dokumen|pembelian/dokumen|pembelian-aset)/'+id+'$');
+const native=new RegExp('^/(?:pembelian/tagihan|pembelian-aset/dokumen|pembelian/dokumen|pembelian-aset)/'+id+'$|^/kas-bank/pembayaran-pemasok$');
 const receipt=new RegExp('^/pembelian/penyelesaian/(?:tagihan|(?:dp/)?dokumen/'+id+')$');
 export type ReturnTarget={path:string;outsideWorkspace:boolean};
 export function returnTarget(raw:unknown):ReturnTarget|null {
