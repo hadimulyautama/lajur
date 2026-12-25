@@ -1,3 +1,4 @@
+import {withOrigin} from '../supplier-money/navigation';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useForm} from 'react-hook-form';
 import {useNavigate} from 'react-router-dom';
@@ -55,7 +56,7 @@ export function AdvanceForm({session,order,kind,stored,action,invoice,advanceLab
   finally{if(!unknown){lock.current=false;setBusy(false);}}
   if(ack){completed.current=true;lock.current=true;guard.release();forget(session);onApplied(ack);}
  });
- const cancel=()=>{if(!guard.cancel())return;if(stored)navigate('/dp/dokumen/'+stored.summary.document_id);else location.assign(invoice?'/pembelian/penyelesaian/dokumen/'+invoice.document_id:order.detail_path);};
+ const cancel=()=>{if(!guard.cancel())return;if(stored)navigate(withOrigin('/dp/dokumen/'+stored.summary.document_id,new URLSearchParams(window.location.search).get('from')));else location.assign(invoice?'/pembelian/penyelesaian/dokumen/'+invoice.document_id:order.detail_path);};
  const selectedHint=kind==='allocation'&&!stored&&<p className="receiving-note">{dp&&<>Sisa DP pilihan: <strong>{data(dp)?.remaining_minor?rupiah(data(dp)!.remaining_minor):'Belum dimuat; lihat dampak terbaru'}</strong>. </>}{target&&<>Sisa tagihan pilihan: <strong>{data(target)?.remaining_minor?rupiah(data(target)!.remaining_minor):'Belum dimuat; lihat dampak terbaru'}</strong>.</>}</p>;
  return <form onSubmit={submit} className="receiving-section" aria-busy={busy}><fieldset disabled={busy||uncertain} style={{border:0,padding:0,margin:0,minWidth:0}}>
   <div className="receiving-heading"><div><h2>{deleting?'Hapus':action?'Ubah':'Catat'} {kind==='advance'?'DP Pembelian':'alokasi DP'}</h2><p>{order.number} · {order.supplier.label}</p>{draft&&<p role="status">Isian dipulihkan setelah permintaan lama ditutup. Periksa dampak terbaru sebelum Simpan.</p>}</div></div>

@@ -1,7 +1,7 @@
 import {waktu} from '../components/waktu';
 import {usePurchaseShellGuard} from '../purchasing/usePurchaseShellGuard';
 import {LoadingStatus} from '../components/LoadingStatus';
-import {sourceReturn} from './navigation';
+import {sourceReturn,withOrigin} from './navigation';
 import {useEffect,useRef,useState} from 'react';
 import {useInfiniteQuery,useQuery,useQueryClient} from '@tanstack/react-query';
 import {Link,Route,Routes,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
@@ -41,7 +41,7 @@ function Detail({session,access}:{session:Session;access:()=>void}){
  const returnTo=backPath(location.state?.returnTo??new URLSearchParams(location.search).get('from'),s.kind==='single_payment'?d.sources[0]?.source_path:undefined);
  return <><div className="receiving-heading"><div><span className="eyebrow">{labels[s.kind]}</span><h2>{s.number}</h2><p>{s.supplier.label} · {s.status==='deleted'?'Dihapus':s.status==='replaced'?'Diganti':'Aktif'}</p></div><Back to={backPath(location.state?.returnTo??new URLSearchParams(location.search).get('from'),s.kind==='single_payment'?d.sources[0]?.source_path:undefined)}/></div>{q.isError&&<State error={q.error} retry={()=>void q.refetch()}/>}
  <section className="receiving-section"><dl className="receiving-facts"><div><dt>Tanggal</dt><dd>{date(d.input.date)}</dd></div><div><dt>Jumlah</dt><dd>{rupiah(d.input.amount_minor)}</dd></div><SupplierMoneyCashFacts kind={s.kind} cash={d.cash_account}/><div><dt>Referensi</dt><dd>{d.input.reference}</dd></div></dl>
- <h3>{s.kind==='advance_refund'?'DP sumber':'Alokasi tagihan'}</h3><ul className="receiving-history">{d.sources.map((source,i)=><li key={source.source_path+':'+i}><a href={source.source_path}>{source.number}</a><strong>{rupiah(source.amount_minor)}</strong></li>)}</ul>
+ <h3>{s.kind==='advance_refund'?'DP sumber':'Alokasi tagihan'}</h3><ul className="receiving-history">{d.sources.map((source,i)=><li key={source.source_path+':'+i}><a href={withOrigin(source.source_path,location.state?.returnTo??new URLSearchParams(location.search).get('from'))}>{source.number}</a><strong>{rupiah(source.amount_minor)}</strong></li>)}</ul>
  <div className="receiving-actions">{(['update','delete']as const).map(key=>session.capabilities.write&&(d.actions[key].allowed?<Link key={key} className={'btn btn-outline-'+(key==='delete'?'danger':'secondary')} to={base+'/dokumen/'+id+'/'+(key==='delete'?'hapus':'ubah')} state={{...location.state,returnTo}}>{key==='delete'?'Hapus':'Ubah'}</Link>:<span key={key} className="receiving-hold">{key==='delete'?'Hapus':'Ubah'}: {d.actions[key].reason}</span>))}{session.capabilities.write&&s.kind==='direct_goods_advance'&&s.status==='active'&&<Link className="btn btn-primary" to={base+'/baru/direct_goods_allocation?'+new URLSearchParams({supplier:s.supplier.value,dp:s.document_id,from:base+'/dokumen/'+id})}>Alokasikan ke Tagihan</Link>}</div></section><History session={session} id={id!} access={access}/></>;
 }
 function Editor({session,access,uncertain,applied,draft}:{session:Session;access:()=>void;uncertain:(v:Pending)=>void;applied:(v:Schema['PurchaseApplied'])=>void;draft?:Pending}){

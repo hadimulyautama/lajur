@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {returnTarget,sourceReturn} from './navigation';
+import {originHref,returnTarget,sourceReturn,withOrigin} from './navigation';
 const id='11111111-1111-4111-8111-111111111111';
 describe('payment source return',()=>{
  it('preserves validated native invoice history and pagination',()=>{
@@ -16,5 +16,12 @@ describe('payment source return',()=>{
  it('keeps fallback same origin and never trusts browser history',()=>{
   expect(sourceReturn('//evil.invalid','/pembelian/dokumen/'+id)).toEqual({path:'/pembelian/dokumen/'+id,outsideWorkspace:true});
   expect(sourceReturn({},'bad')).toEqual({path:'/uangsupplier',outsideWorkspace:false});
+ });
+ it('keeps the DP trail of a bill as origin between money documents only',()=>{
+  const bill='/pembelian/tagihan/'+id+'#jejak-dp',doc='/uangsupplier/dokumen/'+id;
+  expect(originHref(bill)).toBe(bill);expect(originHref('/dokumen/'+id+'#jejak-dp')).toBe('/pembelian/penyelesaian/dokumen/'+id+'#jejak-dp');
+  expect(new URL(withOrigin(doc,bill),'https://x.invalid').searchParams.get('from')).toBe(bill);
+  expect(withOrigin('/pembelian/tagihan/'+id,bill)).toBe('/pembelian/tagihan/'+id);
+  for(const bad of ['//evil.invalid','https://evil.invalid/','/logout','javascript:alert(1)',null]){expect(originHref(bad)).toBeNull();expect(withOrigin(doc,bad)).toBe(doc);}
  });
 });

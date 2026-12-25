@@ -7,7 +7,7 @@ export type ReturnTarget={path:string;outsideWorkspace:boolean};
 export function returnTarget(raw:unknown):ReturnTarget|null {
  if(typeof raw!=='string'||raw.length>1400||!raw.startsWith('/')||raw.startsWith('//'))return null;
  try{
-  const u=new URL(raw,'https://return.invalid');if(u.origin!=='https://return.invalid'||!['','#riwayat-pembayaran'].includes(u.hash))return null;
+  const u=new URL(raw,'https://return.invalid');if(u.origin!=='https://return.invalid'||!['','#riwayat-pembayaran','#jejak-dp'].includes(u.hash))return null;
   if(!internal.test(u.pathname)&&!native.test(u.pathname)&&!receipt.test(u.pathname))return null;
   const seen=new Set<string>();
   for(const[k,v]of u.searchParams){
@@ -21,6 +21,18 @@ export function returnTarget(raw:unknown):ReturnTarget|null {
   }
   return {path:(receipt.test(u.pathname)?u.pathname.replace('/pembelian/penyelesaian',''):u.pathname)+u.search+u.hash,outsideWorkspace:native.test(u.pathname)};
  }catch{return null;}
+}
+/** Moving between an allocation, its advance and their forms keeps the page the
+ * reader came from. Anything unvalidated is dropped; other paths stay as given. */
+const money=new RegExp('^(?:/pembelian/penyelesaian)?/(?:dp|uangsupplier)/dokumen/'+id+'(?:/(?:ubah|hapus))?$');
+export function withOrigin(path:string,raw:unknown):string {
+ const target=returnTarget(raw);
+ return target&&money.test(path)?path+'?'+new URLSearchParams({from:target.path}):path;
+}
+/** The same validated target as an address for the server shell. */
+export function originHref(raw:unknown):string|null {
+ const target=returnTarget(raw);
+ return target&&(target.outsideWorkspace?target.path:'/pembelian/penyelesaian'+target.path);
 }
 export function sourceReturn(raw:unknown,fallback:unknown='/uangsupplier'):ReturnTarget {
  return returnTarget(raw)??returnTarget(fallback)??{path:'/uangsupplier',outsideWorkspace:false};

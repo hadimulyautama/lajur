@@ -3,7 +3,7 @@ import {AssetReceiptForm} from './AssetReceiptForm';
 import {SourceDocument226} from './SourceDocument226';
 import {usePurchaseNavigation} from './usePurchaseNavigation';
 import {purchaseParent,returnOrigin} from './purchase-stage';
-import {sourceReturn} from '../supplier-money/navigation';
+import {originHref,sourceReturn,withOrigin} from '../supplier-money/navigation';
 import {usePurchaseShellGuard} from './usePurchaseShellGuard';
 import {usePurchaseDocumentEvidence} from './usePurchaseDocumentEvidence';
 import {LoadingStatus} from '../components/LoadingStatus';
@@ -163,7 +163,10 @@ function Workspace({session}:{session:Session}){
  const fallback=purchaseParent(location.pathname,evidence?.kind);
  const origin=location.state?.returnTo;
  const moneyReturn=location.pathname.startsWith('/uangsupplier/')?sourceReturn(origin??new URLSearchParams(location.search).get('from'),fallback.replace('/pembelian/penyelesaian','')):undefined;
- const back=returnOrigin(location.pathname,location.search)??(moneyReturn?(moneyReturn.outsideWorkspace?moneyReturn.path:'/pembelian/penyelesaian'+moneyReturn.path):typeof origin==='string'&&returnPath(origin,'')?'/pembelian/penyelesaian'+returnPath(origin,''):fallback);
+ // An advance or allocation opened from a bill returns to that bill; its form returns to the document first.
+ const moneyFrom=location.pathname.startsWith('/dp/dokumen/')?new URLSearchParams(location.search).get('from'):null;
+ const advanceBack=/\/(?:ubah|hapus)$/.test(location.pathname)?withOrigin(fallback,moneyFrom):originHref(moneyFrom)??undefined;
+ const back=returnOrigin(location.pathname,location.search)??(moneyFrom&&advanceBack?advanceBack:moneyReturn?(moneyReturn.outsideWorkspace?moneyReturn.path:'/pembelian/penyelesaian'+moneyReturn.path):typeof origin==='string'&&returnPath(origin,'')?'/pembelian/penyelesaian'+returnPath(origin,''):fallback);
  usePurchaseNavigation({family:'purchasing',pathname:location.pathname,identity:session,evidence,back,blocked:lost||!!uncertain});
  return <>
   {lost?<State error={new Error('Akses atau perusahaan berubah. Buka kembali halaman pada perusahaan yang benar.')}/>:uncertain?<Recovery session={session} value={uncertain} onAccessLost={onAccessLost} resolved={ack=>{setUncertain(null);refreshApplied(session,ack.document_id);navigate('/dokumen/'+ack.document_id,{replace:true});}}/>:<Routes>

@@ -100,7 +100,7 @@ function OrderOverview({session,source}:{session:Session;source:Source}){
 /** The list of allocations does not name its bill; each allocation's own detail
  * does. Read them newest first and stop once the allocated amount is explained. */
 async function directTrail(session:Session,source:Source,allocated:string,signal?:AbortSignal):Promise<TrailRow[]>{
- const from='?'+new URLSearchParams({from:'/pembelian/tagihan/'+source.id}),rows:TrailRow[]=[];let left=BigInt(allocated);
+ const from='?'+new URLSearchParams({from:'/pembelian/tagihan/'+source.id+'#jejak-dp'}),rows:TrailRow[]=[];let left=BigInt(allocated);
  for(let page=1;page<=5&&left>0n;page++){
   // The list filters by its older kinds only, so allocations are picked out here.
   const list=await get<MoneyPage>(MONEY,'/documents?'+new URLSearchParams({supplier_id:source.supplier,q:'',page:String(page),per_page:'100'}),session,signal);
