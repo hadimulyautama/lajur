@@ -295,6 +295,9 @@ def _purchase_crumbs(path, crumbs, query):
         return [*root, ('/pembelian-aset?tab=' + stage, 'Aset Tetap'), *crumbs[1:]], False
     return crumbs, False
 
+# Biaya tab lists switch through the tab row, so they need no Back button.
+TAB_LISTS = ('/biaya/berulang', '/biaya-dibayar-di-muka')
+
 def _section_crumbs(path, crumbs):
     """Tabs keep their own routes but sit inside the menu entry that opens them."""
     for root, parent in (('/biaya-dibayar-di-muka', ('/biaya', 'Biaya')),
@@ -331,7 +334,7 @@ def page_header(title):
     for href, label in crumbs:
         category = (' data-purchase-chooser' if label == 'Pembelian' else ' data-purchase-inventory' if label == 'Persediaan' else '') if purchase else ''
         items.append('<li>' + ('<a href="' + escape(href, quote=True) + '"' + category + '>' + escape(label) + '</a>' if href and (href != parent or purchase) else '<span' + (' aria-current="page"' if not href else '') + '>' + escape(label) + '</span>') + '</li>')
-    back = '<a id="page-back" class="page-back" data-nav-back href="' + escape(parent or root or '#main-content', quote=True) + '" aria-label="Kembali"' + (' data-purchase-category-back' if category_index else '') + ('' if parent else ' hidden') + '>' + icon('back') + '<span class="page-back-label">Kembali</span></a>'
+    back = '<a id="page-back" class="page-back" data-nav-back href="' + escape(parent or root or '#main-content', quote=True) + '" aria-label="Kembali"' + (' data-purchase-category-back' if category_index else '') + ('' if parent and path not in TAB_LISTS else ' hidden') + '>' + icon('back') + '<span class="page-back-label">Kembali</span></a>'
     return '<div class="page-location" data-navigation-path="' + escape(logical_path(), quote=True) + '"><nav aria-label="Breadcrumb"><ol id="page-breadcrumb">' + ''.join(items) + '</ol></nav><div class="page-heading-row"><h1 class="page-route-label">' + escape(title) + '</h1>' + back + '</div></div><p id="navigation-pending" class="navigation-pending" role="alert" hidden></p>'
 
 _ICONS = {

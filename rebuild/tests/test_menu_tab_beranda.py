@@ -47,6 +47,13 @@ class MenuTests(unittest.TestCase):
         body=biaya_dimuka_tampilan.listing([],{},1)
         self.assertIn('href="/biaya-dibayar-di-muka" aria-current="page"',body);self.assertIn('href="/biaya-dibayar-di-muka/baru"',body)
         self.assertIn("path.startsWith('/biaya-dibayar-di-muka/'))path='/biaya'",sidebar.NAVIGATION_SCRIPT)
+    def test_expense_tab_lists_have_no_back_button_but_their_pages_do(self):
+        ident='11111111-1111-4111-8111-111111111111'
+        for base in('/biaya/berulang','/biaya-dibayar-di-muka'):
+            for tail,hidden in(('',True),('/baru',False),('/'+ident,False)):
+                with self.subTest(path=base+tail),header_navigasi.page_context(base+tail):
+                    back=re.search(r'<a id="page-back"[^>]*>',header_navigasi.page_header('X'))[0]
+                    self.assertEqual(back.endswith(' hidden>'),hidden)
     def test_tab_pages_name_their_menu_as_parent(self):
         for path,parent in(('/biaya-dibayar-di-muka','/biaya'),('/manufaktur/konversi','/manufaktur')):
             with header_navigasi.page_context(path):body=header_navigasi.page_header('X')
