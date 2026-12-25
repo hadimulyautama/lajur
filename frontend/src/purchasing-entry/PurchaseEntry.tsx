@@ -17,6 +17,5 @@ export function PurchaseEntry({config}:{config:unknown}){
    <span className="entry-content"><strong>{choice.label}</strong><span>{choice.description}</span></span>
    <span className="entry-bottom"><span id={'entry-note-'+choice.id}>{choice.note}</span><span className="entry-arrow" aria-hidden="true">↗</span></span>
   </a>)}</nav>:<p className="entry-empty" role="status">Tidak ada kategori pembelian yang tersedia untuk akses saat ini.</p>}
-  {model.choices.some(x=>x.id==='expense')&&<p className="entry-footnote">Biaya / Jasa membuka alur Biaya yang sudah ada. Satu tagihan campuran Barang, Aset dan Jasa belum tersedia.</p>}
  </section>;
 }

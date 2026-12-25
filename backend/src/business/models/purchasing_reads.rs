@@ -161,7 +161,12 @@ dto!(Detail {summary:Summary,document:Stored,actions:Actions,history:Vec<History
 #[cfg_attr(feature="channel",serde(rename_all="snake_case"))]
 pub enum PaymentKind {Payment,Reversal}
 dto!(PaymentParent {document_id:Id,number:String,detail_path:String});
-dto!(PaymentEntry {id:Id,source_id:Option<Id>,kind:PaymentKind,date:String,amount_minor:String,cash:Choice,journal_id:Id,reference:String,actor_label:String,can_delete:bool,hold_reason:Option<String>,parent:Option<PaymentParent>,recorded_at:Option<String>});
+#[derive(Clone,Debug,PartialEq,Eq)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+#[cfg_attr(feature="channel",serde(rename_all="snake_case"))]
+pub enum SinglePaymentStatus {Active,Corrected,Deleted}
+dto!(SinglePaymentActions {document_id:Id,revision:u32,detail_path:String,status:SinglePaymentStatus,can_update:bool,can_delete:bool,hold_reason:Option<String>});
+dto!(PaymentEntry {id:Id,source_id:Option<Id>,kind:PaymentKind,date:String,amount_minor:String,cash:Choice,journal_id:Id,reference:String,actor_label:String,can_delete:bool,hold_reason:Option<String>,parent:Option<PaymentParent>,recorded_at:Option<String>,single:Option<SinglePaymentActions>});
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "channel", derive(serde::Serialize))]
 #[cfg_attr(feature = "channel", serde(untagged))]
@@ -398,4 +403,38 @@ mod tests {
             assert!(validate(&actor(), q).is_err());
         }
     }
+}
+
+#[cfg(all(test,feature="channel"))]
+mod payment_history486 {
+ use super::*;
+ use serde_json::{json,Value};
+ fn entry()->Value {json!({
+ "id":"11111111-1111-4111-8111-111111111111","source_id":null,"kind":"payment","date":"2026-12-25",
+ "amount_minor":"600","cash":{"value":"1110","label":"Kas demo"},"journal_id":"22222222-2222-4222-8222-222222222222",
+ "reference":"SYNTHETIC-486","actor_label":"demo@contoh.invalid","can_delete":true,"hold_reason":null,
+ "parent":null,"recorded_at":"2026-12-25T02:19:16.000000Z",
+ "single":{"document_id":"11111111-1111-4111-8111-111111111111","revision":1,
+ "detail_path":"/pembelian/penyelesaian/uangsupplier/dokumen/11111111-1111-4111-8111-111111111111",
+ "status":"active","can_update":true,"can_delete":true,"hold_reason":null}})}
+ #[test]
+ fn canonical_single_history_retains_actions_and_stays_closed(){
+  for status in ["active","corrected","deleted"]{
+   let mut row=entry();row["single"]["status"]=json!(status);
+   let parsed:PaymentEntry=serde_json::from_value(row.clone()).unwrap();
+   assert_eq!(serde_json::to_value(parsed).unwrap(),row);
+  }
+  let mut legacy=entry();legacy.as_object_mut().unwrap().remove("single");
+  assert!(serde_json::from_value::<PaymentEntry>(legacy).unwrap().single.is_none());
+  let mut reversal=entry();reversal["kind"]=json!("reversal");reversal["single"]=Value::Null;
+  assert!(serde_json::from_value::<PaymentEntry>(reversal).unwrap().single.is_none());
+  let mut unknown=entry();unknown["single"]["untrusted_capability"]=json!(true);
+  assert!(serde_json::from_value::<PaymentEntry>(unknown).is_err());
+  let mut unknown_status=entry();unknown_status["single"]["status"]=json!("approved");
+  assert!(serde_json::from_value::<PaymentEntry>(unknown_status).is_err());
+  let mut malformed=entry();malformed["single"]["document_id"]=json!("not-an-id");
+  assert!(serde_json::from_value::<PaymentEntry>(malformed).is_err());
+  let mut root_extra=entry();root_extra["secret"]=json!("not-accepted");
+  assert!(serde_json::from_value::<PaymentEntry>(root_extra).is_err());
+ }
 }

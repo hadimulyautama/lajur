@@ -33,6 +33,10 @@ impl Services {
         let today = business_day_at(time::OffsetDateTime::now_utc());
         (actor, Receiving::new(repository), today)
     }
+    pub fn scope_asset_receipt(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::asset_receipt::AssetReceipt<crate::persistence::repositories::asset_receipt::Repository>,Day){
+        let(actor,identity,guard)=self.context_parts(context);
+        (actor,crate::business::use_cases::asset_receipt::AssetReceipt(crate::persistence::repositories::asset_receipt::Repository::new(Arc::clone(&self.dao),identity,guard)),business_day_at(time::OffsetDateTime::now_utc()))
+    }
     pub fn scope_purchasing(
         &self,
         context: Arc<VerifiedContext>,
@@ -90,6 +94,15 @@ impl Services {
     pub fn scope_canonical_reports(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::canonical_reports::CanonicalReports<crate::persistence::repositories::canonical_reports::Repository>){
         let(actor,identity,guard)=self.context_parts(context);
         (actor,crate::business::use_cases::canonical_reports::CanonicalReports(crate::persistence::repositories::canonical_reports::Repository::new(Arc::clone(&self.dao),identity,guard)))
+    }
+    pub fn scope_direct_goods_money(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::direct_goods_money::DirectGoodsMoney<crate::persistence::repositories::direct_goods_money::Repository>,Day) {
+        let(actor,identity,guard)=self.context_parts(context);
+        let repository=crate::persistence::repositories::direct_goods_money::Repository::new(Arc::clone(&self.dao),identity,guard);
+        (actor,crate::business::use_cases::direct_goods_money::DirectGoodsMoney::new(repository),business_day_at(time::OffsetDateTime::now_utc()))
+    }
+    pub fn scope_purchase_policy(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::purchase_policy::PurchasePolicy<crate::persistence::repositories::purchase_policy::Repository>){
+        let(actor,identity,guard)=self.context_parts(context);
+        (actor,crate::business::use_cases::purchase_policy::PurchasePolicy(crate::persistence::repositories::purchase_policy::Repository::new(Arc::clone(&self.dao),identity,guard)))
     }
     fn context_parts(&self, context: Arc<VerifiedContext>) -> (Actor, DbIdentity, StartGuard) {
         let actor = Actor {

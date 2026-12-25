@@ -1,0 +1,44 @@
+name: Lajur — unbilled asset recognition and invoice adoption only
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/purchasing245-asset.yml'
+      - 'rebuild/qa/purchasing245/**'
+      - 'backend/migrations/pending_purchasing_workflow_policy77.sql'
+      - 'backend/migrations/pending_purchase_default_guards77.sql'
+      - 'backend/migrations/pending_purchase_defaults_reader77.sql'
+      - 'backend/migrations/pending_asset_unbilled*.sql'
+      - 'docs/reviews/purchasing245/**'
+permissions:
+  contents: read
+concurrency:
+  group: purchasing245-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  receipt-asset:
+    if: >-
+      github.repository == 'hadimulyautama/lajur' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.base.sha == '4465c118b621b91039902b960084e8f17edb652b' &&
+      github.event.pull_request.base.ref == 'review/purchasing236-product' &&
+      github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' &&
+      github.event.pull_request.head.repo.private == false &&
+      github.event.pull_request.head.ref == 'qa/purchasing245-asset'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - name: New asset scope boundary only
+        run: python3 -B rebuild/qa/purchasing245/test_boundary.py
+      - name: Verify actual receipt accrual and canonical62-65 adoption with owned PostgreSQL18.7
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 -B rebuild/qa/purchasing245/native.py
+      - name: Verify exact owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/purchasing245/native.py --cleanup

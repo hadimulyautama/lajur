@@ -19,3 +19,5 @@ pub mod asset_adjustment;
 pub mod combined76;
 
 pub mod canonical_reports;
+
+pub mod asset_receipt;

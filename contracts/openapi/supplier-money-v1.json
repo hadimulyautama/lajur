@@ -3,7 +3,7 @@
   "info": {
     "title": "Lajur supplier refunds and batch payments",
     "version": "1.0.0",
-    "description": "Candidate contract; routes remain disabled until complete canonical SQL, recovery, tenant and UI QA. Financial source balances are always rechecked by server. Refund DP is distinct from refund return credit. One batch payment has one journal."
+    "description": "Candidate contract; routes remain disabled until complete canonical SQL, recovery, tenant and UI QA. Financial source balances are always rechecked by server. Refund DP is distinct from refund return credit. One batch payment has one journal.\nPrivate write-contract successor386. Actual controller383 uses legacy/direct typed dispatch with the existing signed routes and context guard. Direct paid-source/default readers, direct summary/detail compatibility, UI and HTTP acceptance remain pending; not a complete release contract."
   },
   "security": [
     {
@@ -1955,7 +1955,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SupplierMoneyPreview"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SupplierMoneyPreview"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DirectGoodsMoneyPreview"
+                    }
+                  ]
                 }
               }
             }
@@ -2157,7 +2164,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PurchaseApplied"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PurchaseApplied"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PurchasingPolicyReceipt"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PurchasingDefaultsReceipt"
+                    }
+                  ]
                 }
               }
             }
@@ -2175,7 +2192,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PurchaseApplied"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PurchaseApplied"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PurchasingPolicyReceipt"
+                    }
+                  ]
                 }
               }
             }
@@ -2330,7 +2354,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/WriteSupplierMoneyCommand"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/WriteSupplierMoneyCommand"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PurchasingPolicyCommand"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PurchasingDefaultsCommand"
+                  }
+                ]
               }
             }
           }
@@ -2533,6 +2567,796 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/WriteSupplierMoneyCommand"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/supplier-money/direct-goods-advances": {
+      "get": {
+        "operationId": "supplierMoneyDirectGoodsAdvances",
+        "tags": [
+          "SupplierMoney"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                10,
+                20,
+                50,
+                100
+              ],
+              "default": 20
+            }
+          },
+          {
+            "name": "supplier_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectGoodsPaidAdvancePage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "x-candidate-runtime": {
+        "internal_path": "/v1/purchasing/supplier-money/direct-goods-advances",
+        "public_ingress_mounted": false,
+        "HTTP_verified": false
+      }
+    },
+    "/api/v1/purchasing/supplier-money/purchase-defaults": {
+      "get": {
+        "operationId": "supplierMoneyPurchaseDefaults",
+        "tags": [
+          "SupplierMoney"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseDefaultsReply"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "x-candidate-runtime": {
+        "internal_path": "/v1/purchasing/supplier-money/purchase-defaults",
+        "public_ingress_mounted": false,
+        "HTTP_verified": false
+      }
+    },
+    "/api/v1/purchasing/supplier-money/purchase-policy": {
+      "get": {
+        "operationId": "purchasingPolicyRead",
+        "tags": [
+          "SupplierMoney"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchasingPolicy"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/supplier-money/purchase-policy/requests/{id}": {
+      "get": {
+        "operationId": "purchasingPolicyRequestStatus",
+        "tags": [
+          "SupplierMoney"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchasingPolicyStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Rejected or unavailable; no private diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
               }
             }
           }
@@ -3225,6 +4049,12 @@
           },
           {
             "$ref": "#/components/schemas/SinglePaymentCommand"
+          },
+          {
+            "$ref": "#/components/schemas/DirectGoodsAdvanceCommand"
+          },
+          {
+            "$ref": "#/components/schemas/DirectGoodsAllocationCommand"
           }
         ]
       },
@@ -3577,7 +4407,7 @@
             "maxLength": 64
           },
           "kind": {
-            "$ref": "#/components/schemas/MoneyKind"
+            "$ref": "#/components/schemas/MoneySummaryKind"
           },
           "status": {
             "type": "string",
@@ -3606,6 +4436,16 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 600
+          },
+          "supplier_label_origin": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LabelOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3645,52 +4485,6 @@
         "required": [
           "allowed",
           "reason"
-        ]
-      },
-      "SupplierMoneyDetail": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "summary": {
-            "$ref": "#/components/schemas/SupplierMoneySummary"
-          },
-          "input": {
-            "$ref": "#/components/schemas/MoneyInput"
-          },
-          "actions": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "update": {
-                "$ref": "#/components/schemas/Availability"
-              },
-              "delete": {
-                "$ref": "#/components/schemas/Availability"
-              }
-            },
-            "required": [
-              "update",
-              "delete"
-            ]
-          },
-          "cash_account": {
-            "$ref": "#/components/schemas/Choice"
-          },
-          "sources": {
-            "type": "array",
-            "minItems": 1,
-            "maxItems": 100,
-            "items": {
-              "$ref": "#/components/schemas/SourceReference"
-            }
-          }
-        },
-        "required": [
-          "summary",
-          "input",
-          "actions",
-          "cash_account",
-          "sources"
         ]
       },
       "SupplierMoneyHistory": {
@@ -3998,7 +4792,977 @@
           "action",
           "input"
         ]
+      },
+      "DirectGoodsMoneyKind": {
+        "type": "string",
+        "enum": [
+          "direct_goods_advance",
+          "direct_goods_allocation"
+        ]
+      },
+      "PaidDirectGoodsAdvanceVersion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "version_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "document_id",
+          "version_id",
+          "revision"
+        ]
+      },
+      "DirectGoodsInvoiceVersion": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "const": "direct_goods"
+          },
+          "document_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "version_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "scope",
+          "document_id",
+          "version_id",
+          "revision"
+        ]
+      },
+      "DirectGoodsAdvanceInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "supplier_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount_minor": {
+            "$ref": "#/components/schemas/PositiveMoney"
+          },
+          "cash_account": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "default_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "supplier_id",
+          "date",
+          "amount_minor",
+          "cash_account",
+          "reference",
+          "default_revision"
+        ]
+      },
+      "DirectGoodsAllocationInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "advance": {
+            "$ref": "#/components/schemas/PaidDirectGoodsAdvanceVersion"
+          },
+          "invoice": {
+            "$ref": "#/components/schemas/DirectGoodsInvoiceVersion"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount_minor": {
+            "$ref": "#/components/schemas/PositiveMoney"
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "advance",
+          "invoice",
+          "date",
+          "amount_minor",
+          "reference"
+        ]
+      },
+      "DirectGoodsAdvanceCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "company_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "event_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "document_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "const": 0
+          },
+          "kind": {
+            "type": "string",
+            "const": "direct_goods_advance"
+          },
+          "action": {
+            "type": "string",
+            "const": "create"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "input": {
+            "$ref": "#/components/schemas/DirectGoodsAdvanceInput"
+          },
+          "fingerprint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fingerprint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "company_id",
+          "request_id",
+          "event_id",
+          "document_id",
+          "revision",
+          "kind",
+          "action",
+          "reason",
+          "input"
+        ]
+      },
+      "DirectGoodsAllocationCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "company_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "event_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "document_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "const": 0
+          },
+          "kind": {
+            "type": "string",
+            "const": "direct_goods_allocation"
+          },
+          "action": {
+            "type": "string",
+            "const": "create"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "input": {
+            "$ref": "#/components/schemas/DirectGoodsAllocationInput"
+          },
+          "fingerprint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fingerprint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "company_id",
+          "request_id",
+          "event_id",
+          "document_id",
+          "revision",
+          "kind",
+          "action",
+          "reason",
+          "input"
+        ]
+      },
+      "DirectGoodsAdvanceEffectSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "type": "string",
+            "const": "direct_goods_advance"
+          },
+          "document_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "version_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "scope",
+          "document_id",
+          "version_id",
+          "revision"
+        ]
+      },
+      "DirectGoodsAdvanceEffect": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/DirectGoodsAdvanceEffectSource"
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "before_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "after_minor": {
+            "$ref": "#/components/schemas/Minor"
+          }
+        },
+        "required": [
+          "source",
+          "number",
+          "before_minor",
+          "after_minor"
+        ]
+      },
+      "DirectGoodsMoneyPreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fingerprint": {
+            "$ref": "#/components/schemas/Fingerprint"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DirectGoodsMoneyKind"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/Choice"
+          },
+          "amount_minor": {
+            "$ref": "#/components/schemas/Minor",
+            "description": "New amount on create/update; the last amount being reversed on delete. Not zero merely because the document is deleted."
+          },
+          "cash_change_minor": {
+            "$ref": "#/components/schemas/SignedMoney",
+            "description": "Net signed change across all cash accounts, including old reversal and replacement. Zero does not imply no changes per account."
+          },
+          "cash_effects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashEffect"
+            },
+            "minItems": 0,
+            "maxItems": 2
+          },
+          "advance_effects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DirectGoodsAdvanceEffect"
+            },
+            "minItems": 0,
+            "maxItems": 1
+          },
+          "invoice_effects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceEffect"
+            },
+            "minItems": 0,
+            "maxItems": 1
+          },
+          "journal": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalLine"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "reversal_journal": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalLine"
+            },
+            "minItems": 0,
+            "maxItems": 0
+          },
+          "message": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 1000
+          },
+          "action": {
+            "type": "string",
+            "const": "create"
+          }
+        },
+        "required": [
+          "fingerprint",
+          "kind",
+          "date",
+          "supplier",
+          "amount_minor",
+          "cash_change_minor",
+          "cash_effects",
+          "advance_effects",
+          "invoice_effects",
+          "journal",
+          "reversal_journal",
+          "message",
+          "action"
+        ],
+        "description": "Canonical source375 preview. Advance pays a real supplier DP without PO; allocation consumes a paid source and never withdraws cash again. Labels, source identities, money and fingerprint are supplied by the server."
+      },
+      "MoneySummaryKind": {
+        "type": "string",
+        "enum": [
+          "advance_refund",
+          "batch_payment",
+          "single_payment",
+          "direct_goods_advance",
+          "direct_goods_allocation"
+        ]
+      },
+      "LabelOrigin": {
+        "type": "string",
+        "enum": [
+          "source_snapshot",
+          "current_company_master"
+        ]
+      },
+      "LegacySupplierMoneyDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/SupplierMoneySummary"
+          },
+          "input": {
+            "$ref": "#/components/schemas/MoneyInput"
+          },
+          "actions": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "update": {
+                "$ref": "#/components/schemas/Availability"
+              },
+              "delete": {
+                "$ref": "#/components/schemas/Availability"
+              }
+            },
+            "required": [
+              "update",
+              "delete"
+            ]
+          },
+          "cash_account": {
+            "$ref": "#/components/schemas/Choice"
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/SourceReference"
+            }
+          }
+        },
+        "required": [
+          "summary",
+          "input",
+          "actions",
+          "cash_account",
+          "sources"
+        ]
+      },
+      "DirectGoodsSourceReference": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "paid_advance"
+              },
+              "source": {
+                "$ref": "#/components/schemas/DirectGoodsAdvanceEffectSource"
+              },
+              "number": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "source_path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "amount_minor": {
+                "$ref": "#/components/schemas/Minor"
+              }
+            },
+            "required": [
+              "kind",
+              "source",
+              "number",
+              "source_path",
+              "amount_minor"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "invoice"
+              },
+              "source": {
+                "$ref": "#/components/schemas/DirectGoodsInvoiceVersion"
+              },
+              "number": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "source_path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "amount_minor": {
+                "$ref": "#/components/schemas/Minor"
+              }
+            },
+            "required": [
+              "kind",
+              "source",
+              "number",
+              "source_path",
+              "amount_minor"
+            ]
+          }
+        ]
+      },
+      "DirectGoodsMoneyDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupplierMoneySummary"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "$ref": "#/components/schemas/DirectGoodsMoneyKind"
+                  }
+                }
+              }
+            ]
+          },
+          "input": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DirectGoodsAdvanceInput"
+              },
+              {
+                "$ref": "#/components/schemas/DirectGoodsAllocationInput"
+              }
+            ]
+          },
+          "actions": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "update": {
+                "$ref": "#/components/schemas/Availability"
+              },
+              "delete": {
+                "$ref": "#/components/schemas/Availability"
+              }
+            },
+            "required": [
+              "update",
+              "delete"
+            ]
+          },
+          "cash_account": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Choice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cash_label_origin": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LabelOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/components/schemas/DirectGoodsSourceReference"
+            }
+          }
+        },
+        "required": [
+          "summary",
+          "input",
+          "actions",
+          "cash_account",
+          "cash_label_origin",
+          "sources"
+        ]
+      },
+      "SupplierMoneyDetail": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/LegacySupplierMoneyDetail"
+          },
+          {
+            "$ref": "#/components/schemas/DirectGoodsMoneyDetail"
+          }
+        ]
+      },
+      "DirectGoodsPaidAdvance": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/DirectGoodsAdvanceEffectSource"
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/Choice"
+          },
+          "amount_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "allocated_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "remaining_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "advance_account": {
+            "$ref": "#/components/schemas/Choice"
+          },
+          "source_path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "label_origin": {
+            "$ref": "#/components/schemas/LabelOrigin"
+          }
+        },
+        "required": [
+          "source",
+          "number",
+          "date",
+          "supplier",
+          "amount_minor",
+          "allocated_minor",
+          "remaining_minor",
+          "advance_account",
+          "source_path",
+          "label_origin"
+        ]
+      },
+      "DirectGoodsPaidAdvancePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/DirectGoodsPaidAdvance"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ]
+      },
+      "PurchaseDefaults": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "company_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "advance_account": {
+            "$ref": "#/components/schemas/Choice"
+          },
+          "payable_account": {
+            "$ref": "#/components/schemas/Choice"
+          }
+        },
+        "required": [
+          "company_id",
+          "revision",
+          "advance_account",
+          "payable_account"
+        ]
+      },
+      "PurchaseDefaultsReply": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "purchase_defaults": {
+                "$ref": "#/components/schemas/PurchaseDefaults"
+              },
+              "purchase_defaults_issue": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "purchase_defaults",
+              "purchase_defaults_issue"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "purchase_defaults": {
+                "type": "null"
+              },
+              "purchase_defaults_issue": {
+                "type": "string",
+                "enum": [
+                  "setup_required",
+                  "invalid"
+                ]
+              }
+            },
+            "required": [
+              "purchase_defaults",
+              "purchase_defaults_issue"
+            ]
+          }
+        ]
+      },
+      "PurchasingPolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "company_id",
+          "revision",
+          "order_required",
+          "can_edit",
+          "applies_to"
+        ],
+        "properties": {
+          "company_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "order_required": {
+            "type": "boolean"
+          },
+          "can_edit": {
+            "type": "boolean"
+          },
+          "applies_to": {
+            "type": "string",
+            "const": "new_purchases_and_postings"
+          }
+        }
+      },
+      "PurchasingPolicyCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "company_id",
+          "request_id",
+          "kind",
+          "base_revision",
+          "order_required",
+          "reason"
+        ],
+        "properties": {
+          "company_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "purchase_policy"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "order_required": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        }
+      },
+      "PurchasingPolicyReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "company_id",
+          "revision",
+          "order_required",
+          "can_edit",
+          "applies_to",
+          "request_id",
+          "committed_revision",
+          "replayed"
+        ],
+        "properties": {
+          "company_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "order_required": {
+            "type": "boolean"
+          },
+          "can_edit": {
+            "type": "boolean"
+          },
+          "applies_to": {
+            "type": "string",
+            "const": "new_purchases_and_postings"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "committed_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PurchasingPolicyStatus": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "policy"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "not_found"
+              },
+              "policy": {
+                "$ref": "#/components/schemas/PurchasingPolicy"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "receipt"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "const": "committed"
+              },
+              "receipt": {
+                "$ref": "#/components/schemas/PurchasingPolicyReceipt"
+              }
+            }
+          }
+        ]
+      },
+      "PurchasingDefaultsCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "company_id",
+          "request_id",
+          "kind",
+          "base_revision",
+          "advance_account",
+          "payable_account",
+          "reason"
+        ],
+        "properties": {
+          "company_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "purchase_defaults"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "advance_account": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "payable_account": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        }
+      },
+      "PurchasingDefaultsReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "company_id",
+          "request_id",
+          "revision"
+        ],
+        "properties": {
+          "company_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          }
+        }
       }
     }
-  }
+  },
+  "x-candidate-source": "Private wire400; actual public ingress/TS generation/HTTP remains pending. Native395 validates SQL shape, not this OpenAPI or HTTP."
 }

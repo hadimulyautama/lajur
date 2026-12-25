@@ -72,9 +72,13 @@ pub enum Rpc {
     AssetAdjustmentRead,
     AssetAdjustmentApply,
     CanonicalReportsRead,
+    PurchaseDefaultsApply,
+    PurchasePolicyRead,
+    PurchasePolicyApply,
+    PurchasePolicyStatus,
 }
 impl Rpc {
-    fn writing(self)->bool {matches!(self,Self::Apply|Self::PurchaseApply|Self::AdvanceApply|Self::AdvanceCancel|Self::SupplierMoneyApply|Self::SupplierMoneyCancel|Self::LotConversionApply|Self::LotConversionCancel|Self::SalesReturnApply|Self::PeriodControlApply|Self::AssetAdjustmentApply)}
+    fn writing(self)->bool {matches!(self,Self::PurchaseDefaultsApply|Self::PurchasePolicyApply|Self::Apply|Self::PurchaseApply|Self::AdvanceApply|Self::AdvanceCancel|Self::SupplierMoneyApply|Self::SupplierMoneyCancel|Self::LotConversionApply|Self::LotConversionCancel|Self::SalesReturnApply|Self::PeriodControlApply|Self::AssetAdjustmentApply)}
 }
 pub fn unavailable() -> Failure {
     Failure {
@@ -85,6 +89,7 @@ pub fn unavailable() -> Failure {
 }
 fn unavailable_for(rpc: Rpc) -> Failure {
     match rpc {
+        Rpc::PurchaseDefaultsApply|Rpc::PurchasePolicyRead|Rpc::PurchasePolicyApply|Rpc::PurchasePolicyStatus=>Failure{code:"unavailable",field:String::new(),message:"Pengaturan Pembelian belum tersedia; hasil Simpan belum dikonfirmasi."},
         Rpc::AssetAdjustmentRead|Rpc::AssetAdjustmentApply=>Failure{code:"unavailable",field:String::new(),message:"Penyesuaian aset belum tersedia. Tidak ada perubahan dikonfirmasi."},
         Rpc::PeriodControlRead|Rpc::PeriodControlApply => Failure{code:"unavailable",field:String::new(),message:"Kontrol periode belum tersedia. Tidak ada perubahan dikonfirmasi."},
         Rpc::CanonicalReportsRead=>Failure{code:"unavailable",field:String::new(),message:"Laporan belum tersedia. Tidak ada perubahan buku."},
@@ -98,6 +103,10 @@ fn unavailable_for(rpc: Rpc) -> Failure {
 }
 fn known_business_message(message: &str) -> Option<Failure> {
     let (code,field,text) = match message {
+        "Pemetaan sudah berubah; periksa versi terbaru" => ("conflict","base_revision","Pemetaan sudah berubah. Muat pemetaan terbaru sebelum menyimpan."),
+        "Akun DP harus aktif terinci, bukan Kas, Piutang, atau kontrol Persediaan" => ("validation","advance_account","Pilih akun aset terinci yang aktif untuk uang muka pemasok; bukan Kas, Piutang, atau Persediaan."),
+        "Default Pembelian harus memakai akun aktif terinci milik perusahaan ini" => ("validation","payable_account","Pilih akun DP aset debit dan akun utang liabilitas kredit yang aktif, terinci, dan milik perusahaan ini."),
+        "Pemetaan akun Pembelian tidak sah" => ("validation","advance_account","Pemetaan akun Pembelian tidak sah."),
         "Refund melebihi sisa DP sumber" => ("insufficient_source","input.amount_minor","Refund melebihi sisa DP sumber."),
         "Alokasi melebihi sisa salah satu tagihan" => ("insufficient_source","input.allocations","Salah satu alokasi melebihi sisa tagihan; periksa rincian tagihan."),
         "Koreksi refund tetap memakai DP asal" => ("conflict","input.source","Koreksi refund tetap memakai DP asal."),
@@ -146,7 +155,7 @@ fn known_business_message(message: &str) -> Option<Failure> {
 }
 fn failure(error: &sqlx::Error, writing: bool) -> Failure {
     if let Some(db) = error.as_database_error() {
-        if matches!(db.code().as_deref(),Some("22023"|"P0003")) {if let Some(known)=known_business_message(db.message()){return known;}}
+        if matches!(db.code().as_deref(),Some("22023"|"P0003"|"40001")) {if let Some(known)=known_business_message(db.message()){return known;}}
         return match db.code().as_deref() {
             Some("42501") => Failure::forbidden(),
             Some("P0002") => Failure {code:"not_found",field:String::new(),message:"Dokumen atau status permintaan belum ditemukan."},
@@ -196,13 +205,14 @@ impl Dao {
         let period_control=matches!(rpc,Rpc::PeriodControlRead|Rpc::PeriodControlApply);
         let closing=matches!(rpc,Rpc::ClosingPreviewRead);
         let purchasing=matches!(rpc,Rpc::PurchaseRead|Rpc::PurchasePreview|Rpc::PurchaseApply);
+        let receipt77=purchasing&&(matches!(kind,Some("asset_receipt_context"|"asset_receipt_choices"))||payload.get("kind").and_then(Value::as_str)==Some("asset_receipt_recognition"));
         let advances=matches!(rpc,Rpc::AdvanceRead|Rpc::AdvancePreview|Rpc::AdvanceApply|Rpc::AdvanceCancel);
-        let supplier_money=matches!(rpc,Rpc::SupplierMoneyRead|Rpc::SupplierMoneyPreview|Rpc::SupplierMoneyApply|Rpc::SupplierMoneyCancel);
+        let supplier_money=matches!(rpc,Rpc::PurchaseDefaultsApply|Rpc::PurchasePolicyRead|Rpc::PurchasePolicyApply|Rpc::PurchasePolicyStatus|Rpc::SupplierMoneyRead|Rpc::SupplierMoneyPreview|Rpc::SupplierMoneyApply|Rpc::SupplierMoneyCancel);
         let lot_conversion=matches!(rpc,Rpc::LotConversionRead|Rpc::LotConversionPreview|Rpc::LotConversionApply|Rpc::LotConversionCancel);
         let conversion_availability=matches!(rpc,Rpc::ConversionAvailabilityRead);
         let sales_return=matches!(rpc,Rpc::SalesReturnRead|Rpc::SalesReturnPreview|Rpc::SalesReturnApply|Rpc::SalesReturnStatus);
         let unavailable=||unavailable_for(rpc);
-        let expected = (if reports {super::canonical_reports::REGISTRY_SHA}else if asset_adjustment {super::asset_adjustment::REGISTRY_SHA}else if period_control {super::period_control::REGISTRY_SHA}else if closing {super::closing_preview::REGISTRY_SHA}else if conversion_availability {super::conversion_availability::REGISTRY_SHA}else if sales_return {super::sales_returns::REGISTRY_SHA}else if lot_conversion {super::lot_conversion::REGISTRY_SHA}else if supplier_money {super::supplier_money::REGISTRY_SHA}else if advances {super::advances::REGISTRY_SHA}else if purchasing {super::purchasing::REGISTRY_SHA}else{REGISTRY_SHA})
+        let expected = (if receipt77 {super::asset_receipt::REGISTRY_SHA}else if reports {super::canonical_reports::REGISTRY_SHA}else if asset_adjustment {super::asset_adjustment::REGISTRY_SHA}else if period_control {super::period_control::REGISTRY_SHA}else if closing {super::closing_preview::REGISTRY_SHA}else if conversion_availability {super::conversion_availability::REGISTRY_SHA}else if sales_return {super::sales_returns::REGISTRY_SHA}else if lot_conversion {super::lot_conversion::REGISTRY_SHA}else if supplier_money {super::supplier_money::REGISTRY_SHA}else if advances {super::advances::REGISTRY_SHA}else if purchasing {super::purchasing::REGISTRY_SHA}else{REGISTRY_SHA})
             .filter(|v| {
                 v.len() == 64
                     && v.bytes()
@@ -255,13 +265,17 @@ impl Dao {
                 &&r.try_get::<String,_>("company").ok().as_deref()==Some(identity.company.as_str())
             };
             if !valid {return Err(Failure::forbidden());}
-            let present:bool=sqlx::query_scalar(if reports {super::canonical_reports::PRESENT_SQL}else if asset_adjustment {super::asset_adjustment::PRESENT_SQL}else if period_control {super::period_control::PRESENT_SQL}else if closing {super::closing_preview::PRESENT_SQL}else if conversion_availability {super::conversion_availability::PRESENT_SQL}else if sales_return {super::sales_returns::PRESENT_SQL}else if lot_conversion {super::lot_conversion::PRESENT_SQL}else if supplier_money {super::supplier_money::PRESENT_SQL}else if advances {super::advances::PRESENT_SQL}else if purchasing {super::purchasing::PRESENT_SQL}else{"SELECT to_regprocedure('lajur.registri_penerimaan68()')IS NOT NULL"})
+            let present:bool=sqlx::query_scalar(if receipt77 {super::asset_receipt::PRESENT_SQL}else if reports {super::canonical_reports::PRESENT_SQL}else if asset_adjustment {super::asset_adjustment::PRESENT_SQL}else if period_control {super::period_control::PRESENT_SQL}else if closing {super::closing_preview::PRESENT_SQL}else if conversion_availability {super::conversion_availability::PRESENT_SQL}else if sales_return {super::sales_returns::PRESENT_SQL}else if lot_conversion {super::lot_conversion::PRESENT_SQL}else if supplier_money {super::supplier_money::PRESENT_SQL}else if advances {super::advances::PRESENT_SQL}else if purchasing {super::purchasing::PRESENT_SQL}else{"SELECT to_regprocedure('lajur.registri_penerimaan68()')IS NOT NULL"})
                 .fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
             if !present{return Err(unavailable());}
-            let observed:String=sqlx::query_scalar(if reports {super::canonical_reports::REGISTRY_SQL}else if asset_adjustment {super::asset_adjustment::REGISTRY_SQL}else if period_control {super::period_control::REGISTRY_SQL}else if closing {super::closing_preview::REGISTRY_SQL}else if conversion_availability {super::conversion_availability::REGISTRY_SQL}else if sales_return {super::sales_returns::REGISTRY_SQL}else if lot_conversion {super::lot_conversion::REGISTRY_SQL}else if supplier_money {super::supplier_money::REGISTRY_SQL}else if advances {super::advances::REGISTRY_SQL}else if purchasing {super::purchasing::REGISTRY_SQL}else{"SELECT lajur.registri_penerimaan68()"}).fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
+            let observed:String=sqlx::query_scalar(if receipt77 {super::asset_receipt::REGISTRY_SQL}else if reports {super::canonical_reports::REGISTRY_SQL}else if asset_adjustment {super::asset_adjustment::REGISTRY_SQL}else if period_control {super::period_control::REGISTRY_SQL}else if closing {super::closing_preview::REGISTRY_SQL}else if conversion_availability {super::conversion_availability::REGISTRY_SQL}else if sales_return {super::sales_returns::REGISTRY_SQL}else if lot_conversion {super::lot_conversion::REGISTRY_SQL}else if supplier_money {super::supplier_money::REGISTRY_SQL}else if advances {super::advances::REGISTRY_SQL}else if purchasing {super::purchasing::REGISTRY_SQL}else{"SELECT lajur.registri_penerimaan68()"}).fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
             if observed!=expected{return Err(unavailable());}
             guard()?;
             let result:Json<Value>=match rpc {
+                Rpc::PurchaseDefaultsApply=>sqlx::query_scalar("SELECT lajur.simpan_akun_pembelian_default77(($1::jsonb->>'request_id')::uuid,($1::jsonb->>'base_revision')::integer,$1::jsonb->>'advance_account',$1::jsonb->>'payable_account',$1::jsonb->>'reason')").bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::PurchasePolicyRead=>sqlx::query_scalar("SELECT lajur.baca_kebijakan_pembelian77()").fetch_one(&mut *tx).await,
+                Rpc::PurchasePolicyApply=>sqlx::query_scalar("SELECT lajur.simpan_kebijakan_pembelian77(($1::jsonb->>'request_id')::uuid,($1::jsonb->>'base_revision')::integer,($1::jsonb->>'order_required')::boolean,$1::jsonb->>'reason')").bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::PurchasePolicyStatus=>sqlx::query_scalar("WITH result AS MATERIALIZED (SELECT lajur.baca_permintaan_kebijakan_pembelian77(($1::jsonb->>'request_id')::uuid) s) SELECT CASE WHEN s->>'status'='not_found' THEN s||jsonb_build_object('policy',lajur.baca_kebijakan_pembelian77()) ELSE s END FROM result").bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::CanonicalReportsRead=>sqlx::query_scalar(super::canonical_reports::READ_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::AssetAdjustmentRead=>sqlx::query_scalar(super::asset_adjustment::READ_SQL).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::AssetAdjustmentApply=>sqlx::query_scalar(super::asset_adjustment::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
@@ -271,9 +285,9 @@ impl Dao {
                 Rpc::Read=>sqlx::query_scalar("SELECT lajur.baca_penerimaan_barang68($1::text,$2::jsonb)").bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::Preview=>sqlx::query_scalar("SELECT lajur.pratinjau_penerimaan_barang68($1::jsonb)").bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::Apply=>sqlx::query_scalar("SELECT lajur.simpan_penerimaan_barang68($1::jsonb)").bind(Json(payload)).fetch_one(&mut *tx).await,
-                Rpc::PurchaseRead=>sqlx::query_scalar(super::purchasing::READ_SQL).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
-                Rpc::PurchasePreview=>sqlx::query_scalar(super::purchasing::PREVIEW_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
-                Rpc::PurchaseApply=>sqlx::query_scalar(super::purchasing::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::PurchaseRead=>sqlx::query_scalar(if kind==Some("asset_receipt_context"){super::asset_receipt::CONTEXT_SQL}else if kind==Some("asset_receipt_choices"){super::asset_receipt::CHOICES_SQL}else{super::purchasing::READ_SQL}).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::PurchasePreview=>sqlx::query_scalar(if receipt77{super::asset_receipt::PREVIEW_SQL}else{super::purchasing::PREVIEW_SQL}).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::PurchaseApply=>sqlx::query_scalar(if receipt77{super::asset_receipt::APPLY_SQL}else{super::purchasing::APPLY_SQL}).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::AdvanceRead=>sqlx::query_scalar(super::advances::READ_SQL).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::AdvancePreview=>sqlx::query_scalar(super::advances::PREVIEW_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::AdvanceApply=>sqlx::query_scalar(super::advances::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,

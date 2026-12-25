@@ -24,14 +24,88 @@ pub async fn documents(s:Inject<Services>,r:Request)->Response {read(s,r,ReadKin
 pub async fn detail(s:Inject<Services>,Params(id):Params<String>,r:Request)->Response {read(s,r,ReadKind::Detail,Some(id)).await}
 pub async fn history(s:Inject<Services>,Params(id):Params<String>,r:Request)->Response {read(s,r,ReadKind::History,Some(id)).await}
 pub async fn request_status(s:Inject<Services>,Params(id):Params<String>,r:Request)->Response {read(s,r,ReadKind::Request,Some(id)).await}
+// Direct paid-source reads share the existing signed context, company guard and DAO.
+fn direct_query(raw:&str,kind:crate::business::models::direct_goods_money::ReadKind,company:Id)->Result<crate::business::models::direct_goods_money::ReadQuery,Failure>{
+ use crate::business::models::direct_goods_money::{ReadKind,ReadQuery};
+ let allowed:&[&str]=match kind{ReadKind::PaidAdvances=>&["q","supplier_id","page","per_page"],ReadKind::Defaults=>&[]};
+ let mut f=BTreeMap::new();
+ for(k,v)in url::form_urlencoded::parse(raw.as_bytes()){
+  if !allowed.contains(&k.as_ref())||f.insert(k.into_owned(),v.into_owned()).is_some(){
+   return Err(Failure::invalid("filter","Filter berulang atau tidak tersedia."))
+  }
+ }
+ let number=|key:&str,default:u32|f.get(key).map(|v|v.parse::<u32>().map_err(|_|Failure::invalid(key,"Nomor halaman tidak sah."))).unwrap_or(Ok(default));
+ Ok(ReadQuery{company,kind,supplier:f.get("supplier_id").map(|v|Id::parse(v,"supplier_id")).transpose()?,
+ q:f.get("q").cloned().unwrap_or_default(),page:number("page",1)?,per_page:number("per_page",20)?})
+}
+async fn direct_read(s:Inject<Services>,r:Request,kind:crate::business::models::direct_goods_money::ReadKind)->Response{
+ let ctx=match context(&r){Ok(v)=>v,Err(e)=>return error_response(e,None)};
+ let q=match direct_query(r.uri().query().unwrap_or(""),kind,ctx.company().clone()){
+  Ok(v)=>v,Err(e)=>return error_response(e,None)
+ };
+ let(actor,case,_)=s.scope_direct_goods_money(ctx);
+ match case.read(&actor,q).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,None)}
+}
+pub async fn direct_goods_advances(s:Inject<Services>,r:Request)->Response{
+ direct_read(s,r,crate::business::models::direct_goods_money::ReadKind::PaidAdvances).await
+}
+pub async fn purchase_defaults(s:Inject<Services>,r:Request)->Response{
+ direct_read(s,r,crate::business::models::direct_goods_money::ReadKind::Defaults).await
+}
+
+pub async fn purchase_policy(s:Inject<Services>,r:Request)->Response {
+ let ctx=match context(&r){Ok(v)=>v,Err(e)=>return error_response(e,None)};
+ if r.uri().query().is_some(){return error_response(Failure::invalid("filter","Pengaturan memakai perusahaan pada sesi."),None)}
+ let(actor,case)=s.scope_purchase_policy(ctx);
+ match case.read(&actor).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,None)}
+}
+pub async fn purchase_policy_status(s:Inject<Services>,Params(id):Params<String>,r:Request)->Response {
+ let ctx=match context(&r){Ok(v)=>v,Err(e)=>return error_response(e,None)};
+ let key=match Id::parse(&id,"request_id"){Ok(v)=>v,Err(e)=>return error_response(e,None)};
+ if r.uri().query().is_some(){return error_response(Failure::invalid("filter","Status memakai identitas permintaan."),Some(&key))}
+ let(actor,case)=s.scope_purchase_policy(ctx);
+ match case.status(&actor,key.clone()).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&key))}
+}
+#[derive(serde::Deserialize)]
+#[serde(untagged)]
+enum MoneyCommand {
+ Defaults(crate::business::models::purchase_policy::DefaultCommand),
+ Policy(crate::business::models::purchase_policy::Command),
+ Legacy(Command),
+ Direct(crate::business::models::direct_goods_money::Command),
+}
 async fn command(s:Inject<Services>,r:Request,operation:u8)->Response {
  let ctx=match context(&r){Ok(v)=>v,Err(e)=>return error_response(e,None)};
- let p=match r.extension::<VerifiedBody>().and_then(|v|serde_json::from_slice::<Command>(&v.0).ok()) {Some(v)=>v,None=>return error_response(Failure::invalid("body","Format transaksi pemasok tidak sesuai."),None)};
- let key=p.request_id.clone();let(actor,case,today)=s.scope_supplier_money(ctx);
- match operation {
-  0=>match case.preview(&actor,p,today).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&key))},
-  1=>match case.apply(&actor,p,today).await{Ok(v)=>{let status=if v.replayed{200}else{201};success(v,status)},Err(e)=>error_response(e,Some(&key))},
-  _=>match case.cancel(&actor,p,today).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&key))}
+ let p=match r.extension::<VerifiedBody>().and_then(|v|serde_json::from_slice::<MoneyCommand>(&v.0).ok()) {Some(v)=>v,None=>return error_response(Failure::invalid("body","Format transaksi pemasok tidak sesuai."),None)};
+ match p {
+  MoneyCommand::Defaults(p)=>{
+   let key=p.request_id.clone();
+   if operation!=1{return error_response(Failure::invalid("kind","Pemetaan akun hanya memakai Simpan."),Some(&key))}
+   let(actor,case)=s.scope_purchase_policy(ctx);
+   match case.apply_defaults(&actor,p).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&key))}
+  }
+  MoneyCommand::Policy(p)=>{
+   let key=p.request_id.clone();
+   if operation!=1{return error_response(Failure::invalid("kind","Pengaturan hanya memakai Simpan dan pemeriksaan status."),Some(&key))}
+   let(actor,case)=s.scope_purchase_policy(ctx);
+   match case.apply(&actor,p).await{Ok(v)=>{let status=if v.replayed{200}else{201};success(v,status)},Err(e)=>error_response(e,Some(&key))}
+  }
+  MoneyCommand::Legacy(p)=>{
+   let key=p.request_id.clone();let(actor,case,today)=s.scope_supplier_money(ctx);
+   match operation {
+    0=>match case.preview(&actor,p,today).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&key))},
+    1=>match case.apply(&actor,p,today).await{Ok(v)=>{let status=if v.replayed{200}else{201};success(v,status)},Err(e)=>error_response(e,Some(&key))},
+    _=>match case.cancel(&actor,p,today).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&key))}
+   }
+  }
+  MoneyCommand::Direct(p)=>{
+   let key=p.request_id.clone();let(actor,case,today)=s.scope_direct_goods_money(ctx);
+   match operation {
+    0=>match case.preview(&actor,p,today).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&key))},
+    1=>match case.apply(&actor,p,today).await{Ok(v)=>{let status=if v.replayed{200}else{201};success(v,status)},Err(e)=>error_response(e,Some(&key))},
+    _=>match case.cancel(&actor,p,today).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&key))}
+   }
+  }
  }
 }
 pub async fn preview(s:Inject<Services>,r:Request)->Response {command(s,r,0).await}

@@ -39,8 +39,10 @@ def goods(record):
     return '<h3>Rincian barang pada dokumen komersial</h3><div class="table-wrap"><table data-record-list><thead><tr><th>Barang</th><th>Jumlah</th><th>Jumlah harga</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'+ui.mobile.SCRIPT
 
 
-def detail(record,stage,*,writable,ppn_ready=False,include_nav=True):
+def detail(record,stage,*,writable,ppn_ready=False,include_nav=True,receipt77_ready=False):
     root=path(record);kind=record['jenis'];balance=record['balance'];body=nav(stage,record['id'])if include_nav else''
+    receipt_registered=any(x[6]for x in record['units']);receipt_improvement=record.get('receipt_improvement')is True
+    receipt_recognition='/pembelian/penyelesaian/baru/asset_receipt/'+str(record['id'])
     body+='<section class="panel"><p><strong>'+h(record['nomor'])+'</strong> · '+h(documents.STATES[record['status']])+'</p><h2>'+h(record['snapshot']['pemasok']['nama'])+'</h2><p>'+h(ui.day(record['tanggal']))+'</p>'
     source=record['snapshot'].get('asal_penawaran')
     if source:body+='<p>Pesanan dari '+link(domain.DETAIL+source['id']+'?tab=penawaran','Penawaran sumber',secondary=True)+'. Data sumber tetap tercatat.</p>'
@@ -75,7 +77,7 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True):
         body+='<section class="panel"><h2>Penerimaan barang</h2>'
         if kind=='penawaran':body+='<p>Buat Pemesanan dari Penawaran yang disetujui terlebih dahulu.</p>'
         elif not record['receipt']:
-            body+='<p>Catat unit yang diterima, nomor seri dan lokasi bila tersedia. Register aset baru dibuat saat Tagihan diakui.</p>'
+            body+='<p>Catat unit yang diterima, nomor seri dan lokasi bila tersedia. Setelah data penerimaan tersimpan, lanjutkan verifikasi biaya dan akun untuk mengakui aset tanpa menunggu faktur.</p>'
             if writable and record['status']=='disetujui':body+=link(root+'/penerimaan','Catat Penerimaan')
         else:
             receipt=record['receipt'];body+='<p>'+h(ui.day(receipt['tanggal']))+' · '+h(receipt['nomor_bukti'])+' · '+h(receipt['status'].capitalize())+'</p><div class="table-wrap"><table data-record-list><thead><tr><th>Unit</th><th>Nomor seri</th><th>Lokasi</th><th>Aset tercatat</th></tr></thead><tbody>'
@@ -88,13 +90,16 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True):
                 from .list_paging import controls
                 body+=controls(root,state['page'],state['more'],count=state['count'],label='Unit diterima',page_key='unit_page')
             body+='<div class="purchase-actions">'
-            if writable and not balance['akui_aktif']:
+            if writable and not balance['akui_aktif']and not receipt_registered:
                 body+=link(root+'/penerimaan','Ubah Penerimaan'if receipt['status']=='diterima'else'Catat Penerimaan kembali',secondary=True)
                 if receipt['status']=='diterima':body+=link(root+'/penerimaan/hapus','Hapus Penerimaan',secondary=True)
             recognition=lifecycle.asset_recognition_path(record,writable=writable)
-            if recognition:body+=link(recognition,'Catat Tagihan & Akui Aset')
+            if recognition:
+                if receipt77_ready and not receipt_registered:body+=link(receipt_recognition,'Akui aset saat serah terima')
+                body+=link(recognition,'Catat Tagihan'if receipt_registered or receipt_improvement else'Catat Tagihan & Akui Aset',secondary=not receipt_registered)
             body+=link(root+'?tab=tagihan','Lanjut ke Tagihan')+'</div>'
-            if recognition:body+=lifecycle.asset_recognition_notice()
+            if recognition and receipt77_ready:body+='<p class="asset-note">Serah terima dapat diakui sebelum faktur melalui verifikasi dasar biaya dan akun. Aset yang sudah terdaftar dipakai kembali pada Tagihan; kas tidak berubah saat pengakuan. Penyusutan memerlukan aktivasi tersendiri.</p>'
+            elif recognition and not receipt_registered:body+='<p class="asset-note">Penerimaan tersimpan. Lanjutkan melalui Catat Tagihan. Pengakuan awal hanya tersedia untuk pembelian aset baru yang memenuhi syarat; perbaikan tetap mengikuti sumber aset yang sudah ada.</p>'
         body+='</section>'
     else:
         if kind=='pembelian'and not balance['akui_aktif']:body+=lifecycle.direct_asset_pending_notice()
@@ -103,7 +108,7 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True):
         if writable and kind!='penawaran'and record['status']=='disetujui':
             body+=link(root+'/keuangan/dp','Catat DP',secondary=True)
             if not balance['akui_aktif']:
-                if record['receipt']and record['receipt']['status']=='diterima':body+=link(root+'/keuangan/akui','Catat Tagihan & Daftarkan Aset')
+                if record['receipt']and record['receipt']['status']=='diterima':body+=link(root+'/keuangan/akui','Catat Tagihan'if receipt_registered or receipt_improvement else'Catat Tagihan & Daftarkan Aset')
                 else:body+=link(root+'?tab=penerimaan','Lengkapi Penerimaan')
             elif balance['utang']>0:
                 if balance['dp']>0:body+=link(root+'/keuangan/alokasi','Alokasikan DP',secondary=True)
@@ -234,7 +239,7 @@ def receipt_form(record,values,*,error='',uncertain=False):
     body+='<fieldset'+(' disabled'if uncertain else'')+'><div class="purchase-fields">'
     for key,label in(('tanggal','Tanggal diterima'),('tanggal_penguasaan','Tanggal mulai dikuasai')):body+=date_field(key,label,values.get(key,''),prefix='receipt-'+key,help_id='receipt-date-help')
     body+=field('nomor_bukti','Nomor bukti penerimaan',values.get('nomor_bukti',''),limit=120)+field('referensi','Referensi (opsional)',values.get('referensi',''),required=False)
-    body+='</div><p id="receipt-date-help">Tanggal, bulan, tahun. Isi tanggal kejadian yang sebenarnya.</p><p>Rincian ini adalah rencana unit yang diterima. Aset belum masuk register sampai Tagihan diakui.</p>'
+    body+='</div><p id="receipt-date-help">Tanggal, bulan, tahun. Isi tanggal kejadian yang sebenarnya.</p><p>Rincian ini adalah rencana unit yang diterima. Setelah penerimaan tersimpan, verifikasi dasar biaya dan akun untuk mengakui aset saat serah terima. Faktur tidak dibuat otomatis.</p>'
     for n,unit in enumerate(values['items']):
         source=next((x for x in record['snapshot']['isian']['item']if x['id']==unit['item']),None)
         body+='<fieldset class="purchase-line"><legend>Unit '+str(n+1)+' · '+h(source['nama']if source else'Periksa sumber barang')+'</legend>'+hidden('item.'+str(n)+'.id',unit['id'])+hidden('item.'+str(n)+'.item',unit['item'])+'<div class="purchase-fields">'

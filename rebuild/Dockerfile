@@ -24,5 +24,12 @@ COPY rebuild/app/ /app/app/
 COPY rebuild/start.py /app/start.py
 COPY --from=rustbuild /build/backend/target/release/lajur-api /app/bin/lajur-api
 COPY --from=frontendbuild /build/frontend/dist/ /app/frontend/dist/
+COPY rebuild/tools/combined77_release/beta77_entry432.py /app/release/beta77_entry432.py
+COPY rebuild/tools/combined77_release/build_manifest432.py /app/release/build_manifest432.py
+COPY rebuild/tools/combined77_release/boot432.py /app/release/boot432.py
+COPY backend/src/persistence/dao/combined76_registry.sql /app/release/combined76_registry.sql
+ARG RAILWAY_GIT_COMMIT_SHA
+RUN python -B /app/release/build_manifest432.py --candidate "$RAILWAY_GIT_COMMIT_SHA" --binary /app/bin/lajur-api --entry /app/release/beta77_entry432.py --readiness /app/release/combined76_registry.sql --boundary /app/app/recovery_boundary434.py --out /app/release/application432.json \
+ && chmod 0444 /app/release/*
 USER 65532:65532
-CMD ["python", "-B", "/app/start.py"]
+CMD ["python", "-B", "/app/release/boot432.py", "startup"]

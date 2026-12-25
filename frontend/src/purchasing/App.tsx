@@ -1,3 +1,4 @@
+import {AssetReceiptForm} from './AssetReceiptForm';
 import {SourceDocument226} from './SourceDocument226';
 import {usePurchaseNavigation} from './usePurchaseNavigation';
 import {purchaseParent} from './purchase-stage';
@@ -142,7 +143,7 @@ function Workspace({session}:{session:Session}){
  return <>
   {lost?<State error={new Error('Akses atau perusahaan berubah. Buka kembali halaman pada perusahaan yang benar.')}/>:uncertain?<Recovery session={session} value={uncertain} onAccessLost={onAccessLost} resolved={ack=>{setUncertain(null);refreshApplied(session,ack.document_id);navigate('/dokumen/'+ack.document_id,{replace:true});}}/>:<Routes>
    <Route path="/" element={<List session={session} kind="invoice" onAccessLost={onAccessLost}/>}/>{(['invoice','return','refund']as const).map(kind=><Route key={kind} path={routes[kind]} element={<List session={session} kind={kind} onAccessLost={onAccessLost}/>}/>)}
-   <Route path="/uangsupplier/*" element={<SupplierMoneyApplication parent={session}/>}/><Route path="/dp/*" element={<AdvancesApplication parent={session}/>}/><Route path="/sumber/:kind" element={<Sources session={session} onAccessLost={onAccessLost}/>}/><Route path="/baru/:kind/:sourceId" element={<Editor key={location.pathname} session={session} onUncertain={onUncertain} onAccessLost={onAccessLost}/>}/><Route path="/dokumen/:id/:mode" element={<Editor key={location.pathname} session={session} onUncertain={onUncertain} onAccessLost={onAccessLost}/>}/><Route path="/dokumen/:id" element={<Detail session={session} onAccessLost={onAccessLost}/>}/><Route path="*" element={<><State error={new Error('Halaman tidak ditemukan.')}/><Back/></>}/>
+   <Route path="/baru/asset_receipt/:sourceId" element={<AssetReceiptForm key={location.pathname} session={session} onAccessLost={onAccessLost}/>}/><Route path="/uangsupplier/*" element={<SupplierMoneyApplication parent={session}/>}/><Route path="/dp/*" element={<AdvancesApplication parent={session}/>}/><Route path="/sumber/:kind" element={<Sources session={session} onAccessLost={onAccessLost}/>}/><Route path="/baru/:kind/:sourceId" element={<Editor key={location.pathname} session={session} onUncertain={onUncertain} onAccessLost={onAccessLost}/>}/><Route path="/dokumen/:id/:mode" element={<Editor key={location.pathname} session={session} onUncertain={onUncertain} onAccessLost={onAccessLost}/>}/><Route path="/dokumen/:id" element={<Detail session={session} onAccessLost={onAccessLost}/>}/><Route path="*" element={<><State error={new Error('Halaman tidak ditemukan.')}/><Back/></>}/>
   </Routes>}
  </>;
 }

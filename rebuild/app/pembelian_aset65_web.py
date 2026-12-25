@@ -9,7 +9,8 @@ from fastapi.responses import RedirectResponse,JSONResponse
 from . import web,aset_gate62 as gate,aset_startup65 as spec,aset_startup66 as tax_spec,aset_ui_web as ui
 from . import pembelian_aset65 as domain,pembelian_aset65_ui as view
 from . import purchase_form_defaults225 as account_defaults,purchase_defaults224 as default_errors
-from . import purchasing_lifecycle226 as lifecycle
+from . import purchasing_lifecycle226 as lifecycle,frontend_assets
+import os
 from . import pembelian_dokumen as documents,pembelian_dokumen_form as form,pembelian_dokumen_ui as editor
 from urllib.parse import parse_qsl
 from starlette.datastructures import FormData
@@ -70,6 +71,30 @@ def response(body,active,code=200):
 
 def redirected(ident,stage='tagihan'):return RedirectResponse(domain.DETAIL+str(ident)+'?tab='+stage,303)
 
+def receipt77_available():
+    # Both gates matter: the legacy asset feature can outlive the React bundle.
+    return os.environ.get('LAJUR_PURCHASING69_ENABLED')=='1'and bool(frontend_assets.purchasing_markup())
+
+
+def receipt77_eligible(c,record):
+    if not receipt77_available():return False
+    # The mapping table is intentionally not SELECT-granted to app actors.
+    # Its canonical read-only classifier exposes only this scoped version's bool.
+    try:
+        with c.transaction():
+            row=c.execute('SELECT lajur.serah_terima_aset_baru77(%s,%s)',(record['id'],record['versi'])).fetchone()
+    except psycopg.Error:
+        return False  # Missing reader, stale version or unavailable read: legacy detail remains usable.
+    if row is None or type(row[0])is not bool:return False
+    record['receipt_improvement']=not row[0]
+    return row[0]
+
+
+def receipt_success_path(ident,*,eligible=False):
+    if eligible and receipt77_available():return '/pembelian/penyelesaian/baru/asset_receipt/'+str(ident)
+    return domain.DETAIL+str(ident)+'?tab=penerimaan'
+
+
 
 def commercial_form(request,active,ident,values,record,*,error='',field='',uncertain=False,code=200,notice='',suppliers=None):
     if suppliers is None and not uncertain:
@@ -126,9 +151,9 @@ def detail(request:Request,ident:UUID,tab:str='tagihan'):
         source=c.execute('SELECT d.jenis,s.pesanan_id FROM lajur.dokumen_pembelian65 d LEFT JOIN lajur.asal_pesanan_pembelian65 s ON(s.perusahaan_id,s.penawaran_id)=(d.perusahaan_id,d.id)WHERE d.id=%s AND '+documents.ASSET_PURPOSE,(ident,)).fetchone()
         if source is None:raise HTTPException(404,'Dokumen Pembelian Aset tidak ditemukan.')
         if tab!='penawaran'and source[1]:return redirected(source[1],tab)
-        record=read_record(c,ident);ppn_ready=domain.tax_ready(c)
+        record=read_record(c,ident);ppn_ready=domain.tax_ready(c);receipt77_ready=receipt77_eligible(c,record)
     def load():
-        return '<div class="purchase-workflow">'+view.detail(record,tab,writable=gate.writable(),ppn_ready=ppn_ready,include_nav=False)+'</div>'
+        return '<div class="purchase-workflow">'+view.detail(record,tab,writable=gate.writable(),ppn_ready=ppn_ready,include_nav=False,receipt77_ready=receipt77_ready)+'</div>'
     fixed=view.STYLE+'<div class="purchase-workflow">'+view.nav(tab,ident)+'</div>'
     return web._stream_page('Pembelian Aset',active,request,load,'<p role="status">Memuat dokumen…</p>',fixed=fixed)
 
@@ -190,7 +215,7 @@ def finance_options(c,record,action,values,*,initial=False):
     if action=='balik'and values.get('asal'):
         try:record['reversal_source']=domain.reversal_source(c,record['id'],UUID(values['asal']))
         except(documents.Invalid,ValueError):pass
-    return account_defaults.asset_options(c,action,values,options,initial=initial)
+    return account_defaults.asset_options(c,action,values,options,initial=initial,document=record['id'])
 
 
 def finance_form(request,active,record,action,values,*,error='',snapshot=None,uncertain=False,code=200,options=None):
@@ -314,12 +339,12 @@ def save_receipt(request:Request,ident:UUID,data=Depends(submitted_form)):
             values['aksi']='simpan'
             return response(view.receipt_form(record,values),active)
         payload=domain.receipt_data(values)
-        with web._principal(active)as c:verify(c);domain.receipt_store(c,ident,record,values,payload)
+        with web._principal(active)as c:verify(c);domain.receipt_store(c,ident,record,values,payload);receipt77_ready=receipt77_eligible(c,record)
     except(documents.Invalid,ValueError)as exc:return response(view.receipt_form(record,values,error=str(exc)),active,422)
     except psycopg.Error as exc:
         uncertain=isinstance(exc,psycopg.OperationalError)
         return response(view.receipt_form(record,values,error='Hasil belum pasti; periksa permintaan yang sama.'if uncertain else'Penerimaan ditahan. Periksa versi dokumen, tanggal, bukti dan jumlah unit. Isian tetap.',uncertain=uncertain),active,503 if uncertain else 409)
-    return redirected(ident,'penerimaan')
+    return RedirectResponse(receipt_success_path(ident,eligible=receipt77_ready),303)
 
 
 
