@@ -65,6 +65,11 @@ class MenuTests(unittest.TestCase):
         for path in('/pembelian/baru','/pembelian-aset/baru','/manufaktur/konversi/baru','/manufaktur/konversi/pengaturan','/manufaktur/baru'):
             with self.subTest(path=path):self.assertFalse(self.back_hidden(path))
         self.assertIn('if(categoryBack){back.href=fallback;return;}',header_navigasi.SCRIPT)
+    def test_asset_purchase_tab_offers_only_its_own_start_and_history(self):
+        from app.pembelian_aset65_web import _listing_actions
+        expected=dict(penawaran=['/pembelian-aset/baru?jenis=penawaran','/penawaran-aset'],pemesanan=['/pembelian-aset/baru?jenis=pesanan'],penerimaan=[],tagihan=['/pembelian-aset/baru?jenis=pembelian','/pembelian-aset/riwayat'])
+        for tab,links in expected.items():
+            with self.subTest(tab=tab):self.assertEqual(re.findall('href="([^"]+)"',_listing_actions(tab)),links)
     def test_purchase_categories_are_tabs_only_when_both_are_available(self):
         rows=[dict(id='inventory',href='/pembelian?tab=penawaran',label='Barang Persediaan'),dict(id='fixed_asset',href='/pembelian-aset',label='Aset Tetap')]
         def tabs(path,rows=rows):

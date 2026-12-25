@@ -108,12 +108,21 @@ def commercial_form(request,active,ident,values,record,*,error='',field='',uncer
     return response(view.nav(stage,ident if record else None)+pending+('<p class="asset-note">'+view.h(notice)+'</p>'if notice else'')+editor.editor(ident,values,suppliers,record,error=error,field=field,uncertain=uncertain),active,code)
 
 
+def _listing_actions(tab):
+    # Each tab starts only its own document; a receipt starts from its order.
+    start={'penawaran':('penawaran','Tambah Penawaran'),'pemesanan':('pesanan','Tambah Pemesanan'),'tagihan':('pembelian','Pembelian Langsung')}.get(tab)
+    body='<div class="purchase-actions">'+view.link(domain.BASE+'/baru?jenis='+start[0],start[1])+'</div>'if start else''
+    older={'penawaran':('/penawaran-aset','Penawaran terdahulu'),'tagihan':(domain.BASE+'/riwayat','Pembelian Aset terdahulu')}.get(tab)
+    if older:body+='<details><summary>Riwayat dokumen sebelum pembaruan</summary><p>Dokumen lama tetap tercatat pada sumber asal; tidak disalin atau dihitung dua kali.</p>'+view.link(*older,secondary=True)+'</details>'
+    return body
+
+
 @router.get(domain.BASE)
 def listing(request:Request,tab:str='penawaran',q:str='',status:str='semua'):
     active=active_session(request)
     if tab not in dict(domain.STAGES):raise HTTPException(422,'Tahap Pembelian tidak tersedia.')
     number=list_page();count=size();headers=('Nomor','Pemasok','Tanggal','Nilai Tagihan / dokumen'if tab=='tagihan'else'Nilai dokumen','Status')
-    fixed=view.STYLE+'<div class="purchase-workflow">'+view.nav(tab)+'<div class="purchase-actions">'+view.link(domain.BASE+'/baru?jenis=penawaran','Tambah Penawaran')+view.link(domain.BASE+'/baru?jenis=pembelian','Pembelian Langsung',secondary=True)+view.link(domain.BASE+'/baru?jenis=pesanan','Pemesanan Langsung',secondary=True)+'</div><details><summary>Riwayat dokumen sebelum pembaruan</summary><p>Dokumen lama tetap tercatat pada sumber asal; tidak disalin atau dihitung dua kali.</p>'+view.link(domain.BASE+'/riwayat','Pembelian Aset terdahulu',secondary=True)+view.link('/penawaran-aset','Penawaran terdahulu',secondary=True)+'</details><form method="get">'+view.hidden('tab',tab)+'<label>Cari nomor, pemasok atau barang<input name="q"maxlength="160"value="'+view.h(q)+'"></label><label>Status<select name="status">'+''.join('<option value="'+view.h(k)+'"'+(' selected'if k==status else'')+'>'+view.h(v)+'</option>'for k,v in [('semua','Semua status'),*domain.STAGE_STATUSES[tab].items()])+'</select></label><button>Terapkan</button></form></div>'
+    fixed=view.STYLE+'<div class="purchase-workflow">'+view.nav(tab)+_listing_actions(tab)+'<form method="get">'+view.hidden('tab',tab)+'<label>Cari nomor, pemasok atau barang<input name="q"maxlength="160"value="'+view.h(q)+'"></label><label>Status<select name="status">'+''.join('<option value="'+view.h(k)+'"'+(' selected'if k==status else'')+'>'+view.h(v)+'</option>'for k,v in [('semua','Semua status'),*domain.STAGE_STATUSES[tab].items()])+'</select></label><button>Terapkan</button></form></div>'
     def load():
         with web._principal(active,read_snapshot=True)as c:
             verify(c);data=domain.listing(c,tab,q=q,status=status,page=number,size=count)
