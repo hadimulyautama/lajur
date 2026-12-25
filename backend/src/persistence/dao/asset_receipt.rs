@@ -30,7 +30,7 @@ WITH RECURSIVE kas(company,kode)AS(SELECT perusahaan_id,kode FROM lajur.rekening
  AND NOT EXISTS(SELECT FROM lajur.peristiwa_stok z WHERE(z.perusahaan_id,z.akun_persediaan)=(r.perusahaan_id,r.kode))
  AND r.kode<>defaults.profile->>'advance_account'
  ELSE r.kategori='liabilitas'AND r.saldo_normal='kredit'AND r.kode<>defaults.profile->>'payable_account' END
- AND strpos(lower(r.kode||' '||r.nama),lower(p.p->>'q'))>0 ORDER BY r.kode LIMIT 21 OFFSET((p.p->>'page')::integer-1)*20),numbered AS(SELECT *,row_number()OVER()n FROM candidate)
+ AND strpos(lower(r.kode||' '||r.nama),lower(p.p->>'q'))>0 ORDER BY r.kode LIMIT 21 OFFSET((($2::jsonb->>'page')::integer-1)*20)),numbered AS(SELECT *,row_number()OVER()n FROM candidate)
 SELECT jsonb_build_object('items',coalesce((SELECT jsonb_agg(jsonb_build_object('value',value,'label',label)ORDER BY n)FROM numbered WHERE n<=20),'[]'::jsonb),
  'page',($2::jsonb->>'page')::integer,'more',EXISTS(SELECT FROM numbered WHERE n=21))"#;
 pub const PREVIEW_SQL:&str=r#"
