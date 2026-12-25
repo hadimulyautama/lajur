@@ -3,6 +3,7 @@ from html import escape
 import re
 from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
 from fastapi.responses import HTMLResponse
+from .pwa import HEAD
 
 HEADERS={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'}
 
@@ -25,7 +26,7 @@ def wants_html(request):
 
 def page(title,message,actions,*,status=200,headers=None):
     return HTMLResponse('<!doctype html><html lang="id"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Lajur</title>'
+        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Lajur</title>'+HEAD+
         '<style>*{box-sizing:border-box}body{margin:0;background:#f4f6f2;color:#183a2e;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}'
         'header{max-width:1080px;margin:auto;padding:26px 22px;font-size:23px;font-weight:750}'
         'main{max-width:620px;margin:7vh auto;padding:0 20px 50px}.card{background:#fff;border:1px solid #dce6de;border-radius:20px;padding:32px}'

@@ -24,6 +24,8 @@ from .header_navigasi import HeaderRequestContext
 app.add_middleware(HeaderRequestContext)
 from .frontend_assets import router as frontend_assets_router
 app.include_router(frontend_assets_router)
+from .pwa import router as pwa_router
+app.include_router(pwa_router)
 app.add_exception_handler(StarletteHTTPException, pemulihan_web.http_error)
 app.add_exception_handler(RequestValidationError, pemulihan_web.validation_error)
 app.include_router(router)

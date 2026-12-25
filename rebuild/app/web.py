@@ -3,7 +3,7 @@ from .list_paging import size as list_size,offset as list_offset,page as list_pa
 from .list_paging import STYLE as LIST_STYLE,SCRIPT as LIST_SCRIPT
 from .tampilan_tanggal import tanggal_tampil
 from .sidebar import NAVIGATION_SCRIPT, SIDEBAR_STYLE
-from . import header_navigasi
+from . import header_navigasi, pwa
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import hmac
@@ -124,7 +124,7 @@ def _page(title, content, session, *, frontend_header=False):
     if _posting_enabled(): quick.append(('Kas & Bank', '/kas-bank'))
     toolbar = header_navigasi.toolbar(company_name, account_email, switch, quick)
     return HTMLResponse('<!doctype html><html lang="id"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Lajur</title>'+header_navigasi.THEME_BOOT
+        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Lajur</title>'+pwa.HEAD+header_navigasi.THEME_BOOT
         +'<style>'
         '*{box-sizing:border-box}body{margin:0;color:#1b3027;background:#f5f7f4;font:15px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}'
         '.app{min-height:100vh;display:grid;grid-template-columns:240px minmax(0,1fr)}'
@@ -259,7 +259,7 @@ def _login_page(error='', *, email='', status=200):
     response = HTMLResponse(
         '<!doctype html><html lang="id"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<title>Masuk · Lajur</title>'
+        '<title>Masuk · Lajur</title>'+pwa.HEAD+
         '<style>'
         '*{box-sizing:border-box}html{min-height:100%;background:#f4f6f2}'
         'body{margin:0;min-height:100vh;min-height:100dvh;color:#172b25;'
@@ -380,7 +380,7 @@ def companies(request: Request):
         selection = '<p class="empty" role="status">Belum ada perusahaan yang tersedia untuk akun ini. Hubungi administrator untuk mendapatkan akses.</p>'
     return HTMLResponse(
         '<!doctype html><html lang="id"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pilih perusahaan · Lajur</title>'
+        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pilih perusahaan · Lajur</title>'+pwa.HEAD+
         '<style>'
         '*{box-sizing:border-box}html{min-height:100%;background:#f4f6f2}'
         'body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:#172b25;'
