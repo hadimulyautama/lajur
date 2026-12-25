@@ -9,7 +9,7 @@ class AssetCache(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory(prefix='lajur-perf119-static-');self.addCleanup(self.tmp.cleanup)
   self.root=Path(self.tmp.name);(self.root/'.vite').mkdir();(self.root/'assets').mkdir()
-  self.entries=('src/picker-entry.tsx','index.html','src/purchasing/main.tsx','src/lot-conversion/main.tsx','src/sales-returns/main.tsx','src/closing-preview/main.tsx','src/report-catalog/main.tsx','src/asset-adjustment/main.tsx','src/canonical-reports/main.tsx','src/settings/main.tsx','src/dashboard/main.tsx','src/purchasing-entry/main.tsx','src/expenses/main.tsx')
+  self.entries=('src/picker-entry.tsx','index.html','src/purchasing/main.tsx','src/lot-conversion/main.tsx','src/sales-returns/main.tsx','src/closing-preview/main.tsx','src/report-catalog/main.tsx','src/asset-adjustment/main.tsx','src/canonical-reports/main.tsx','src/settings/main.tsx','src/dashboard/main.tsx','src/purchasing-entry/main.tsx','src/expenses/main.tsx','src/sales-documents/main.tsx')
   rows={}
   for i,name in enumerate(self.entries):
    rows[name]={'file':'assets/entry'+str(i)+'.js','imports':[],'css':[]}

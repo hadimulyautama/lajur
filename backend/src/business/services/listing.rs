@@ -35,6 +35,18 @@ pub fn verify<'a, T: 'a>(
     snapshot: &'a Snapshot<T>,
     row: impl Fn(&'a T) -> (&'a Id, bool),
 ) -> Result<(), Failure> {
+    if snapshot.documents.pagination.total.is_none() {
+        return Err(inconsistent());
+    }
+    verify_uncounted(actor, (number, per_page), snapshot, row)
+}
+/// Same rules for a list whose source may not report how many rows exist.
+pub fn verify_uncounted<'a, T: 'a>(
+    actor: &Actor,
+    (number, per_page): (u32, u32),
+    snapshot: &'a Snapshot<T>,
+    row: impl Fn(&'a T) -> (&'a Id, bool),
+) -> Result<(), Failure> {
     if snapshot.company_id != actor.company {
         return Err(Failure::forbidden());
     }
@@ -44,7 +56,9 @@ pub fn verify<'a, T: 'a>(
     if info.page != number
         || info.per_page != per_page
         || page.items.len() > per_page as usize
-        || !page.items.is_empty() && (shown > info.total || info.more != (shown < info.total))
+        || !page.items.is_empty()
+            && info.total.is_some_and(|total| shown > total || info.more != (shown < total))
+        || info.more && page.items.len() < per_page as usize
         || page.items.is_empty() && info.more
     {
         return Err(inconsistent());

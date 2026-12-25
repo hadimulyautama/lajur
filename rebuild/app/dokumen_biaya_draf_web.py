@@ -45,7 +45,7 @@ def _pemberitahuan_hapus(conn,session,value):
     if not removal.installed(conn):return ''
     if not removal.ready(conn):raise RuntimeError('Metadata Hapus biaya tidak lengkap.')
     found=conn.execute('SELECT 1 FROM lajur.penghapusan_biaya WHERE id=%s AND pengguna_id=%s',(deleted,session[0])).fetchone()
-    return '<p role="status" data-expense-notice>Biaya berhasil dihapus.</p>'if found else ''
+    return '<p role="status" data-tab-notice>Biaya berhasil dihapus.</p>'if found else ''
 
 
 def daftar_dokumen(request, session, q='', page=1):

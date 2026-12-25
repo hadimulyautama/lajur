@@ -107,7 +107,7 @@ mod tests {
             tax_undetermined: false,
             status: "tercatat".into(),
         };
-        let pagination = PageInfo { page: 1, per_page: 10, more: false, total: 1 };
+        let pagination = PageInfo { page: 1, per_page: 10, more: false, total: Some(1) };
         PurchaseDocuments(Fake(
             Snapshot { company_id: id(2), documents: Page { items: vec![row], pagination } },
             AtomicUsize::new(0),
@@ -116,7 +116,7 @@ mod tests {
     #[tokio::test]
     async fn returns_the_verified_page() {
         let page = case().list(&actor(), query()).await.unwrap();
-        assert_eq!((page.items.len(), page.pagination.total), (1, 1));
+        assert_eq!((page.items.len(), page.pagination.total), (1, Some(1)));
     }
     #[tokio::test]
     async fn invalid_scope_or_filter_never_reaches_persistence() {
@@ -149,7 +149,7 @@ mod tests {
             |s: &mut Snapshot| s.documents.items[0].kind = "pesanan".into(),
             |s: &mut Snapshot| s.documents.items[0].total_minor = "6e4".into(),
             |s: &mut Snapshot| s.documents.items[0].date = "2026-02-30".into(),
-            |s: &mut Snapshot| s.documents.pagination.total = 0,
+            |s: &mut Snapshot| s.documents.pagination.total = Some(0),
             |s: &mut Snapshot| s.documents.pagination.more = true,
             |s: &mut Snapshot| s.documents.pagination.page = 2,
         ] {

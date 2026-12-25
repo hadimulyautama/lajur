@@ -153,6 +153,9 @@ def _actions(conn, record):
 @router.get(BASE)
 def listing(request: Request, page: int=1, q: str='', status: str=''):
     active = _session(request)
+    from .sales_documents_web import shell
+    workspace=shell(request,active,'barang')
+    if workspace is not None:return workspace
     if not _present(active):
         return legacy.listing(request, page)
     def load():

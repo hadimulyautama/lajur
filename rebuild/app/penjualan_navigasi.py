@@ -21,9 +21,8 @@ def txt(value):
     return escape(str(value), quote=True)
 
 
-def header(current, *, action=None, deleted=False):
-    if current == 'piutang':
-        return STYLE  # Report navigation belongs to the shared Laporan catalogue.
+def sections():
+    """Sales tabs whose module is switched on, in business order."""
     from . import penawaran,pemesanan,pengiriman
     from .faktur_jasa_web import enabled as invoices_enabled
     groups=[]
@@ -32,6 +31,13 @@ def header(current, *, action=None, deleted=False):
     if pengiriman.enabled():groups.append(('pengiriman',pengiriman.BASE,'Pengiriman'))
     if invoices_enabled():groups.append(('tagihan','/penjualan','Tagihan'))
     if os.getenv('LAJUR_SALES_RETURN74_ENABLED')=='1':groups.append(('retur','/penjualan/retur','Retur'))
+    return groups
+
+
+def header(current, *, action=None, deleted=False):
+    if current == 'piutang':
+        return STYLE  # Report navigation belongs to the shared Laporan catalogue.
+    groups=sections()
     primary=halaman('Penjualan',groups,current if current in ('penawaran','pemesanan','pengiriman','retur') else 'tagihan',show_title=False) if groups else ''
     if current in ('penawaran','pemesanan','pengiriman','retur'):
         controls='<a class="action" href="'+txt(action[0])+'">'+PLUS+txt(action[1])+'</a>' if action else ''

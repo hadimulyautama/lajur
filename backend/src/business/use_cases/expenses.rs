@@ -107,7 +107,7 @@ mod tests {
     impl Fake {
         fn page<T>(&self, items: Vec<T>) -> Snapshot<T> {
             self.2.fetch_add(1, Ordering::SeqCst);
-            let total = items.len() as u64;
+            let total = Some(items.len() as u64);
             let pagination = PageInfo { page: 1, per_page: 10, more: false, total };
             Snapshot { company_id: self.1.clone(), documents: Page { items, pagination } }
         }

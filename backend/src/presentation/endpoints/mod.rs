@@ -18,3 +18,4 @@ pub mod canonical_reports;
 
 pub mod purchase_documents;
 pub mod expenses;
+pub mod sales_documents;

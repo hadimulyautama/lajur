@@ -13,7 +13,8 @@ pub struct PageInfo {
     pub page: u32,
     pub per_page: u32,
     pub more: bool,
-    pub total: u64,
+    /// Absent only where the source cannot count a filtered list cheaply.
+    pub total: Option<u64>,
 }
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]

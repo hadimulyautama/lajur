@@ -18,6 +18,7 @@ pub mod canonical_reports;
 
 pub mod purchase_documents;
 pub mod expenses;
+pub mod sales_documents;
 mod filters;
 
 pub mod asset_receipt;

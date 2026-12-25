@@ -37,6 +37,7 @@ pub mod canonical_reports;
 
 pub mod purchase_documents;
 pub mod expenses;
+pub mod sales_documents;
 
 pub mod direct_goods_money;
 

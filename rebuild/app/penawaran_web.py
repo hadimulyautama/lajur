@@ -74,6 +74,9 @@ def save_values(active,ident,values):
 @router.get(BASE)
 def listing(request:Request,page:int=1,q:str='',status:str=''):
     active=session_for(request)
+    from .sales_documents_web import shell
+    workspace=shell(request,active,'penawaran')
+    if workspace is not None:return workspace
     if not 1<=page<=100000:raise HTTPException(422,'Halaman tidak sah.')
     columns=('Nomor','Pelanggan','Tanggal','Jatuh tempo','Status','Jumlah')
     def load():

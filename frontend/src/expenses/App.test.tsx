@@ -25,7 +25,7 @@ beforeEach(()=>{
 afterEach(()=>{cleanup();document.body.replaceChildren();history.replaceState(null,'','/');vi.unstubAllGlobals();});
 function mount(path:string){
  history.replaceState(null,'',path);
- document.body.innerHTML='<main id="main-content" tabindex="-1"><div class="page-location"><ol id="page-breadcrumb"><li><span aria-current="page">Biaya</span></li></ol><h1 class="page-route-label">Biaya</h1></div><nav class="biaya-module-nav"><a href="/biaya" aria-current="page">Biaya</a><a href="/biaya/berulang">Biaya Berulang</a><a href="/biaya-dibayar-di-muka">Dibayar di Muka</a></nav><p data-expense-notice>Biaya berhasil dihapus.</p><div id="lajur-expenses"></div></main>';
+ document.body.innerHTML='<main id="main-content" tabindex="-1"><div class="page-location"><ol id="page-breadcrumb"><li><span aria-current="page">Biaya</span></li></ol><h1 class="page-route-label">Biaya</h1></div><nav class="biaya-module-nav"><a href="/biaya" aria-current="page">Biaya</a><a href="/biaya/berulang">Biaya Berulang</a><a href="/biaya-dibayar-di-muka">Dibayar di Muka</a></nav><p data-tab-notice>Biaya berhasil dihapus.</p><div id="lajur-expenses"></div></main>';
  render(<ExpensesRoot/>,{container:document.getElementById('lajur-expenses')!});
  return document.querySelector('.biaya-module-nav');
 }

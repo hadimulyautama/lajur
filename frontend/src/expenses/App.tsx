@@ -1,30 +1,18 @@
-import {useLayoutEffect,useRef,useState,type ReactNode} from 'react';
+import {useState,type ReactNode} from 'react';
 import {QueryClient,QueryClientProvider,useQuery} from '@tanstack/react-query';
-import {RouterProvider,useLocation,useNavigate,useSearchParams} from 'react-router-dom';
-import {LoadingStatus} from '../components/LoadingStatus';
+import {RouterProvider,useSearchParams} from 'react-router-dom';
 import {PagedTransactions,type Column} from '../components/PagedTransactions';
-import {accessChanged,date,rupiah,scope,type Session} from '../receiving/api';
+import {labelOf,Select,TabWorkspace,useFilter,type TabPage} from '../components/TabWorkspace';
+import {date,rupiah,scope,type Session} from '../receiving/api';
 import {useWorkspaceRouter} from '../purchasing/workspace-router';
 import {call,EXPENSE,KIND,nextRun,ORDER,prepaidStatus,runReason,SCHEDULE,workerWarning,type Schema} from './api';
 import '../receiving/receiving.scss';
 
 const client=new QueryClient({defaultOptions:{queries:{retry:false,staleTime:0,gcTime:300000,refetchOnWindowFocus:true}}});
-const TITLES:Record<string,string>={'/biaya':'Biaya','/biaya/berulang':'Biaya Berulang','/biaya-dibayar-di-muka':'Biaya Dibayar di Muka'};
-const clean=(pathname:string)=>pathname.replace(/\/$/,'');
+const BIAYA=[['Biaya','/biaya']] as const;
+const PAGES:Record<string,TabPage>={'/biaya':{title:'Biaya'},'/biaya/berulang':{title:'Biaya Berulang',trail:BIAYA},'/biaya-dibayar-di-muka':{title:'Biaya Dibayar di Muka',trail:BIAYA}};
 type ListProps={session:Session;onLost:()=>void};
-const Changed=()=><div role="alert" className="receiving-error">Sesi atau perusahaan berubah. Muat ulang halaman untuk melanjutkan.<button type="button" className="btn btn-outline-secondary" onClick={()=>window.location.reload()}>Muat ulang</button></div>;
 const Cell=({main,note}:{main:ReactNode;note?:ReactNode})=><>{main}{note&&<small>{note}</small>}</>;
-const labelOf=<K extends string>(labels:Record<K,string>,value:string|null):K|'semua'=>value&&Object.hasOwn(labels,value)?value as K:'semua';
-
-function useFilter(){
- const[params,setParams]=useSearchParams();
- const set=(name:string,value:string)=>{const next=new URLSearchParams(params);if(value)next.set(name,value);else next.delete(name);next.delete('page');setParams(next);};
- return{params,setParams,set};
-}
-function Select({label,value,options,empty,onChange}:{label:string;value:string;options:readonly (readonly [string,string])[];empty?:string;onChange:(value:string)=>void}){
- return <label>{label}<select value={value} onChange={e=>onChange(e.target.value)}>{empty&&<option value="">{empty}</option>}{options.map(([key,text])=><option key={key} value={key}>{text}</option>)}</select></label>;
-}
-
 const EXPENSE_COLUMNS:Column<Schema['Expense']>[]=[
  {label:'Nomor',cell:r=><Cell main={<strong>{r.number}</strong>} note={r.item_count+' item · '+KIND[r.recurring?'berulang':'sekali']}/>},
  {label:'Tanggal',cell:r=>date(r.date)},
@@ -107,42 +95,9 @@ function PrepaidList({session,onLost}:ListProps){
   row={r=>({id:r.id,date:r.date,name:r.reference||'Biaya Dibayar di Muka',number:r.number,amount:r.remaining_minor,status:prepaidStatus(r),hint:'Sisa aset dokumen · Nilai neto '+rupiah(r.amount_minor)+' · Diakui '+rupiah(r.recognized_minor)+' · Berikutnya: '+nextRecognition(r)+(r.overdue?' (belum diproses)':''),href:'/biaya-dibayar-di-muka/'+r.id})}/>;
 }
 
-/** The server draws the heading and tabs once; a tab only changes what they say. */
-function useShell(path:string){
- const navigate=useNavigate();const first=useRef(path);
- useLayoutEffect(()=>{
-  const title=TITLES[path]!;
-  for(const link of document.querySelectorAll<HTMLAnchorElement>('.biaya-module-nav a')){if(clean(link.pathname)===path)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
-  if(first.current!==path){
-   first.current='';document.querySelector('[data-expense-notice]')?.remove();
-   document.title=title+' · Lajur';
-   const heading=document.querySelector('.page-route-label');if(heading)heading.textContent=title;
-   document.querySelector<HTMLElement>('.page-location')?.setAttribute('data-navigation-path',path);
-   const leaf=document.createElement('li'),label=document.createElement('span');label.setAttribute('aria-current','page');label.textContent=title;leaf.append(label);
-   const trail=[leaf];
-   if(path!=='/biaya'){const parent=document.createElement('li'),link=document.createElement('a');link.href='/biaya';link.textContent='Biaya';parent.append(link);trail.unshift(parent);}
-   document.getElementById('page-breadcrumb')?.replaceChildren(...trail);
-  }
- },[path]);
- useLayoutEffect(()=>{
-  const nav=document.querySelector<HTMLElement>('.biaya-module-nav');
-  const click=(event:MouseEvent)=>{
-   if(event.defaultPrevented||event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!(event.target instanceof Element))return;
-   const link=event.target.closest<HTMLAnchorElement>('a');
-   if(!link||link.target||link.origin!==location.origin||!Object.hasOwn(TITLES,clean(link.pathname)))return;
-   event.preventDefault();if(link.href!==location.href)void navigate(link.pathname+link.search);
-  };
-  nav?.addEventListener('click',click);return()=>nav?.removeEventListener('click',click);
- },[navigate]);
+const LOAD=(signal:AbortSignal)=>call<Session>('/bootstrap',null,signal);
+function Lists({path,...list}:ListProps&{path:string}){
+ return path==='/biaya/berulang'?<Schedules {...list}/>:path==='/biaya-dibayar-di-muka'?<PrepaidList {...list}/>:<Expenses {...list}/>;
 }
-function Workspace(){
- const path=clean(useLocation().pathname);const[lost,setLost]=useState(false);
- const bootstrap=useQuery({queryKey:['expenses-bootstrap'],queryFn:({signal})=>call<Session>('/bootstrap',null,signal)});
- const first=useRef<Session|null>(null);if(bootstrap.data&&!first.current)first.current=bootstrap.data;
- const session=first.current;
- const changed=lost||accessChanged(bootstrap.error)||!!session&&!!bootstrap.data&&scope(bootstrap.data).join()!==scope(session).join();
- useShell(path);
- const List=path==='/biaya/berulang'?Schedules:path==='/biaya-dibayar-di-muka'?PrepaidList:Expenses;
- return <div className="receiving-app">{changed?<Changed/>:session?<List session={session} onLost={()=>setLost(true)}/>:bootstrap.error?<div role="alert" className="receiving-error">{bootstrap.error.message}<button type="button" className="btn btn-outline-secondary" onClick={()=>void bootstrap.refetch()}>Coba lagi</button></div>:<LoadingStatus/>}</div>;
-}
+function Workspace(){return <TabWorkspace name="expenses" pages={PAGES} nav=".biaya-module-nav" bootstrap={LOAD}>{(path,session,onLost)=><Lists path={path} session={session} onLost={onLost}/>}</TabWorkspace>;}
 export function ExpensesRoot(){const router=useWorkspaceRouter(<Workspace/>,'/');return <QueryClientProvider client={client}><RouterProvider router={router}/></QueryClientProvider>;}

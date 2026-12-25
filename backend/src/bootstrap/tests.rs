@@ -233,6 +233,11 @@ async fn purchase_documents_route_is_signed_read_only_and_fails_closed() {
         reply.assert_status(503);
         assert!(reply.json()["message"].as_str().unwrap().starts_with("Daftar Biaya"));
     }
+    let sales = "/api/v1/sales/documents?stage=barang&status=lunas";
+    app.get(sales).await.assert_status(403);
+    let reply = app.get(sales).header("authorization", signed("GET", sales, b"")).await;
+    reply.assert_status(503);
+    assert!(reply.json()["message"].as_str().unwrap().starts_with("Daftar Penjualan"));
     let assets = "/api/v1/purchasing/documents/assets?stage=tagihan&status=lunas";
     app.get(assets).await.assert_status(403);
     let reply = app.get(assets).header("authorization", signed("GET", assets, b"")).await;
