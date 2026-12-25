@@ -543,10 +543,10 @@ def _posted_detail(conn,row,ident):
           WHERE a.perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks())AND a.dokumen_akar_id=coalesce(
            (SELECT k.akar_id FROM lajur.koreksi_dokumen_biaya k WHERE k.perusahaan_id=a.perusahaan_id AND k.pengganti_id=%s),%s)''',(ident,ident)).fetchone()
         if link:origin='<p class="panel">'+ui69.badge('Berulang','info')+' Dibentuk oleh Sistem · kejadian '+str(link[1])+'. <a href="/biaya/berulang/'+str(link[0])+'">Buka jadwal asal</a></p>'
-    return origin+_posted(row,ident,_detail_items(conn,ident),history,numbers=numbers,**_version_data(conn,ident))
+    return _posted(row,ident,_detail_items(conn,ident),history,numbers=numbers,origin=origin,**_version_data(conn,ident))
 
 
-def _posted(row, ident, items, history, *, version=None, versions=(),numbers=None):
+def _posted(row, ident, items, history, *, version=None, versions=(),numbers=None,origin=''):
     numbers=numbers or {}
     deleted=bool(version and version.get('dihapus'))
     superseded=deleted or bool(version and version['pengganti'])
@@ -599,7 +599,7 @@ def _posted(row, ident, items, history, *, version=None, versions=(),numbers=Non
     if not superseded and removal.enabled():actions+='<a class="biaya-danger" href="'+URL+'/'+str(ident)+'/hapus">'+ui69.icon('trash')+'Hapus</a>'
     notice=_removed_markup(ident,version['dihapus'])if deleted else ('<p role="status">Ini versi sebelumnya. <a href="'+URL+'/'+str(version['terbaru'])+'">Buka versi terbaru</a>.</p>'if superseded else '')
     header='<div class="biaya-page-header"><div><h2>'+escape(number)+'</h2>'+ui69.badge(state,'danger'if deleted else 'neutral'if superseded else 'success'if remaining==0 else 'warning')+'</div><div class="biaya-toolbar" aria-label="Aksi biaya">'+actions+'</div></div>'
-    return (mobile.STYLE+dokumen_biaya_preview.STYLES+ui69.STYLES+ui69.tabs('biaya')+'<div class="biaya-surface">'+header+notice+blocked
+    return (mobile.STYLE+dokumen_biaya_preview.STYLES+ui69.STYLES+ui69.tabs('biaya')+'<div class="biaya-surface">'+header+notice+origin+blocked
         +'<p>Tanggal '+escape(tanggal_tampil(row[1]))+' · Referensi '+escape(row[2]or '—')+'</p>'
         +ui69.metrics(total,None if superseded else total-remaining,None if superseded else remaining)
         +'<section class="panel expense-review"><h2>Rincian biaya</h2><ol class="biaya-posted-items review-items">'+''.join(entries)+'</ol></section>'

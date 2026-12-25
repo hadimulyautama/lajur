@@ -83,6 +83,13 @@ class MenuTests(unittest.TestCase):
     def test_sidebar_places_purchasing_after_sales_and_journal_after_assets(self):
         source=(Path(web.__file__)).read_text()
         self.assertIn('+sales_nav+purchase_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+journal_nav+tax_nav',source)
+    def test_recurring_origin_never_pushes_expense_tabs_down(self):
+        from datetime import date
+        from uuid import uuid4
+        from app import dokumen_biaya_draf_web as screen
+        ident=uuid4();row=('BY-QA',date(2026,12,20),'QA',None,None,uuid4())
+        html=screen._posted(row,ident,[],[],origin='<p class="panel">ASAL-QA</p>')
+        self.assertLess(html.index('<nav class="biaya-module-nav"'),html.index('ASAL-QA'));self.assertLess(html.index('<h2>BY-QA'),html.index('ASAL-QA'))
     def test_heading_row_keeps_one_height_with_or_without_back(self):
         self.assertIn('min-width:0;min-height:44px}.page-location nav',header_navigasi.STYLE)
     def test_manufacturing_heading_is_always_above_its_tabs(self):
