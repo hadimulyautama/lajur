@@ -5,11 +5,15 @@ WITH scope AS MATERIALIZED (
          (p->>'page')::bigint AS page, (p->>'per_page')::bigint AS per_page
   FROM (SELECT $1::jsonb AS p) raw
 ), matched AS MATERIALIZED (
+  -- An order is followed by what has arrived; a quote by its own decision.
+  -- Receipts are read through their own reader and only when they decide the row.
   SELECT d.id, d.jenis, d.nomor, v.revisi, v.tanggal, v.total_minor,
          v.pemasok_id,
          v.snapshot->'pemasok'->>'nama' AS pemasok,
          coalesce((v.snapshot->>'belum_ditetapkan')::boolean, false) AS belum_ditetapkan,
-         CASE WHEN s.pesanan_id IS NOT NULL THEN 'dipesan' ELSE v.status END AS status
+         CASE WHEN d.jenis = 'pesanan' AND v.status = 'disetujui' THEN NULL
+              WHEN d.jenis = 'pesanan' THEN 'dibatalkan'
+              WHEN s.pesanan_id IS NOT NULL THEN 'dipesan' ELSE v.status END AS status
   FROM scope CROSS JOIN input
   JOIN lajur.dokumen_pembelian65 d
     ON d.perusahaan_id = scope.perusahaan_id AND d.jenis = input.kind
@@ -27,15 +31,41 @@ WITH scope AS MATERIALIZED (
         AND purpose.snapshot->>'tujuan' = 'stok')
     AND strpos(lower(d.nomor || ' ' || coalesce(v.snapshot->'pemasok'->>'nama', '') || ' '
         || (v.snapshot->'isian'->'item')::text), lower(input.q)) > 0
-    AND (input.status = 'semua'
-         OR CASE WHEN s.pesanan_id IS NOT NULL THEN 'dipesan' ELSE v.status END = input.status)
+), followed AS MATERIALIZED (
+  -- CASE, unlike a join condition, never calls the reader for other rows.
+  SELECT m.id, m.jenis, m.nomor, m.revisi, m.tanggal, m.total_minor, m.pemasok_id, m.pemasok,
+         m.belum_ditetapkan,
+    CASE WHEN m.status IS NULL AND input.status <> 'semua' THEN (
+      SELECT CASE WHEN bool_and((i->>'remaining')::numeric <= 0) THEN 'selesai'
+                  WHEN bool_or((i->>'received')::numeric > 0) THEN 'diterima_sebagian'
+                  ELSE 'belum_diterima' END
+      FROM jsonb_array_elements(lajur.baca_penerimaan_barang68('order', jsonb_build_object(
+        'company_id', scope.perusahaan_id, 'id', m.id, 'order_id', NULL, 'q', '', 'page', 1,
+        'per_page', 20, 'kind', NULL, 'selected', NULL))->'items') i)
+    ELSE m.status END AS status
+  FROM matched m CROSS JOIN input CROSS JOIN scope
+), wanted AS MATERIALIZED (
+  SELECT f.* FROM followed f CROSS JOIN input
+  WHERE input.status = 'semua' OR f.status = input.status
 ), total AS (
-  SELECT count(*) AS jumlah FROM matched
+  SELECT count(*) AS jumlah FROM wanted
 ), selected AS (
-  SELECT m.* FROM matched m
+  SELECT m.* FROM wanted m
   ORDER BY m.tanggal DESC, m.id
   LIMIT (SELECT per_page FROM input)
   OFFSET (SELECT (page - 1) * per_page FROM input)
+), shown AS MATERIALIZED (
+  SELECT m.id, m.jenis, m.nomor, m.revisi, m.tanggal, m.total_minor, m.pemasok_id, m.pemasok,
+         m.belum_ditetapkan,
+    CASE WHEN m.status IS NULL THEN (
+      SELECT CASE WHEN bool_and((i->>'remaining')::numeric <= 0) THEN 'selesai'
+                  WHEN bool_or((i->>'received')::numeric > 0) THEN 'diterima_sebagian'
+                  ELSE 'belum_diterima' END
+      FROM jsonb_array_elements(lajur.baca_penerimaan_barang68('order', jsonb_build_object(
+        'company_id', scope.perusahaan_id, 'id', m.id, 'order_id', NULL, 'q', '', 'page', 1,
+        'per_page', 20, 'kind', NULL, 'selected', NULL))->'items') i)
+    ELSE m.status END AS status
+  FROM selected m CROSS JOIN scope
 )
 SELECT jsonb_build_object(
   'company_id', scope.perusahaan_id,
@@ -45,7 +75,7 @@ SELECT jsonb_build_object(
         'date', to_char(r.tanggal, 'YYYY-MM-DD'),
         'supplier', jsonb_build_object('value', r.pemasok_id, 'label', coalesce(r.pemasok, '')),
         'total_minor', r.total_minor::text, 'tax_undetermined', r.belum_ditetapkan,
-        'status', r.status) ORDER BY r.tanggal DESC, r.id) FROM selected r), '[]'::jsonb),
+        'status', r.status) ORDER BY r.tanggal DESC, r.id) FROM shown r), '[]'::jsonb),
     'pagination', jsonb_build_object(
       'page', input.page, 'per_page', input.per_page,
       'more', input.page * input.per_page < total.jumlah, 'total', total.jumlah)))

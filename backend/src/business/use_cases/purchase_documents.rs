@@ -76,7 +76,7 @@ mod tests {
     use crate::business::{
         models::{
             Id,
-            purchase_documents::{AssetStage, Kind, PaymentSnapshot, Snapshot, StatusFilter},
+            purchase_documents::{AssetStage, Kind, PaymentSnapshot, Snapshot},
             reads::{Choice, PageInfo},
         },
         ports::Operation,
@@ -141,7 +141,7 @@ mod tests {
             company: id(2),
             kind: Kind::Quotation,
             q: String::new(),
-            status: StatusFilter::parse("semua").unwrap(),
+            status: Kind::Order.filter("semua").unwrap(),
             page: 1,
             per_page: 10,
         }
@@ -209,7 +209,7 @@ mod tests {
             assert_eq!(case.list(&actor(), query()).await.unwrap_err().code, "unavailable");
         }
         let mut q = query();
-        q.status = StatusFilter::parse("disetujui").unwrap();
+        q.status = Kind::Order.filter("selesai").unwrap();
         assert_eq!(case().list(&actor(), q).await.unwrap_err().code, "unavailable");
     }
     fn assets(stage: &str, status: &str) -> AssetQuery {

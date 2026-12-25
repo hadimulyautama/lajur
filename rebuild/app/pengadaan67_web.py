@@ -1,6 +1,5 @@
 """Goods purchasing routes on the shared nonposting document API only."""
 from copy import deepcopy
-from datetime import date
 from uuid import UUID,uuid4
 import re
 import psycopg
@@ -11,6 +10,7 @@ from . import pengadaan67 as domain,pengadaan67_ui as view,pengadaan_startup67 a
 from . import aset_gate62 as gate
 from .list_paging import size,page as list_page
 from .persediaan_forms import checked_json
+from .tampilan_tanggal import hari_ini
 
 router=APIRouter()
 submitted_form=auth.submitted_form
@@ -27,6 +27,12 @@ def read_record(conn,ident):
     record=domain.get(conn,ident)
     if record is None:raise HTTPException(404,'Dokumen Pembelian barang tidak ditemukan.')
     return record
+
+
+def _place(ident,kind,tail=''):
+    """Name the list this document came from; the address alone cannot."""
+    from .header_navigasi import page_context
+    return page_context(domain.DETAIL+str(ident)+tail,'tab='+view.stage(kind))
 
 
 def response(body,active,code=200):
@@ -55,7 +61,7 @@ def render_editor(request,active,ident,values,record=None,*,error='',field='',sn
     from .header_navigasi import page_context
     # Repeated native lookup POSTs must not invent a detail for an unsaved UUID.
     context=domain.DETAIL+str(ident)+'/ubah'if record else domain.BASE+'/baru'
-    with page_context(context):return response(body,active,code)
+    with page_context(context,'tab='+view.stage(values['jenis'])):return response(body,active,code)
 
 
 def render_conversion(request,active,ident,values,*,source=None,error='',field='',uncertain=False,code=200):
@@ -86,14 +92,15 @@ def listing(request:Request,tab:str='penawaran',q:str='',status:str='semua',nati
         session_for(request)
         return RedirectResponse('/pembelian/tagihan',303)
     active=active_session(request)
-    if tab not in('penawaran','pemesanan')or len(q)>160 or status not in('semua',*domain.STATES):raise HTTPException(422,'Filter Pembelian tidak sah.')
+    if tab not in('penawaran','pemesanan')or len(q)>160 or status not in('semua',*domain.STATES,*domain.ORDER_STATES):raise HTTPException(422,'Filter Pembelian tidak sah.')
     if native!='1':
         from .purchase_documents_web import shell
         page=shell(tab,active)
         if page is not None:return page
     # Without the compiled workspace, or on request, the native list still works.
-    kind='penawaran'if tab=='penawaran'else'pesanan';number=list_page();count=size();headers=('Nomor','Pemasok','Tanggal','Nilai komersial','Status')
-    fixed=view.STYLE+view.nav(tab)+view.listing_actions(kind)+'<form method="get">'+view.hidden('tab',tab)+'<label>Cari nomor, pemasok atau barang<input name="q" maxlength="160" value="'+view.h(q)+'"></label><label>Status<select name="status">'+''.join('<option value="'+view.h(key)+'"'+(' selected'if key==status else'')+'>'+view.h(label)+'</option>'for key,label in(('semua','Semua status'),*domain.STATES.items()))+'</select></label><button>Tampilkan</button></form>'
+    # Receipts are followed by the workspace only, so this list shows every order.
+    kind='penawaran'if tab=='penawaran'else'pesanan';status=status if kind=='penawaran'and status in domain.STATES else'semua';number=list_page();count=size();headers=('Nomor','Pemasok','Tanggal','Nilai komersial','Status')
+    fixed=view.STYLE+view.nav(tab)+view.listing_actions(kind)+'<form method="get">'+view.hidden('tab',tab)+'<label>Cari nomor, pemasok atau barang<input name="q" maxlength="160" value="'+view.h(q)+'"></label>'+('<label>Status<select name="status">'+''.join('<option value="'+view.h(key)+'"'+(' selected'if key==status else'')+'>'+view.h(label)+'</option>'for key,label in(('semua','Semua status'),*domain.STATES.items()))+'</select></label>'if kind=='penawaran'else'')+'<button>Tampilkan</button></form>'
     def load():
         with web._principal(active,read_snapshot=True)as conn:
             verify(conn);data=domain.listing(conn,kind,q=q,status=status,page=number,size=count)
@@ -101,7 +108,7 @@ def listing(request:Request,tab:str='penawaran',q:str='',status:str='semua',nati
         for item in data['items']:
             month=shared.mobile.month(item['tanggal'])[0]
             if month!=previous:rows.append(shared.mobile.heading(item['tanggal'],5));previous=month
-            url=domain.DETAIL+str(item['id']);party=item['snapshot']['pemasok']['nama'];amount=view.money(item['total_minor']);state=domain.STATES[item['stage_status']]
+            url=domain.DETAIL+str(item['id']);party=item['snapshot']['pemasok']['nama'];amount=view.money(item['total_minor']);state=domain.STATES[item['stage_status']]if kind=='penawaran'else'Tercatat'if item['status']=='disetujui'else'Dibatalkan'
             marker='PPN belum ditetapkan'if item['snapshot'].get('belum_ditetapkan')else'Estimasi komersial'
             cells=['<a href="'+view.h(url)+'">'+view.h(item['nomor'])+'</a>',view.h(party),shared.day(item['tanggal']),amount+('<small>Total sementara · PPN belum ditetapkan</small>'if item['snapshot'].get('belum_ditetapkan')else''),view.h(state)]
             rows.append(shared.mobile.row(cells,day=item['tanggal'],url=url,number=item['nomor'],party=party,amount=amount,status=state,marker=marker,row_key=str(item['id'])))
@@ -127,7 +134,8 @@ def detail(request:Request,ident:UUID):
         current['versions']=history[:limit];current['paging']=dict(version_page=dict(page=n,more=len(history)>limit,count=min(limit,len(history))))
         # Navigation is already in the fixed shell; do not append it a second time.
         return view.detail(current,writable=gate.writable()).replace(view.nav(view.stage(current['jenis'])),'',1)
-    return web._stream_page('Pembelian',active,request,load,'<p role="status">Memuat dokumen Pembelian…</p>',fixed=view.STYLE+view.nav(view.stage(record['jenis'])))
+    with _place(ident,record['jenis']):
+        return web._stream_page('Pembelian',active,request,load,'<p role="status">Memuat dokumen Pembelian…</p>',fixed=view.STYLE+view.nav(view.stage(record['jenis'])))
 
 
 @router.get(domain.DETAIL+'{ident}/ubah')
@@ -174,7 +182,7 @@ def conversion(request:Request,ident:UUID):
     active=active_session(request)
     with web._principal(active,read_snapshot=True)as conn:verify(conn);source=read_record(conn,ident)
     if source['jenis']!='penawaran'or source['status']!='disetujui'or source.get('pesanan'):raise HTTPException(409,'Butuh Penawaran disetujui yang belum menjadi Pemesanan.')
-    values=domain.initial(active[1],request.cookies.get('lajur_csrf',''),'pesanan');values.update(sumber=str(source['versi']));values['raw']=dict(tujuan='stok',tanggal=date.today().isoformat(),referensi='')
+    values=domain.initial(active[1],request.cookies.get('lajur_csrf',''),'pesanan');values.update(sumber=str(source['versi']));values['raw']=dict(tujuan='stok',tanggal=hari_ini().isoformat(),referensi='')
     return render_conversion(request,active,uuid4(),values,source=source)
 
 
@@ -189,6 +197,12 @@ def _pick(conn,values,record):
     if choice is None:raise domain.Invalid('item.'+str(number)+'.'+('produk'if kind=='produk'else'pajak_id'),'Pilihan tidak tersedia pada perusahaan/tanggal ini. Isian tetap.')
     if kind=='produk':
         old=row['satuan'];units={unit['code']for unit in choice['units']};row.update(nama=choice['name'],produk_revisi=str(choice['revision']))
+        last=domain.last_terms(conn,result['raw']['pemasok'],[selected],result['raw']['tanggal']).get(selected)if row['harga']==''else None
+        if last and last['unit']in units:
+            row.update(satuan=last['unit'],harga=last['price'])
+            if last['mode']and row['mode_pajak']=='belum_ditetapkan':
+                row.update(mode_pajak=last['mode'],pajak_id=last['tax']['value']if last['tax']else'',versi_pajak=last['tax']['version']if last['tax']else'')
+            return result
         if row['satuan']not in units:row['satuan']=choice['base']
         if old and old!=row['satuan']:row['harga']=''
         if row['harga']==''and row['satuan']==choice['base']:row['harga']=str(choice.get('default_price')or'')
@@ -251,6 +265,17 @@ def choices(request:Request,jenis:str,q:str='',tanggal:str='',page:int=1,selecte
     except psycopg.Error:return checked_json(request,active,dict(error='Pilihan belum tersedia; isian tetap.'),503)
 
 
+@router.get(domain.BASE+'/harga-terakhir')
+def last_terms(request:Request,pemasok:str,produk:str,tanggal:str=''):
+    """Latest price, unit and PPN of these products from this supplier."""
+    active=active_session(request)
+    try:
+        with web._principal(active,read_snapshot=True)as conn:verify(conn);result=domain.last_terms(conn,pemasok,produk.split(','),tanggal or None)
+        return checked_json(request,active,dict(items=result))
+    except(domain.Invalid,ValueError)as exc:return checked_json(request,active,dict(error=str(exc)),422)
+    except psycopg.Error:return checked_json(request,active,dict(error='Harga terakhir belum tersedia; isi harga langsung.'),503)
+
+
 @router.get(domain.BASE+'/status/{key}')
 def status(request:Request,key:UUID):
     active=active_session(request)
@@ -270,7 +295,7 @@ def action_form(request:Request,ident:UUID,action:str):
     active=active_session(request)
     if action not in('setujui','tolak','hapus','batal'):raise HTTPException(404,'Tindakan tidak tersedia.')
     with web._principal(active,read_snapshot=True)as conn:verify(conn);record=read_record(conn,ident)
-    return response(view.action(record,action,_action_values(request,active,record,action)),active)
+    with _place(ident,record['jenis'],'/aksi/'+action):return response(view.action(record,action,_action_values(request,active,record,action)),active)
 
 
 def _action_envelope(data,action):

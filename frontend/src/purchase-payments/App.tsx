@@ -3,20 +3,24 @@ import {QueryClient,QueryClientProvider,useQuery} from '@tanstack/react-query';
 import {BrowserRouter} from 'react-router-dom';
 import {LoadingStatus} from '../components/LoadingStatus';
 import {PagedTransactions} from '../components/PagedTransactions';
-import {accessChanged,request,rupiah,scope,type Session} from '../receiving/api';
+import {accessChanged,date,request,rupiah,scope,type Session} from '../receiving/api';
 import type {components} from '../api/purchase-documents.generated';
 import type {components as AdvanceComponents} from '../api/advances.generated';
+import type {components as ReceivingComponents} from '../api/generated';
 import type {components as MoneyComponents} from '../api/supplier-money-generated';
 import '../receiving/receiving.scss';
 
 type Payments=components['schemas']['Payments'];
 type Entry=AdvanceComponents['schemas']['MoneySummary'];
 type EntryPage=AdvanceComponents['schemas']['MoneySummaryPage'];
+type OrderInvoices=AdvanceComponents['schemas']['MoneyInvoicePage'];
+type Order=ReceivingComponents['schemas']['Order'];
+type Receipts=ReceivingComponents['schemas']['Receipts'];
 type Invoice=MoneyComponents['schemas']['Invoice'];
 type Paid=MoneyComponents['schemas']['DirectGoodsPaidAdvance'];
 /** The server page names one document; every figure comes from the APIs. */
-export type Source={kind:'order'|'asset'|'direct';id:string;supplier:string;number:string;writable:boolean};
-const MONEY='/api/v1/purchasing/supplier-money',DOCUMENTS='/api/v1/purchasing/documents',ADVANCES='/api/v1/purchasing/advances';
+export type Source={kind:'order'|'asset'|'direct';id:string;supplier:string;number:string;writable:boolean;/** Order only: its own value, and whether goods receipts are in use. */total?:string;receiving?:boolean};
+const MONEY='/api/v1/purchasing/supplier-money',DOCUMENTS='/api/v1/purchasing/documents',ADVANCES='/api/v1/purchasing/advances',RECEIVING='/api/v1/purchasing/receiving';
 const FORM='/pembelian/penyelesaian/uangsupplier/baru/';
 const client=new QueryClient({defaultOptions:{queries:{retry:false,staleTime:0,gcTime:300000,refetchOnWindowFocus:true}}});
 const get=<T,>(prefix:string,path:string,session:Session|null,signal?:AbortSignal)=>request<T>(path,session,signal,undefined,false,prefix);
@@ -27,28 +31,66 @@ function Facts({rows}:{rows:[string,string][]}){return <dl className="receiving-
 function Action({href,children,main=false}:{href:string;children:ReactNode;main?:boolean}){return <a className={'btn btn-'+(main?'primary':'outline-secondary')} href={href}>{children}</a>;}
 function Failure({error,retry}:{error:unknown;retry:()=>void}){return <div role="alert" className="receiving-error">{error instanceof Error?error.message:'Data belum dapat dimuat.'}<button type="button" className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button></div>;}
 
-/** Goods order or asset purchase: advances are paid on the document itself. */
+/** Asset purchase: advances and payments are recorded on the document itself. */
 function Purchase({session,source}:{session:Session;source:Source}){
- const [lost,setLost]=useState(false);
  const query=useQuery({queryKey:['purchase-payments',...scope(session),source.id],queryFn:({signal})=>get<Payments>(DOCUMENTS,'/payments?'+new URLSearchParams({id:source.id}),session,signal)});
- if(lost||accessChanged(query.error))return <p role="alert">Akses atau perusahaan berubah. Buka kembali halaman ini.</p>;
+ if(accessChanged(query.error))return <p role="alert">Akses atau perusahaan berubah. Buka kembali halaman ini.</p>;
  if(!query.data)return query.error?<Failure error={query.error} retry={()=>void query.refetch()}/>:<LoadingStatus/>;
- const v=query.data,order=v.scope==='goods_order',write=source.writable&&session.capabilities.write&&v.status==='disetujui'&&v.kind!=='penawaran';
- const root='/pembelian-aset/dokumen/'+v.id,advance='/pembelian/penyelesaian/dp/pesanan/'+v.id;
- const from=order?'/pembelian/dokumen/'+v.id:root,held=owed(v.advance_remaining_minor),due=v.invoiced&&owed(v.payable_minor),paid=owed(v.advance_minor);
- const refund=held&&<Action href={form('advance_refund',{supplier:v.supplier.value,owner:v.id,from})}>Terima sisa DP</Action>;
- return <><section className="receiving-section"><h3>{order?'Uang muka (DP)':'Uang muka dan pembayaran'}</h3>
-  <Facts rows={[...(!order&&v.invoiced?[['Nilai tagihan',v.gross_minor]] as [string,string][]:[]),['Total DP',v.advance_minor],['DP dialokasikan',v.allocated_minor],...(owed(v.refunded_minor)?[['DP dikembalikan',v.refunded_minor]] as [string,string][]:[]),['Sisa DP',v.advance_remaining_minor],...(!order&&v.invoiced?[['Dibayar',v.paid_minor]] as [string,string][]:[]),...(v.invoiced?[['Sisa utang',v.payable_minor]] as [string,string][]:[])]}/>
+ const v=query.data,write=source.writable&&session.capabilities.write&&v.status==='disetujui'&&v.kind!=='penawaran';
+ const root='/pembelian-aset/dokumen/'+v.id,held=owed(v.advance_remaining_minor),due=v.invoiced&&owed(v.payable_minor);
+ return <section className="receiving-section"><h3>Uang muka dan pembayaran</h3>
+  <Facts rows={[...(v.invoiced?[['Nilai tagihan',v.gross_minor]] as [string,string][]:[]),['Total DP',v.advance_minor],['DP dialokasikan',v.allocated_minor],...(owed(v.refunded_minor)?[['DP dikembalikan',v.refunded_minor]] as [string,string][]:[]),['Sisa DP',v.advance_remaining_minor],...(v.invoiced?[['Dibayar',v.paid_minor],['Sisa utang',v.payable_minor]] as [string,string][]:[])]}/>
   {write&&<div className="receiving-actions">
-   {!order&&due&&<Action main href={root+'/keuangan/bayar'}>Catat pembayaran</Action>}
-   <Action main={order||!v.invoiced} href={order?advance+'/baru/advance':root+'/keuangan/dp'}>{paid?'Tambah DP':'Bayar DP'}</Action>
-   {held&&due&&<Action href={order?advance+'/baru/allocation':root+'/keuangan/alokasi'}>Alokasikan DP</Action>}
-   {!order&&due&&<Action href={form('batch_payment',{supplier:v.supplier.value,invoice:v.id,nomor:v.number,from})}>Bayar bersama tagihan lain</Action>}
-   {refund}
+   {due&&<Action main href={root+'/keuangan/bayar'}>Catat pembayaran</Action>}
+   <Action main={!v.invoiced} href={root+'/keuangan/dp'}>{owed(v.advance_minor)?'Tambah DP':'Bayar DP'}</Action>
+   {held&&due&&<Action href={root+'/keuangan/alokasi'}>Alokasikan DP</Action>}
+   {due&&<Action href={form('batch_payment',{supplier:v.supplier.value,invoice:v.id,nomor:v.number,from:root})}>Bayar bersama tagihan lain</Action>}
+   {held&&<Action href={form('advance_refund',{supplier:v.supplier.value,owner:v.id,from:root})}>Terima sisa DP</Action>}
   </div>}
-  {order&&v.invoiced&&<p className="receiving-note">Pembayaran lunas atau cicilan dicatat dari detail Tagihan.</p>}
+ </section>;
+}
+const RECEIPT_STATUS:Record<Receipts['items'][number]['status'],string>={physical_only:'Belum dinilai',recognized:'Diakui',deleted:'Dihapus'};
+/** One order at a glance: its value, what was paid ahead, what arrived and what was billed. */
+function OrderOverview({session,source}:{session:Session;source:Source}){
+ const [lost,setLost]=useState(false);
+ const key=(part:string)=>['purchase-payments',...scope(session),source.id,part];
+ const by='page=1&per_page=100&q=';
+ const money=useQuery({queryKey:key('money'),queryFn:({signal})=>get<Payments>(DOCUMENTS,'/payments?'+new URLSearchParams({id:source.id}),session,signal)});
+ const order=useQuery({queryKey:key('order'),enabled:!!source.receiving,queryFn:({signal})=>get<Order>(RECEIVING,'/orders/'+source.id,session,signal)});
+ const receipts=useQuery({queryKey:key('receipts'),enabled:!!source.receiving,queryFn:({signal})=>get<Receipts>(RECEIVING,'/receipts?'+by+'&order_id='+source.id,session,signal)});
+ const invoices=useQuery({queryKey:key('invoices'),queryFn:({signal})=>get<OrderInvoices>(ADVANCES,'/orders/'+source.id+'/invoices?'+by,session,signal)});
+ const all=[money,invoices,...(source.receiving?[order,receipts]:[])];
+ const error=all.find(q=>q.error)?.error;
+ if(lost||accessChanged(error))return <p role="alert">Akses atau perusahaan berubah. Buka kembali halaman ini.</p>;
+ if(error)return <Failure error={error} retry={()=>{for(const q of all)if(q.error)void q.refetch();}}/>;
+ if(!money.data||!invoices.data||source.receiving&&(!order.data||!receipts.data))return <LoadingStatus/>;
+ const v=money.data,items=order.data?.items??[],open=v.status==='disetujui',write=source.writable&&session.capabilities.write&&open;
+ const advance='/pembelian/penyelesaian/dp/pesanan/'+v.id,from='/pembelian/dokumen/'+v.id;
+ const held=owed(v.advance_remaining_minor),paid=owed(v.advance_minor),due=v.invoiced&&owed(v.payable_minor);
+ const arrived=receipts.data?.items.filter(r=>r.status!=='deleted')??[],bills=invoices.data.items,recognized=arrived.filter(r=>r.status==='recognized');
+ const done=items.length>0&&items.every(i=>Number(i.remaining)<=0),some=items.some(i=>Number(i.received)>0);
+ const receive=write&&!!order.data?.summary.can_receive,bill=write&&recognized.length>bills.length;
+ const next=receive&&!bill?'receive':bill?'bill':due&&held?'allocate':'advance';
+ return <><section className="receiving-section order-overview"><h3>Ringkasan pesanan</h3>
+  <dl className="receiving-facts">
+   <div><dt>Total pesanan</dt><dd><strong>{rupiah(source.total??v.gross_minor)}</strong></dd></div>
+   <div><dt>DP</dt><dd>{paid?<><strong>{rupiah(v.advance_minor)}</strong><small>Sisa {rupiah(v.advance_remaining_minor)}{owed(v.refunded_minor)?' · dikembalikan '+rupiah(v.refunded_minor):''}</small></>:'Belum ada'}</dd></div>
+   {source.receiving&&<div><dt>Penerimaan barang</dt><dd><strong>{done?'Selesai':some?'Diterima sebagian':'Belum diterima'}</strong>{items.map(i=><small key={i.id}>{items.length>1?i.label+': ':''}{i.received.replace('.',',')} dari {i.ordered.replace('.',',')} {i.source_unit}</small>)}</dd></div>}
+   <div><dt>Tagihan</dt><dd>{v.invoiced?<><strong>{rupiah(v.gross_minor)}</strong><small>{due?'Sisa utang '+rupiah(v.payable_minor):'Lunas'}</small></>:'Belum ada'}</dd></div>
+  </dl>
+  {write&&<div className="receiving-actions">
+   {held&&due&&<Action main={next==='allocate'} href={advance+'/baru/allocation'}>Alokasikan DP</Action>}
+   {held&&<Action href={form('advance_refund',{supplier:v.supplier.value,owner:v.id,from})}>Terima sisa DP</Action>}
+   {(!v.invoiced||due)&&<Action main={next==='advance'} href={advance+'/baru/advance'}>{paid?'Tambah DP':'Bayar DP'}</Action>}
+   {receive&&<Action main={next==='receive'} href={'/pembelian/penerimaan/new/'+v.id}>Terima Barang</Action>}
+   {bill&&<Action main={next==='bill'} href={recognized.length===1?'/pembelian/penyelesaian/baru/invoice/'+recognized[0].id:'/pembelian/penyelesaian/sumber/invoice?'+new URLSearchParams({q:v.number})}>Buat Tagihan</Action>}
+  </div>}
+  {!!(arrived.length+bills.length)&&<ul className="receiving-history order-documents">
+   {arrived.map(r=><li key={r.id}><a href={'/pembelian/penerimaan/'+r.id}>{r.number}</a><span>Penerimaan · {date(r.received_on)} · {RECEIPT_STATUS[r.status]}</span></li>)}
+   {bills.map(r=><li key={r.document_id}><a href={'/pembelian/penyelesaian/dokumen/'+r.document_id}>{r.number}</a><span>Tagihan · {date(r.date)} · {rupiah(r.gross_minor)}{owed(r.remaining_minor)?' · sisa '+rupiah(r.remaining_minor):' · lunas'}</span></li>)}
+  </ul>}
  </section>
- {order&&paid&&<PagedTransactions<Entry> identity={[...scope(session),'order-advances',v.id]} title="Riwayat DP & alokasi" description="DP mengurangi utang setelah dialokasikan ke Tagihan." searchLabel="Cari nomor atau referensi" partyLabel="Referensi / nomor" unit="catatan" empty="Belum ada catatan DP." onAccessLost={()=>setLost(true)}
+ {paid&&<PagedTransactions<Entry> identity={[...scope(session),'order-advances',v.id]} title="Riwayat DP & alokasi" description="DP mengurangi utang setelah dialokasikan ke Tagihan." searchLabel="Cari nomor atau referensi" partyLabel="Referensi / nomor" unit="catatan" empty="Belum ada catatan DP." onAccessLost={()=>setLost(true)}
   load={(q,page,size,signal)=>get<EntryPage>(ADVANCES,'/orders/'+v.id+'/documents?'+new URLSearchParams({q,page:String(page),per_page:String(size)}),session,signal)}
   row={r=>({id:r.document_id,date:r.date,name:r.reference,number:r.number,amount:r.amount_minor,status:r.status==='deleted'?'Dihapus':r.kind==='advance'?'DP':'Alokasi',hint:r.kind==='advance'?'Sisa '+rupiah(r.remaining_minor):'Ke '+r.invoice_number,href:'/pembelian/penyelesaian/dp/dokumen/'+r.document_id})}/>}</>;
 }
@@ -72,6 +114,6 @@ function Direct({session,source}:{session:Session;source:Source}){
 export function PurchasePayments({source}:{source:Source}){
  const session=useQuery({queryKey:['purchase-payments-session'],queryFn:({signal})=>get<Session>(MONEY,'/bootstrap',null,signal)});
  if(!session.data)return session.error?<Failure error={session.error} retry={()=>void session.refetch()}/>:<LoadingStatus/>;
- return source.kind==='direct'?<Direct session={session.data} source={source}/>:<Purchase session={session.data} source={source}/>;
+ return source.kind==='direct'?<Direct session={session.data} source={source}/>:source.kind==='order'?<OrderOverview session={session.data} source={source}/>:<Purchase session={session.data} source={source}/>;
 }
 export function PurchasePaymentsRoot({source}:{source:Source}){return <QueryClientProvider client={client}><BrowserRouter><div className="receiving-app"><PurchasePayments source={source}/></div></BrowserRouter></QueryClientProvider>;}

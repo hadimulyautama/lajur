@@ -9,10 +9,13 @@ _request = ContextVar('lajur_header_request', default=('', 'GET', ''))
 _header_query = ContextVar('lajur_header_query', default='')
 
 @contextmanager
-def page_context(path):
-    """Use the server-known GET editor while rendering a nonredirecting form POST."""
+def page_context(path, query=''):
+    """Use the server-known GET editor while rendering a nonredirecting form POST.
+
+    query names the list a document belongs to when its own address cannot.
+    """
     token = _request.set((path, 'GET', ''))
-    query_token = _header_query.set('')
+    query_token = _header_query.set(query)
     try:
         yield
     finally:
@@ -290,7 +293,8 @@ def _purchase_crumbs(path, crumbs, query):
         return [*root, ('', 'Aset Tetap')], True
     if path.startswith('/pembelian/dokumen/') or path == '/pembelian/baru':
         if crumbs and crumbs[0][0] == '/pembelian':
-            return [*root, ('/pembelian?tab=penawaran', 'Persediaan'), *crumbs[1:]], False
+            stage = 'pemesanan' if tab == 'pemesanan' or values.get('jenis') == 'pesanan' else 'penawaran'
+            return [*root, ('/pembelian?tab=' + stage, 'Persediaan'), *crumbs[1:]], False
     if path.startswith('/pembelian-aset/') and crumbs and crumbs[0][0] == '/pembelian-aset':
         stage = tab if tab in ('penawaran', 'pemesanan', 'penerimaan', 'tagihan') else 'penawaran'
         return [*root, ('/pembelian-aset?tab=' + stage, 'Aset Tetap'), *crumbs[1:]], False

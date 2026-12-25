@@ -493,8 +493,12 @@
           "ditolak",
           "dibatalkan",
           "dihapus",
-          "dipesan"
-        ]
+          "dipesan",
+          "belum_diterima",
+          "diterima_sebagian",
+          "selesai"
+        ],
+        "description": "Penawaran: tercatat, disetujui, ditolak, dibatalkan, dihapus, dipesan. Pesanan: belum_diterima, diterima_sebagian, selesai (seluruh jumlah diterima), dibatalkan."
       },
       "Supplier": {
         "type": "object",

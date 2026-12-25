@@ -12,6 +12,7 @@ from . import pembelian_dokumen as documents
 from . import purchase_form_defaults225 as account_defaults,purchase_defaults224 as default_errors
 from .isian_tanggal import parse as parse_day
 from .jurnal import nilai_minor
+from .tampilan_tanggal import hari_ini
 
 BASE='/pembelian-aset'
 DETAIL=BASE+'/dokumen/'
@@ -116,8 +117,7 @@ def accounts(conn):
 
 def duplicate_values(record):
     raw=deepcopy(record['snapshot']['isian'])
-    from datetime import date
-    raw.update(tanggal=date.today().isoformat(),berlaku_sampai='',nomor_pemasok='')
+    raw.update(tanggal=hari_ini().isoformat(),berlaku_sampai='',nomor_pemasok='')
     for row in raw['item']:row['id']=str(uuid4())
     return raw
 

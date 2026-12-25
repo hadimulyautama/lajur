@@ -74,8 +74,11 @@ export interface components {
     schemas: {
         /** @enum {string} */
         DocumentKind: "penawaran" | "pesanan";
-        /** @enum {string} */
-        DocumentStatus: "tercatat" | "disetujui" | "ditolak" | "dibatalkan" | "dihapus" | "dipesan";
+        /**
+         * @description Penawaran: tercatat, disetujui, ditolak, dibatalkan, dihapus, dipesan. Pesanan: belum_diterima, diterima_sebagian, selesai (seluruh jumlah diterima), dibatalkan.
+         * @enum {string}
+         */
+        DocumentStatus: "tercatat" | "disetujui" | "ditolak" | "dibatalkan" | "dihapus" | "dipesan" | "belum_diterima" | "diterima_sebagian" | "selesai";
         Supplier: {
             /** Format: uuid */
             value: string;

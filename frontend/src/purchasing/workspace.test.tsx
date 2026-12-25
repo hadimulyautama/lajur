@@ -66,9 +66,9 @@ it('leaves forms, modified clicks and other pages to the browser',async()=>{
 it('filters by status in the address and drops an unknown value',async()=>{
  mount('/pembelian?tab=pemesanan&status=lunas&page=2');await screen.findByText('PO-1');
  const lists=()=>calls.filter(path=>path.includes('kind='));expect(lists().at(-1)).toContain('status=semua&page=2');
- await userEvent.selectOptions(screen.getByLabelText('Status'),'disetujui');
- await waitFor(()=>expect(lists().at(-1)).toContain('kind=pesanan&q=&status=disetujui&page=1'));
- expect(location.search).toBe('?tab=pemesanan&status=disetujui');
+ await userEvent.selectOptions(screen.getByLabelText('Status'),'belum_diterima');
+ await waitFor(()=>expect(lists().at(-1)).toContain('kind=pesanan&q=&status=belum_diterima&page=1'));
+ expect(location.search).toBe('?tab=pemesanan&status=belum_diterima');
 });
 
 const sections='<nav class="purchase-sections"><a href="/pembelian?tab=penawaran" aria-current="page">Barang Persediaan</a><a href="/pembelian-aset">Aset Tetap</a></nav>';

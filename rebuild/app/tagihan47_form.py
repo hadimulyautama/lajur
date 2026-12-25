@@ -4,13 +4,14 @@ The commercial item columns remain shared with quotes/orders. Additional paired
 columns retain the exact shipment version and revenue account on each row.
 """
 from copy import deepcopy
-from datetime import date, timedelta
+from datetime import timedelta
 import re
 from uuid import uuid4
 from starlette.datastructures import FormData
 from . import penawaran_form as commercial_form
 from . import penjualan_kontrak47 as domain
 from .isian_tanggal import parse as parse_date
+from .tampilan_tanggal import hari_ini
 
 CONTROL = {'csrf', 'company', 'permintaan', 'revisi', 'fingerprint', 'aksi', 'mode_aksi', 'alasan_koreksi'}
 OPTIONAL_CREATE_CONTROL = {'mode_aksi', 'alasan_koreksi'}
@@ -41,7 +42,7 @@ def _duplicate(raw):
         account = old_accounts.get(row['id'], '')
         row['id'] = str(uuid4())
         accounts.append(dict(item=row['id'], akun=account))
-    today = date.today()
+    today = hari_ini()
     try:
         old_day = parse_date(raw['tanggal']); old_due = parse_date(raw['jatuh_tempo'])
         due = today + timedelta(days=max(0, (old_due-old_day).days))

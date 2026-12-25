@@ -3,6 +3,11 @@ from datetime import date,datetime
 from zoneinfo import ZoneInfo
 
 
+def hari_ini():
+    """Tanggal kerja pengguna. Server berjalan UTC, tertinggal sampai pukul 07.00 WIB."""
+    return datetime.now(ZoneInfo('Asia/Jakarta')).date()
+
+
 def tanggal_tampil(value):
     if value is None or value=='':return '—'
     if isinstance(value,datetime):

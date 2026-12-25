@@ -1,6 +1,5 @@
 """One asset-purchasing workspace using the shared procurement entry points."""
 from copy import deepcopy
-from datetime import date
 from decimal import Decimal
 from uuid import UUID,uuid4
 import psycopg
@@ -18,6 +17,7 @@ from .list_paging import size,page as list_page,controls
 from .isian_tanggal import parse as parse_day
 from .jurnal import JurnalTidakValid
 from psycopg.types.json import Jsonb
+from .tampilan_tanggal import hari_ini
 
 router=APIRouter()
 
@@ -215,9 +215,9 @@ def save_document(request:Request,ident:UUID,data=Depends(submitted_form)):
 def financial_values(request,active,record,action,source=''):
     values=dict(csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),event=str(uuid4()),asal=source,fingerprint='',items=[])
     values.update({k:''for k in domain.FINANCE_FIELDS[action]})
-    if 'tanggal'in values:values['tanggal']=ui.day(date.today())
+    if 'tanggal'in values:values['tanggal']=ui.day(hari_ini())
     if action=='akui':
-        values['konfirmasi_ppn']='';values['tanggal_tagihan']=ui.day(date.today());values['penerimaan']=record['receipt']['id']if record['receipt']else''
+        values['konfirmasi_ppn']='';values['tanggal_tagihan']=ui.day(hari_ini());values['penerimaan']=record['receipt']['id']if record['receipt']else''
         values['items']=[dict(id=x['id'],harga=x['harga'],akun_aset='',mode_pajak='tanpa_pajak',pajak_id='',kredit_ppn='')for x in record['snapshot']['isian']['item']]
     return values
 
@@ -318,8 +318,8 @@ def receipt_values(request,active,record):
             if len(items)+count>200:raise HTTPException(422,'Rincian melebihi 200 unit. Penerimaan ini belum didukung; jumlah tidak diubah otomatis.')
             items.extend(dict(id=str(uuid4()),item=row['id'],jumlah='1'if quantity==quantity.to_integral_value()and 1<=quantity<=200 else'',serial='',lokasi='')for _ in range(count))
     return dict(csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),event=str(uuid4()),asal='',fingerprint='',
-      tindakan_penerimaan='ubah'if receipt and receipt['status']=='diterima'else'catat',revisi_dokumen=str(record['revisi']),revisi_penerimaan=str(receipt['revisi']if receipt else 0),tanggal=ui.day(receipt['tanggal']if receipt else date.today()),
-      tanggal_penguasaan=ui.day(receipt['tanggal_penguasaan']if receipt else date.today()),nomor_bukti=receipt['nomor_bukti']if receipt else'',referensi=receipt['referensi']if receipt else'',
+      tindakan_penerimaan='ubah'if receipt and receipt['status']=='diterima'else'catat',revisi_dokumen=str(record['revisi']),revisi_penerimaan=str(receipt['revisi']if receipt else 0),tanggal=ui.day(receipt['tanggal']if receipt else hari_ini()),
+      tanggal_penguasaan=ui.day(receipt['tanggal_penguasaan']if receipt else hari_ini()),nomor_bukti=receipt['nomor_bukti']if receipt else'',referensi=receipt['referensi']if receipt else'',
       penguasaan='',items=items)
 
 
@@ -401,7 +401,7 @@ def delete_receipt(request:Request,ident:UUID,data=Depends(submitted_form)):
 
 
 def order_response(request,active,record,values=None,*,error='',uncertain=False,code=200):
-    v=dict(values)if values is not None else dict(csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),event=str(uuid4()),pesanan=str(uuid4()),sumber=str(record['versi']),tanggal=ui.day(date.today()),referensi='')
+    v=dict(values)if values is not None else dict(csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),event=str(uuid4()),pesanan=str(uuid4()),sumber=str(record['versi']),tanggal=ui.day(hari_ini()),referensi='')
     body=view.nav('pemesanan',record['id'])+'<section class="panel"><h2>Pemesanan dari '+view.h(record['nomor'])+'</h2>'+view.goods(record)+'<p>'+view.h(documents.CONVERSION_LIMIT)+'</p>'
     if error:body+='<p role="alert">'+view.h(error)+'</p>'
     if uncertain:body+=ui.recovery(domain.BASE+'/status/'+v['permintaan'])

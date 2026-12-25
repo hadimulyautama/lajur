@@ -3,8 +3,11 @@ import {request,type Session} from '../receiving/api';
 export type Schema=components['schemas'];
 export type Status=Schema['DocumentStatus'];
 export const call=<T>(path:string,session:Session|null,signal?:AbortSignal)=>request<T>(path,session,signal,undefined,false,'/api/v1/purchasing/documents');
-export const STATUSES:Record<Status,string>={tercatat:'Tercatat',disetujui:'Disetujui',ditolak:'Ditolak',dibatalkan:'Dibatalkan',dihapus:'Dihapus',dipesan:'Pemesanan sudah dibuat'};
-export const statusOf=(value:string|null):Status|'semua'=>value&&Object.hasOwn(STATUSES,value)?value as Status:'semua';
+export type Kind=Schema['DocumentKind'];
+export const STATUSES:Record<Status,string>={tercatat:'Tercatat',disetujui:'Disetujui',ditolak:'Ditolak',dibatalkan:'Dibatalkan',dihapus:'Dihapus',dipesan:'Pemesanan sudah dibuat',belum_diterima:'Belum diterima',diterima_sebagian:'Diterima sebagian',selesai:'Selesai'};
+/** A quote follows a decision; an order follows its goods. */
+export const KIND_STATUSES:Record<Kind,Status[]>={penawaran:['tercatat','disetujui','ditolak','dibatalkan','dihapus','dipesan'],pesanan:['belum_diterima','diterima_sebagian','selesai','dibatalkan']};
+export const statusOf=(kind:Kind,value:string|null):Status|'semua'=>KIND_STATUSES[kind].includes(value as Status)?value as Status:'semua';
 export type AssetStage=Schema['AssetStage'];
 export type AssetStatus=Schema['AssetStatus'];
 const ended={dibatalkan:'Dibatalkan',dihapus:'Dihapus'} as const;

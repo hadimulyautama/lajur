@@ -20,7 +20,18 @@ impl Kind {
             Self::Order => "pesanan",
         }
     }
+    /// A quote follows a decision; an order is final once saved and follows its goods.
+    pub fn statuses(self) -> &'static [&'static str] {
+        match self {
+            Self::Quotation => &STATUSES,
+            Self::Order => &ORDER_STATUSES,
+        }
+    }
+    pub fn filter(self, value: &str) -> Result<StatusFilter, Failure> {
+        StatusFilter::among(self.statuses(), value)
+    }
 }
+pub const ORDER_STATUSES: [&str; 4] = ["belum_diterima", "diterima_sebagian", "selesai", "dibatalkan"];
 pub const STATUSES: [&str; 6] = [
     "tercatat",
     "disetujui",
@@ -32,13 +43,13 @@ pub const STATUSES: [&str; 6] = [
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StatusFilter(Option<&'static str>);
 impl StatusFilter {
-    pub fn parse(value: &str) -> Result<Self, Failure> {
+    fn among(statuses: &'static [&'static str], value: &str) -> Result<Self, Failure> {
         if value == "semua" {
             return Ok(Self(None));
         }
-        STATUSES
-            .into_iter()
-            .find(|status| *status == value)
+        statuses
+            .iter()
+            .find(|status| **status == value)
             .map(|status| Self(Some(status)))
             .ok_or_else(|| Failure::invalid("status", "Status dokumen tidak tersedia."))
     }
@@ -125,14 +136,7 @@ impl AssetStage {
         }
     }
     pub fn filter(self, value: &str) -> Result<StatusFilter, Failure> {
-        if value == "semua" {
-            return Ok(StatusFilter(None));
-        }
-        self.statuses()
-            .iter()
-            .find(|status| **status == value)
-            .map(|status| StatusFilter(Some(status)))
-            .ok_or_else(|| Failure::invalid("status", "Status dokumen tidak tersedia."))
+        StatusFilter::among(self.statuses(), value)
     }
 }
 #[derive(Clone, Debug)]

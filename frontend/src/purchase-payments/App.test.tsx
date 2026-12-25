@@ -16,16 +16,23 @@ async function mount(source:Partial<Source>,replies:Record<string,unknown>){
 const fact=(label:string)=>screen.getByText(label).nextElementSibling?.textContent;
 const links=()=>screen.getAllByRole('link').map(v=>v.textContent);
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
-it('an order shows its advances and every advance action',async()=>{
- await mount({},{'/payments?':payments});
- expect(await screen.findByRole('link',{name:'Tambah DP'})).toHaveAttribute('href','/pembelian/penyelesaian/dp/pesanan/'+id(3)+'/baru/advance');
- expect([fact('Total DP'),fact('DP dialokasikan'),fact('Sisa DP'),fact('Sisa utang')]).toEqual(['Rp30.000,00','Rp20.000,00','Rp10.000,00','Rp30.000,00']);
- expect(links()).toEqual(expect.arrayContaining(['Alokasikan DP','Terima sisa DP']));expect(screen.queryByText('Catat pembayaran')).toBeNull();
+const receiving=(received:string,remaining:string)=>({summary:{id:id(3),can_receive:remaining!=='0'},items:[{id:id(8),label:'Gabah',source_unit:'kg',ordered:'100',received,recognized:received,remaining}]});
+const receipt={id:id(6),number:'PN-1',received_on:'2026-12-20',status:'recognized'};
+const bill={document_id:id(7),number:'TG-1',date:'2026-12-21',gross_minor:'6000000',remaining_minor:'3000000'};
+const none={...payments,advance_minor:'0',allocated_minor:'0',advance_remaining_minor:'0',invoiced:false,gross_minor:'0',paid_minor:'0',payable_minor:'0'};
+const goods={receiving:true,total:'9000000'};
+it('an order shows its value, advance, goods and invoice in one summary',async()=>{
+ await mount(goods,{'/payments?':payments,'/receipts?':page([receipt]),'/invoices?':page([bill]),['/receiving/orders/']:receiving('40','60')});
+ expect(await screen.findByText('Diterima sebagian')).toBeVisible();
+ expect([fact('Total pesanan'),fact('DP'),fact('Penerimaan barang'),fact('Tagihan')]).toEqual(['Rp90.000,00','Rp30.000,00Sisa Rp10.000,00','Diterima sebagian40 dari 100 kg','Rp60.000,00Sisa utang Rp30.000,00']);
+ expect(links().slice(0,6)).toEqual(['Alokasikan DP','Terima sisa DP','Tambah DP','Terima Barang','PN-1','TG-1']);
+ expect(screen.getByRole('link',{name:'Tambah DP'})).toHaveAttribute('href','/pembelian/penyelesaian/dp/pesanan/'+id(3)+'/baru/advance');
 });
-it('an unpaid order starts with Bayar DP and a closed document offers nothing',async()=>{
- const none={...payments,advance_minor:'0',allocated_minor:'0',advance_remaining_minor:'0',invoiced:false,gross_minor:'0',paid_minor:'0',payable_minor:'0'};
- await mount({},{'/payments?':none});await screen.findByRole('link',{name:'Bayar DP'});expect(links()).toEqual(['Bayar DP']);cleanup();
- await mount({},{'/payments?':{...payments,status:'dibatalkan'}});await screen.findByText('Total DP');expect(screen.queryByRole('link',{name:/DP$/})).toBeNull();
+it('actions follow the state of the order',async()=>{
+ await mount(goods,{'/payments?':none,['/receiving/orders/']:receiving('0','100')});await screen.findByText('Belum diterima');expect(links()).toEqual(['Bayar DP','Terima Barang']);cleanup();
+ await mount(goods,{'/payments?':none,'/receipts?':page([receipt]),['/receiving/orders/']:receiving('100','0')});await screen.findByText('Selesai');expect(links()).toEqual(['Bayar DP','Buat Tagihan','PN-1']);
+ expect(screen.getByRole('link',{name:'Buat Tagihan'})).toHaveAttribute('href','/pembelian/penyelesaian/baru/invoice/'+id(6));cleanup();
+ await mount(goods,{'/payments?':{...payments,status:'dibatalkan'},['/receiving/orders/']:receiving('0','100')});await screen.findByText('Total pesanan');expect(screen.queryByRole('link',{name:/DP$|Barang$/})).toBeNull();
 });
 it('an asset invoice is paid, allocated and batched from its own document',async()=>{
  await mount({kind:'asset'},{'/payments?':{...payments,scope:'asset_purchase',kind:'pembelian'}});await screen.findByText('Nilai tagihan');

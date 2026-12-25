@@ -131,7 +131,15 @@ class ProcurementUI(unittest.TestCase):
         for value in('Catat DP','Catat Penerimaan','Daftarkan Aset','name="akun_','/keuangan/'):self.assertNotIn(value,body)
     def test_detail_unknown_tax_is_not_presented_as_zero_or_final(self):
         values,options=fixture();body=ui.detail(record(values))
-        self.assertIn('Estimasi PPN belum ditetapkan',body);self.assertIn('Total sementara',body);self.assertIn('belum merupakan jumlah tagihan final',body)
+        self.assertIn('PPN belum ditetapkan',body);self.assertIn('Total sementara',body);self.assertIn('total ini belum final',body)
+    def test_the_form_keeps_optional_fields_folded_until_they_are_used(self):
+        values,options=fixture();raw=values['raw'];raw.update(nomor_pemasok='',termin='',referensi='',pesan='',berlaku_sampai='')
+        folded=ui.editor(uuid4(),values,options);self.assertIn('data-optional-details><summary>',folded)
+        for name in('nomor_pemasok','termin','referensi','pesan'):self.assertIn('name="'+name+'"',folded)
+        raw['termin']='30 hari';self.assertIn('data-optional-details open><summary>',ui.editor(uuid4(),values,options))
+    def test_row_subtotal_never_guesses(self):
+        self.assertEqual(ui.subtotal(dict(jumlah='1,5',harga='1000')),ui.money(150000))
+        for row in({},dict(jumlah='',harga='1'),dict(jumlah='x',harga='1'),dict(jumlah='0',harga='1'),dict(jumlah='NaN',harga='1')):self.assertEqual(ui.subtotal(row),'—')
     def test_order_link_replaces_conversion_when_source_is_used(self):
         values,options=fixture();r=record(values);r.update(status='disetujui',pesanan=uuid4());body=ui.detail(r)
         self.assertIn('Buka Pemesanan',body);self.assertNotIn('Buat Pemesanan',body);self.assertNotIn('>Ubah<',body);self.assertNotIn('>Hapus<',body)

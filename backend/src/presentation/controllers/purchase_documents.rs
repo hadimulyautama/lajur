@@ -7,7 +7,7 @@ use crate::{
     bootstrap::Services,
     business::models::{
         Failure, Id,
-        purchase_documents::{AssetQuery, AssetStage, Kind, Query, StatusFilter},
+        purchase_documents::{AssetQuery, AssetStage, Kind, Query},
     },
     presentation::middleware::internal::VerifiedContext,
 };
@@ -16,10 +16,11 @@ use std::sync::Arc;
 
 pub fn query(raw: &str, company: Id) -> Result<Query, Failure> {
     let fields = Fields::parse(raw, &["kind", "status"])?;
+    let kind = Kind::parse(fields.text("kind", ""))?;
     Ok(Query {
         company,
-        kind: Kind::parse(fields.text("kind", ""))?,
-        status: StatusFilter::parse(fields.text("status", "semua"))?,
+        kind,
+        status: kind.filter(fields.text("status", "semua"))?,
         page: fields.number("page", 1)?,
         per_page: fields.number("per_page", 20)?,
         q: fields.text("q", "").to_owned(),
