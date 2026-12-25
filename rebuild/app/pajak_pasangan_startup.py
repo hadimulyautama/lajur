@@ -4,6 +4,7 @@ contract before any hosted installation; this draft refuses Railway context.
 """
 import hashlib,os,re
 from pathlib import Path
+from .static_proof import once
 from . import financial_startup74 as prior,otomasi_perusahaan_startup41 as system
 VERSION='0075_ppn_pasangan'
 SCHEMA_SHA='7e454498852583e8429c052f7eccbd07b3df622e6d8e6e94c2f68ce40bf2b0c5'
@@ -38,6 +39,7 @@ def fixture_enabled():
 def schema_enabled():
     return RELEASE_SEALED or(os.environ.get('LAJUR_PPN_PASANGAN_FIXTURE')=='1'and not any(k.startswith('RAILWAY_')for k in os.environ))
 
+@once
 def pinned():
     checks={hashlib.sha256(q.encode()).hexdigest():e for q,p,e in prior.catalogue_checks()}
     digest=lambda x:type(x)is str and re.fullmatch('[0-9a-f]{64}',x)is not None

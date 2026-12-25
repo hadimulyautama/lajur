@@ -2,7 +2,9 @@
 No installation, authentication, role change or approval is provided here.
 """
 import hashlib,json
+from functools import lru_cache
 from pathlib import Path
+from .static_proof import once
 MODULE='0077_pembelian_terpadu'
 CONTRACT='050444962c1e3253558ad7aceef24e227840eed0fbd78433f215387a20a6b8d8'
 REGISTRY_SHA='8e077083efa03e74d5f716e36a67eb9fdbfa197725ca703acb848b13ef62a0e5'
@@ -11,6 +13,9 @@ REFERENCE_SHA='61398a15618a210ff02c97bf4b0d1c93218b16df9540437afafdd68d3738afd9'
 REGISTRY_SQL_SHA='bb4718ebce523a58aed7873f5f5b579b29120b088e43426dce878bfea2593ae6'
 REF_PATH=Path(__file__).with_name('combined77_startup435_reference.json')
 SQL_PATH=Path(__file__).resolve().parents[1]/'release'/'combined76_registry.sql'
+if not SQL_PATH.is_file():
+ # A source checkout keeps the same file, pinned by the same hash, with the API.
+ SQL_PATH=Path(__file__).resolve().parents[2]/'backend/src/persistence/dao/combined76_registry.sql'
 FOOTPRINT="SELECT to_regclass('lajur.sumber_adopsi_serah77')IS NOT NULL OR to_regclass('lajur.unit_adopsi_serah77')IS NOT NULL OR to_regclass('lajur.kebijakan_pembelian77')IS NOT NULL"
 def _prior():
  from . import next110_startup as prior
@@ -37,6 +42,7 @@ def validate_inputs(checks,predecessor,ref):
    if value!=new['predecessor_expected']:return False
   elif not(type(value)is bool or(type(value)is str and len(value)==64 and all(c in '0123456789abcdef'for c in value))):return False
  return True
+@once
 def pinned():
  try:
   ref=reference()
@@ -47,7 +53,10 @@ def pinned():
  except(OSError,ValueError,TypeError,KeyError,ImportError):return False
 def present(c):return _prior().prior.prior._presence(c.execute(FOOTPRINT).fetchone())
 async def async_present(c):return _prior().prior.prior._presence(await(await c.execute(FOOTPRINT)).fetchone())
-def catalogue_checks():
+def catalogue_checks():yield from _catalogue_checks()
+@lru_cache(maxsize=1)
+def _catalogue_checks():return tuple(_read_checks())
+def _read_checks():
  prior=_prior();ref=reference()
  for(q,p,_),item in zip(prior.prior.catalogue_checks(),ref['query_expectations']):
   yield q,p,item['successor_expected']

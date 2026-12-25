@@ -67,9 +67,36 @@ def _cohort(catalogue,keys):
         if acquired:_COHORT_LOCK.release()
 
 
+@lru_cache(maxsize=1)
+def _successor():
+    from . import combined77_startup435 as current
+    query, params, value = tuple(current.catalogue_checks())[-1]
+    return _key(query, params), query, _key(current.FOOTPRINT, None)
+
+# The successor check derives from the catalogue and from these two registry rows.
+_SUCCESSOR_REGISTRIES = 'SELECT lajur.registri_ppn_pasangan75(),lajur.registri_inti_keuangan74()'
+
+def _fill_successor(catalogue):
+    """Reuse the successor hash only beside freshly read registry rows."""
+    from . import catalogue_epoch120 as reuse
+    key, query, footprint = _successor()
+    if catalogue.rows.get(footprint) != (True,):
+        return
+    registries = catalogue.connection.execute(_SUCCESSOR_REGISTRIES).fetchone()
+    if type(registries) is not tuple or any(
+            type(value) is not str or "'" + value + "'" not in query for value in registries):
+        return
+    with _cohort(catalogue, (key,)) as (stamp, cached):
+        if cached is None:
+            cached = {key: catalogue.connection.execute(query).fetchone()}
+            reuse.publish(catalogue, stamp, cached)
+        catalogue.rows.update(cached)
+
 def fill(catalogue, key):
     if key in catalogue.rows:
         return
+    if key == _successor()[0]:
+        return _fill_successor(catalogue)
     item = prior.request(catalogue, key)
     if item is None:
         return
@@ -92,8 +119,10 @@ def registry_spec(keys):
     if item is None:
         return None
     scopes, params = item
+    from . import combined77_startup435 as successor
     checks = tuple(current.catalogue_checks())
-    expected = {_key(q, p): e for q, p, e in checks}
+    # The installed schema matches every pin of 76 or every pin of its successor.
+    versions = tuple({_key(q, p): e for q, p, e in source} for source in (checks, successor.catalogue_checks()))
     functions = set()
     for scope in json.loads(params[0]):
         functions.update(scope['functions'])
@@ -106,7 +135,7 @@ def registry_spec(keys):
     if not 2 <= len(selected) <= 64:
         return None
     sql = ' UNION ALL '.join('SELECT ' + str(i) + '::integer AS ordinal,(' + q + ')::text AS value' for i, (k, q) in enumerate(selected))
-    return {key: expected.get(key) for key in scopes.values()}, tuple(selected), sql
+    return tuple({key: pins.get(key) for key in scopes.values()} for pins in versions), tuple(selected), sql
 
 def registries(catalogue, key):
     """Batch only pinned registry expressions after every scope matches."""
@@ -118,21 +147,17 @@ def registries(catalogue, key):
     item = registry_spec(tuple(sorted(catalogue.allowed)))
     if item is None:
         return
-    expected, selected, sql = item
-    if key not in {k for k, q in selected} or any(catalogue.rows.get(k) != (e,) for k, e in expected.items()):
+    versions, selected, sql = item
+    if key not in {k for k, q in selected} or not any(
+            all(catalogue.rows.get(k) == (e,) for k, e in expected.items()) for expected in versions):
         return
-    from . import catalogue_epoch120 as reuse
-    with _cohort(catalogue,(k for k,q in selected)) as (stamp,cached):
-        if cached is not None:
-            catalogue.rows.update(cached)
-            return
-        rows = catalogue.connection.execute(sql).fetchall()
-        if len(rows) != len(selected) or {i for i, v in rows} != set(range(len(selected))):
-            raise ValueError('Incomplete registry projection')
-        result = {}
-        for i, value in rows:
-            if type(i) is not int or type(value) is not str or not re.fullmatch('[0-9a-f]{64}', value):
-                raise ValueError('Invalid registry projection')
-            result[selected[i][0]] = (value,)
-        reuse.publish(catalogue, stamp, result)
-        catalogue.rows.update(result)
+    # Registry rows are table data, so every request reads them again.
+    rows = catalogue.connection.execute(sql).fetchall()
+    if len(rows) != len(selected) or {i for i, v in rows} != set(range(len(selected))):
+        raise ValueError('Incomplete registry projection')
+    result = {}
+    for i, value in rows:
+        if type(i) is not int or type(value) is not str or not re.fullmatch('[0-9a-f]{64}', value):
+            raise ValueError('Invalid registry projection')
+        result[selected[i][0]] = (value,)
+    catalogue.rows.update(result)

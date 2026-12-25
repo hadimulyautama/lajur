@@ -79,6 +79,9 @@ def form_html(request,active,item,action,*,values=None,error='',uncertain=False)
 
 @router.get(domain.BASE)
 def daftar(request:Request,q:str='',status:str='semua'):
+    from .asset_register_web import shell
+    response=shell(request)
+    if response is not None:return response
     active=session(request);number=ui.list_page();size=ui.list_size()
     if len(q)>160 or status not in('semua','belum_tiba','belum_siap','siap','diretur'):raise HTTPException(422,'Filter register tidak sesuai.')
     filters='<form method="get"><label>Cari nama, nomor atau kategori<input name="q" maxlength="160" value="'+escape(q,quote=True)+'"></label><label>Status aset<select name="status">'

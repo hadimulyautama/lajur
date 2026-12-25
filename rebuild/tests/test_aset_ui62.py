@@ -228,7 +228,7 @@ class StreamContext(TestCase):
         def session(request):ui._formal_verified.set(flag[0]);return active
         def statuses(c,ids):
             self.assertTrue(c.verified);self.assertTrue(ui.formal());self.assertEqual(ids,[ident]);return{ident:dict(label='Jadwal aktif')}
-        request=SimpleNamespace(url=SimpleNamespace(path='/aset-tetap',query='per_page=20'))
+        request=SimpleNamespace(url=SimpleNamespace(path='/aset-tetap',query='native=1&per_page=20'),query_params={'native':'1'})
         async def exercise():
             ui.reset_formal();response=await run_in_threadpool(register.daftar,request)
             self.assertFalse(ui.formal(),'Sync endpoint changes must not be relied on in ASGI iterator context')

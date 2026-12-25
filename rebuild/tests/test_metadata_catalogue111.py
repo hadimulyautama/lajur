@@ -18,6 +18,8 @@ class Raw:
   self.values={_key(q,p):(e,)for q,p,e in v76.catalogue_checks()}
   for q in (v74.FOOTPRINT,v74.AVAILABLE,v75.FOOTPRINT,v76.FOOTPRINT,aset_gate62.FOOTPRINT):self.values[_key(q,None)]=(True,)
   from app import public_probes116 as public
+  from app import combined77_startup435 as v77
+  self.values[_key(v77.FOOTPRINT,None)]=(False,)
   # Synthetic fully installed successor; never a real database verdict.
   for key in public.KEYS:self.values.setdefault(key,(True,))
  def execute(self,q,p=None,**kw):
