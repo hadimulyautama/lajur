@@ -1,7 +1,7 @@
 """Build-time code/binary manifest only. No network, app import or database."""
 import argparse, hashlib, json, pathlib, re, struct
 CONTRACT='050444962c1e3253558ad7aceef24e227840eed0fbd78433f215387a20a6b8d8'
-READINESS='6e4eef7b9141c902b647e2dd129c8eec3e82a3d85574a2b73bc528e5f91e6b07'
+READINESS='bb4718ebce523a58aed7873f5f5b579b29120b088e43426dce878bfea2593ae6'
 def digest(p): return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
 def build(candidate,binary,entry,readiness,boundary):
     if not re.fullmatch('[0-9a-f]{40}',candidate or ''): raise ValueError('Genuine GitHub build candidate missing')
