@@ -45,7 +45,8 @@ it('a direct purchase allocates a supplier advance without an order',async()=>{
 });
 it('a direct bill links only the allocations that name it, and says what it cannot link',async()=>{
  const allocation=(n:number,bill:string)=>({summary:{document_id:id(n),number:'AL-'+n,detail_path:'/pembelian/penyelesaian/uangsupplier/dokumen/'+id(n)},input:{advance:{document_id:id(30)},invoice:{document_id:bill},date:'2026-12-20',amount_minor:'1500000',reference:'x'},sources:[{kind:'paid_advance',number:'UM-1',source_path:'/pembelian/penyelesaian/uangsupplier/dokumen/'+id(30),amount_minor:'1500000'}]});
- await mount({kind:'direct'},{'/invoices?':page([{...invoice,remaining_minor:'0'}]),'/documents?':page([{document_id:id(21),status:'active'},{document_id:id(22),status:'active'},{document_id:id(23),status:'deleted'}]),['/documents/'+id(21)]:allocation(21,id(3)),['/documents/'+id(22)]:allocation(22,id(99))});
+ await mount({kind:'direct'},{'/invoices?':page([{...invoice,remaining_minor:'0'}]),'/documents?':page([{document_id:id(21),kind:'direct_goods_allocation',status:'active'},{document_id:id(22),kind:'direct_goods_allocation',status:'active'},{document_id:id(23),kind:'direct_goods_allocation',status:'deleted'},{document_id:id(24),kind:'batch_payment',status:'active'}]),['/documents/'+id(21)]:allocation(21,id(3)),['/documents/'+id(22)]:allocation(22,id(99))});
  expect(await screen.findByRole('link',{name:'AL-21'})).toHaveAttribute('href','/pembelian/penyelesaian/uangsupplier/dokumen/'+id(21)+'?from=%2Fpembelian%2Ftagihan%2F'+id(3));
  expect(links()).toEqual(['UM-1','AL-21']);expect(screen.getByText(/Rp5\.000,00 dari DP/)).toBeVisible();expect(screen.getByText('Lunas.')).toBeVisible();
+ expect(vi.mocked(fetch).mock.calls.map(v=>String(v[0])).filter(v=>v.includes('/documents?')&&v.includes('kind='))).toEqual([]);
 });

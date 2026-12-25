@@ -102,13 +102,17 @@ function OrderOverview({session,source}:{session:Session;source:Source}){
 async function directTrail(session:Session,source:Source,allocated:string,signal?:AbortSignal):Promise<TrailRow[]>{
  const from='?'+new URLSearchParams({from:'/pembelian/tagihan/'+source.id}),rows:TrailRow[]=[];let left=BigInt(allocated);
  for(let page=1;page<=5&&left>0n;page++){
-  const list=await get<MoneyPage>(MONEY,'/documents?'+new URLSearchParams({supplier_id:source.supplier,kind:'direct_goods_allocation',q:'',page:String(page),per_page:'20'}),session,signal);
-  const details=await Promise.all(list.items.filter(v=>v.status==='active').map(v=>get<MoneyDetail>(MONEY,'/documents/'+v.document_id,session,signal)));
-  for(const d of details){
-   if(!('invoice'in d.input)||d.input.invoice.document_id!==source.id)continue;
-   const dp=d.sources.find(v=>'kind'in v&&v.kind==='paid_advance');
-   rows.push({id:d.summary.document_id,date:d.input.date,amount:d.input.amount_minor,allocation:{number:d.summary.number,href:d.summary.detail_path+from},advance:dp?{number:dp.number,href:dp.source_path+from}:null});
-   left-=BigInt(d.input.amount_minor);
+  // The list filters by its older kinds only, so allocations are picked out here.
+  const list=await get<MoneyPage>(MONEY,'/documents?'+new URLSearchParams({supplier_id:source.supplier,q:'',page:String(page),per_page:'100'}),session,signal);
+  const open=list.items.filter(v=>v.kind==='direct_goods_allocation'&&v.status==='active');
+  for(let at=0;at<open.length&&left>0n;at+=10){
+   const details=await Promise.all(open.slice(at,at+10).map(v=>get<MoneyDetail>(MONEY,'/documents/'+v.document_id,session,signal)));
+   for(const d of details){
+    if(!('invoice'in d.input)||d.input.invoice.document_id!==source.id)continue;
+    const dp=d.sources.find(v=>'kind'in v&&v.kind==='paid_advance');
+    rows.push({id:d.summary.document_id,date:d.input.date,amount:d.input.amount_minor,allocation:{number:d.summary.number,href:d.summary.detail_path+from},advance:dp?{number:dp.number,href:dp.source_path+from}:null});
+    left-=BigInt(d.input.amount_minor);
+   }
   }
   if(!list.pagination.more)break;
  }
