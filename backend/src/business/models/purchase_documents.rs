@@ -78,7 +78,90 @@ pub struct Document {
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "channel", serde(deny_unknown_fields))]
-pub struct Snapshot {
+pub struct Snapshot<T = Document> {
     pub company_id: Id,
-    pub documents: Page<Document>,
+    pub documents: Page<T>,
+}
+
+/// One asset purchase appears in every stage it has reached.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AssetStage {
+    Quotation,
+    Order,
+    Receipt,
+    Invoice,
+}
+impl AssetStage {
+    pub fn parse(value: &str) -> Result<Self, Failure> {
+        match value {
+            "penawaran" => Ok(Self::Quotation),
+            "pemesanan" => Ok(Self::Order),
+            "penerimaan" => Ok(Self::Receipt),
+            "tagihan" => Ok(Self::Invoice),
+            _ => Err(Failure::invalid("stage", "Tahap Pembelian tidak tersedia.")),
+        }
+    }
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Quotation => "penawaran",
+            Self::Order => "pemesanan",
+            Self::Receipt => "penerimaan",
+            Self::Invoice => "tagihan",
+        }
+    }
+    pub fn holds(self, kind: &str) -> bool {
+        match self {
+            Self::Quotation => kind == "penawaran",
+            Self::Order => kind == "pesanan",
+            Self::Receipt | Self::Invoice => ["pesanan", "pembelian"].contains(&kind),
+        }
+    }
+    pub fn statuses(self) -> &'static [&'static str] {
+        match self {
+            Self::Quotation => &STATUSES,
+            Self::Order => &["disetujui", "dibatalkan", "dihapus"],
+            Self::Receipt => &["belum_diterima", "diterima", "penerimaan_dibatalkan", "dibatalkan", "dihapus"],
+            Self::Invoice => &[
+                "belum_diterima",
+                "penerimaan_dibatalkan",
+                "siap_ditagih",
+                "belum_dibayar",
+                "sebagian",
+                "lunas",
+                "dibatalkan",
+                "dihapus",
+            ],
+        }
+    }
+    pub fn filter(self, value: &str) -> Result<StatusFilter, Failure> {
+        if value == "semua" {
+            return Ok(StatusFilter(None));
+        }
+        self.statuses()
+            .iter()
+            .find(|status| **status == value)
+            .map(|status| StatusFilter(Some(status)))
+            .ok_or_else(|| Failure::invalid("status", "Status dokumen tidak tersedia."))
+    }
+}
+#[derive(Clone, Debug)]
+pub struct AssetQuery {
+    pub company: Id,
+    pub stage: AssetStage,
+    pub q: String,
+    pub status: StatusFilter,
+    pub page: u32,
+    pub per_page: u32,
+}
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "channel", serde(deny_unknown_fields))]
+pub struct AssetDocument {
+    pub id: Id,
+    pub kind: String,
+    pub number: String,
+    pub date: String,
+    pub supplier: Choice,
+    pub amount_minor: String,
+    pub status: String,
 }

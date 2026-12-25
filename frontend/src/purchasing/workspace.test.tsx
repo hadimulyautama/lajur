@@ -15,6 +15,7 @@ beforeEach(()=>{
   const url=new URL(String(input),'https://fixture.invalid');calls.push(url.pathname+url.search);
   if(url.pathname.endsWith('/bootstrap'))return reply({api_version:'1',actor_id:id(1),company_id:id(2),company_name:'Fixture',csrf_token:'c'.repeat(43),today:'2026-12-25',capabilities:{read:true,write:true}});
   const kind=url.searchParams.get('kind');
+  if(url.pathname.endsWith('/assets')){const stage=url.searchParams.get('stage');return reply({items:[{id:id(6),kind:'pembelian',number:'PA-'+stage,date:'2026-12-25',supplier:{value:id(5),label:'Pemasok aset'},amount_minor:'66600',status:stage==='tagihan'?'lunas':'disetujui'}],pagination:{page:1,per_page:20,more:false,total:1}});}
   const items=url.pathname==='/api/v1/purchasing/documents'?[{id:id(kind==='pesanan'?4:3),kind,number:kind==='pesanan'?'PO-1':'PP-1',revision:1,date:'2026-12-25',supplier:{value:id(5),label:'Pemasok fixture'},total_minor:'60000',tax_undetermined:kind==='pesanan',status:'tercatat'}]:[];
   return reply({items,pagination:{page:1,per_page:20,more:false,total:items.length}});
  }));
@@ -68,4 +69,29 @@ it('filters by status in the address and drops an unknown value',async()=>{
  await userEvent.selectOptions(screen.getByLabelText('Status'),'disetujui');
  await waitFor(()=>expect(lists().at(-1)).toContain('kind=pesanan&q=&status=disetujui&page=1'));
  expect(location.search).toBe('?tab=pemesanan&status=disetujui');
+});
+
+const sections='<nav class="purchase-sections"><a href="/pembelian?tab=penawaran" aria-current="page">Barang Persediaan</a><a href="/pembelian-aset">Aset Tetap</a></nav>';
+const assetTabs='<nav data-asset-navigation hidden>'+['penawaran','pemesanan','penerimaan','tagihan'].map(stage=>'<a href="/pembelian-aset?tab='+stage+'" data-asset-stage="'+stage+'">'+stage+'</a>').join('')+'</nav>';
+const assetTab=(stage:string)=>document.querySelector<HTMLAnchorElement>('[data-asset-stage="'+stage+'"]')!;
+it('moves to fixed assets and back inside the same page',async()=>{
+ const before=mount('/pembelian?tab=penawaran');before!.insertAdjacentHTML('beforeend',sections+assetTabs);await screen.findByText('PP-1');
+ await userEvent.click(screen.getByText('Aset Tetap'));await screen.findByText('PA-penawaran');
+ const goods=document.querySelector<HTMLElement>('[data-purchase-navigation]')!,assets=document.querySelector<HTMLElement>('[data-asset-navigation]')!;
+ expect([goods.hidden,assets.hidden]).toEqual([true,false]);expect(assetTab('penawaran').getAttribute('aria-current')).toBe('page');
+ expect(screen.getByText('Aset Tetap',{selector:'.purchase-sections a'}).getAttribute('aria-current')).toBe('page');
+ calls.length=0;await userEvent.click(assetTab('tagihan'));await screen.findByText('PA-tagihan');
+ expect(calls).toEqual(['/api/v1/purchasing/documents/assets?stage=tagihan&q=&status=semua&page=1&per_page=20']);
+ expect(screen.getByText('Lunas',{selector:'td'})).toBeTruthy();expect(screen.getByRole('link',{name:/PA-tagihan/}).getAttribute('href')).toBe('/pembelian-aset/dokumen/'+id(6)+'?tab=tagihan');
+ expect(screen.getByRole('link',{name:'Pembelian Langsung'})).toBeTruthy();expect(screen.getByRole('link',{name:'Pembelian Aset terdahulu'})).toBeTruthy();
+ await userEvent.click(assetTab('penerimaan'));await screen.findByText('PA-penerimaan');expect(screen.queryByRole('link',{name:/^Tambah|Pembelian Langsung$/})).toBeNull();
+ act(()=>history.back());await screen.findByText('PA-tagihan');
+ act(()=>history.back());await screen.findByText('PA-penawaran');
+ act(()=>history.back());await waitFor(()=>expect(location.pathname+location.search).toBe('/pembelian?tab=penawaran'));await screen.findByText('PP-1');
+ expect([goods.hidden,assets.hidden]).toEqual([false,true]);expect(document.querySelector('[data-purchase-shell]')).toBe(before);
+});
+it('opens the other category as a page when its tabs are not in the shell',async()=>{
+ const before=mount('/pembelian?tab=penawaran');before!.insertAdjacentHTML('beforeend',sections);await screen.findByText('PP-1');
+ let taken=true;window.addEventListener('click',e=>{taken=e.defaultPrevented;e.preventDefault();},{once:true});
+ screen.getByText('Aset Tetap').click();expect(taken).toBe(false);
 });

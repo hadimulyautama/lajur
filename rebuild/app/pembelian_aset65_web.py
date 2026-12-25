@@ -118,9 +118,14 @@ def _listing_actions(tab):
 
 
 @router.get(domain.BASE)
-def listing(request:Request,tab:str='penawaran',q:str='',status:str='semua'):
+def listing(request:Request,tab:str='penawaran',q:str='',status:str='semua',native:str=''):
     active=active_session(request)
     if tab not in dict(domain.STAGES):raise HTTPException(422,'Tahap Pembelian tidak tersedia.')
+    if native!='1':
+        from .purchase_documents_web import shell
+        page=shell(tab,active,asset=True)
+        if page is not None:return page
+    # Without the compiled workspace, or on request, the native list still works.
     number=list_page();count=size();headers=('Nomor','Pemasok','Tanggal','Nilai Tagihan / dokumen'if tab=='tagihan'else'Nilai dokumen','Status')
     fixed=view.STYLE+'<div class="purchase-workflow">'+view.nav(tab)+_listing_actions(tab)+'<form method="get">'+view.hidden('tab',tab)+'<label>Cari nomor, pemasok atau barang<input name="q"maxlength="160"value="'+view.h(q)+'"></label><label>Status<select name="status">'+''.join('<option value="'+view.h(k)+'"'+(' selected'if k==status else'')+'>'+view.h(v)+'</option>'for k,v in [('semua','Semua status'),*domain.STAGE_STATUSES[tab].items()])+'</select></label><button>Terapkan</button></form></div>'
     def load():

@@ -1,7 +1,7 @@
 use crate::business::{
     models::{
         Actor,
-        purchase_documents::{Query, Snapshot},
+        purchase_documents::{AssetDocument, AssetQuery, Query, Snapshot},
     },
     ports::{Operation, purchase_documents::PurchaseDocumentsRepository},
 };
@@ -29,6 +29,24 @@ impl PurchaseDocumentsRepository for Repository {
                     Rpc::PurchaseDocumentsRead,
                     None,
                     json!({"kind":query.kind.as_str(),"q":query.q,"status":query.status.as_str(),"page":query.page,"per_page":query.per_page}),
+                )
+                .await
+        })
+    }
+    fn assets<'a>(
+        &'a self,
+        actor: &'a Actor,
+        query: &'a AssetQuery,
+    ) -> Operation<'a, Snapshot<AssetDocument>> {
+        Box::pin(async move {
+            self.dao
+                .call(
+                    &self.identity,
+                    &self.guard,
+                    actor,
+                    Rpc::AssetDocumentsRead,
+                    None,
+                    json!({"stage":query.stage.as_str(),"q":query.q,"status":query.status.as_str(),"page":query.page,"per_page":query.per_page}),
                 )
                 .await
         })

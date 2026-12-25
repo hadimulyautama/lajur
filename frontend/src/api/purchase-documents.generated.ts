@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/purchasing/documents/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["assetPurchaseDocumentsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -100,6 +116,27 @@ export interface components {
                 read: boolean;
                 write: boolean;
             };
+        };
+        /** @enum {string} */
+        AssetStage: "penawaran" | "pemesanan" | "penerimaan" | "tagihan";
+        /** @enum {string} */
+        AssetStatus: "tercatat" | "disetujui" | "dipesan" | "ditolak" | "dibatalkan" | "dihapus" | "belum_diterima" | "diterima" | "penerimaan_dibatalkan" | "siap_ditagih" | "belum_dibayar" | "sebagian" | "lunas";
+        AssetDocument: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "penawaran" | "pesanan" | "pembelian";
+            number: string;
+            /** Format: date */
+            date: string;
+            supplier: components["schemas"]["Supplier"];
+            /** @description Nilai tagihan bila sudah diakui; selain itu nilai dokumen. */
+            amount_minor: string;
+            status: components["schemas"]["AssetStatus"];
+        };
+        AssetDocumentPage: {
+            items: components["schemas"]["AssetDocument"][];
+            pagination: components["schemas"]["Pagination"];
         };
     };
     responses: never;
@@ -201,6 +238,81 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentPage"];
+                };
+            };
+            /** @description Ditolak atau belum tersedia; tanpa diagnosis sensitif. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Ditolak atau belum tersedia; tanpa diagnosis sensitif. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Ditolak atau belum tersedia; tanpa diagnosis sensitif. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Ditolak atau belum tersedia; tanpa diagnosis sensitif. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Ditolak atau belum tersedia; tanpa diagnosis sensitif. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    assetPurchaseDocumentsList: {
+        parameters: {
+            query: {
+                stage: components["schemas"]["AssetStage"];
+                q?: string;
+                /** @description Hanya status milik tahap yang dipilih. */
+                status?: "semua" | components["schemas"]["AssetStatus"];
+                page?: number;
+                per_page?: 10 | 20 | 50 | 100;
+            };
+            header: {
+                "X-Lajur-Company": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetDocumentPage"];
                 };
             };
             /** @description Ditolak atau belum tersedia; tanpa diagnosis sensitif. */

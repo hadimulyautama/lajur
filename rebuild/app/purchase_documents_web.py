@@ -1,4 +1,4 @@
-"""Staff ingress and React shell for quotes and orders; Rust owns the data."""
+"""Staff ingress and React shell for purchase document lists; Rust owns the data."""
 from fastapi import APIRouter,Request
 from starlette.concurrency import run_in_threadpool
 from . import web,aset_gate62 as gate,frontend_assets,pembelian_navigasi67,receiving_api
@@ -18,10 +18,16 @@ async def documents(request:Request):
     if not gate.enabled():return _closed()
     return await receiving_api.proxy(request,'',PROFILE)
 
-def shell(stage,active):
+@router.get(API+'/assets')
+async def assets(request:Request):
+    if not gate.enabled():return _closed()
+    return await receiving_api.proxy(request,'/assets',PROFILE)
+
+def shell(stage,active,*,asset=False):
     """The page carries no business data; None keeps the native list available."""
-    assets=frontend_assets.purchase_documents_markup()
-    if not assets:return None
-    body=pembelian_navigasi67.shell(stage)+'<div id="lajur-purchase-documents">'+frontend_assets.loading_status()+'</div><noscript><p>Daftar ini membutuhkan JavaScript. <a href="/pembelian?tab='+stage+'&amp;native=1">Buka daftar tanpa JavaScript</a>.</p></noscript>'+assets
+    bundle=frontend_assets.purchase_documents_markup()
+    if not bundle:return None
+    native=('/pembelian-aset'if asset else'/pembelian')+'?tab='+stage+'&amp;native=1'
+    body=pembelian_navigasi67.shell(stage,asset=asset)+'<div id="'+('lajur-asset-purchases'if asset else'lajur-purchase-documents')+'">'+frontend_assets.loading_status()+'</div><noscript><p>Daftar ini membutuhkan JavaScript. <a href="'+native+'">Buka daftar tanpa JavaScript</a>.</p></noscript>'+bundle
     response=web._page('Pembelian',body,active,frontend_header=True)
     response.headers['Cache-Control']='no-store';return response

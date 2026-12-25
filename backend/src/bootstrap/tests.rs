@@ -226,6 +226,11 @@ async fn purchase_documents_route_is_signed_read_only_and_fails_closed() {
     let reply = app.get(path).header("authorization", signed("GET", path, b"")).await;
     reply.assert_status(503);
     assert!(reply.json()["message"].as_str().unwrap().starts_with("Daftar Penawaran"));
+    let assets = "/api/v1/purchasing/documents/assets?stage=tagihan&status=lunas";
+    app.get(assets).await.assert_status(403);
+    let reply = app.get(assets).header("authorization", signed("GET", assets, b"")).await;
+    reply.assert_status(503);
+    assert!(reply.json()["message"].as_str().unwrap().starts_with("Daftar Pembelian Aset"));
     for query in ["kind=pembelian", "kind=penawaran&per_page=15", "kind=penawaran&company_id=x"] {
         let path = format!("/api/v1/purchasing/documents?{query}");
         let reply = app.get(&path).header("authorization", signed("GET", &path, b"")).await;

@@ -19,7 +19,7 @@ class PurchaseDocuments(unittest.TestCase):
         self.active=(uuid4(),uuid4(),'0'*64)
     def test_disabled_module_never_reads_a_session(self):
         with patch.dict(os.environ,{'LAJUR_ASET_TETAP_ENABLED':'0'}),patch.object(receiving_api.web,'_session')as session:
-            for path in(module.API,module.API+'/bootstrap'):self.assertEqual(self.client.get(path).status_code,503)
+            for path in(module.API,module.API+'/assets',module.API+'/bootstrap'):self.assertEqual(self.client.get(path).status_code,503)
         session.assert_not_called()
     def test_profile_is_read_only(self):
         with patch.dict(os.environ,ON):self.assertFalse(receiving_api.writable(module.PROFILE))
@@ -42,6 +42,16 @@ class PurchaseDocuments(unittest.TestCase):
         database.assert_not_called()
         self.assertEqual(html.count('id="lajur-purchase-documents"'),1);self.assertEqual(html.count('data-purchase-navigation'),1+html.count('[data-purchase-navigation]'))
         self.assertIn('data-purchase-stage="pemesanan" aria-current="page"',html);self.assertIn('/pembelian?tab=pemesanan&amp;native=1',html)
+    def test_asset_page_is_a_shell_with_both_category_tabs(self):
+        from app import pembelian_aset65_web as assets
+        request=Request({'type':'http','method':'GET','path':'/pembelian-aset','headers':[],'query_string':b'tab=tagihan'})
+        for sections,goods in(('<nav class="purchase-sections"></nav>',1),('',0)):
+            with self.subTest(goods=goods),patch.dict(os.environ,ON),patch.object(assets,'active_session',return_value=self.active),patch.object(frontend_assets,'purchase_documents_markup',return_value='<script src="/static/x.js"></script>'),patch('app.header_navigasi.purchase_sections',return_value=sections),patch.object(module.web,'_principal')as database,patch.object(module.web,'_page',side_effect=lambda title,body,active,**kwargs:HTMLResponse(body)):
+                html=assets.listing(request,tab='tagihan').body.decode()
+            database.assert_not_called()
+            self.assertEqual(html.count('id="lajur-asset-purchases"'),1);self.assertIn('data-asset-stage="tagihan" aria-current="page"',html)
+            self.assertNotIn('data-asset-navigation hidden',html);self.assertEqual(html.count('<nav data-purchase-navigation hidden'),goods);self.assertEqual(html.count('<nav data-purchase-navigation'),goods)
+            self.assertIn('/pembelian-aset?tab=tagihan&amp;native=1',html)
     def test_contract_matches_the_served_paths(self):
         contract=json.loads((Path(__file__).resolve().parents[2]/'contracts/openapi/purchase-documents-v1.json').read_text())
         self.assertEqual(set(contract['paths']),{route.path for route in module.router.routes})
