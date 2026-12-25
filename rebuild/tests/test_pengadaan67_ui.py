@@ -155,26 +155,15 @@ class ProcurementUI(unittest.TestCase):
         self.assertEqual(next(row[4]for row in DESCRIPTORS if row[0]=='utang'),'/pembelian/utang')
 
 
-    def test_direct_purchase_from_quote_list_opens_invoice_not_order(self):
-        with patch('app.pembelian_gate.writable',return_value=True):
-            body=ui.listing_actions('penawaran')
-        self.assertIn('href="/pembelian/tagihan/baru">Pembelian Langsung</a>',body)
-        self.assertIn('href="/pembelian/baru?jenis=penawaran"',body)
-        self.assertNotIn('/pembelian/baru?jenis=pesanan',body)
-        self.assertEqual(body.count('href="/pembelian/tagihan/baru"'),1)
-
-    def test_direct_purchase_from_order_list_still_opens_invoice(self):
-        with patch('app.pembelian_gate.writable',return_value=True):
-            body=ui.listing_actions('pesanan')
-        self.assertIn('href="/pembelian/tagihan/baru">Pembelian Langsung</a>',body)
-        self.assertIn('href="/pembelian/baru?jenis=pesanan"',body)
-
-    def test_direct_purchase_is_not_offered_when_existing_writer_is_disabled(self):
-        with patch('app.pembelian_gate.writable',return_value=False):
-            for kind in ('penawaran','pesanan'):
-                body=ui.listing_actions(kind)
-                self.assertNotIn('/pembelian/tagihan/baru',body)
-                self.assertIn('/pembelian/baru?jenis='+kind,body)
+    def test_lists_only_offer_their_own_document(self):
+        for writable in (True,False):
+            with patch('app.pembelian_gate.writable',return_value=writable):
+                for kind,other in (('penawaran','pesanan'),('pesanan','penawaran')):
+                    with self.subTest(kind=kind,writable=writable):
+                        body=ui.listing_actions(kind)
+                        self.assertEqual(body.count('<a '),1)
+                        self.assertIn('/pembelian/baru?jenis='+kind,body);self.assertNotIn('jenis='+other,body)
+                        self.assertNotIn('/pembelian/tagihan/baru',body)
 
 
 if __name__=='__main__':unittest.main()
