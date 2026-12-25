@@ -309,7 +309,8 @@ def page_header(title):
     parent = next((href for href, _ in reversed(crumbs) if href), '')
     items = []
     for href, label in crumbs:
-        items.append('<li>' + ('<a href="' + escape(href, quote=True) + '">' + escape(label) + '</a>' if href and (href != parent or purchase) else '<span' + (' aria-current="page"' if not href else '') + '>' + escape(label) + '</span>') + '</li>')
+        category = (' data-purchase-chooser' if label == 'Pembelian' else ' data-purchase-inventory' if label == 'Persediaan' else '') if purchase else ''
+        items.append('<li>' + ('<a href="' + escape(href, quote=True) + '"' + category + '>' + escape(label) + '</a>' if href and (href != parent or purchase) else '<span' + (' aria-current="page"' if not href else '') + '>' + escape(label) + '</span>') + '</li>')
     back = '<a id="page-back" class="page-back" data-nav-back href="' + escape(parent or root or '#main-content', quote=True) + '" aria-label="Kembali"' + (' data-purchase-category-back' if category_index else '') + ('' if parent else ' hidden') + '>' + icon('back') + '<span class="page-back-label">Kembali</span></a>'
     return '<div class="page-location" data-navigation-path="' + escape(logical_path(), quote=True) + '"><nav aria-label="Breadcrumb"><ol id="page-breadcrumb">' + ''.join(items) + '</ol></nav><div class="page-heading-row"><h1 class="page-route-label">' + escape(title) + '</h1>' + back + '</div></div><p id="navigation-pending" class="navigation-pending" role="alert" hidden></p>'
 
@@ -463,7 +464,12 @@ SCRIPT = r'''<script>(()=>{
   if(!target||!safe(location.href)||a.closest('.account-menu'))return;
   const dest=new URL(target,location.origin).pathname;
   if(a.closest('#main-navigation')){delete state.links[dest];state.restore=null;save();return;}
+  if(a.hasAttribute('data-purchase-chooser')){state.restore=null;save();return;}
   if(categoryBack&&(a.hasAttribute('data-nav-back')||a.closest('#page-breadcrumb'))){state.restore=null;save();return;}
+  if(a.hasAttribute('data-purchase-inventory')){
+   const source=entryURL(state.links[current]),list=source&&new URL(source,location.origin);
+   if(list&&list.pathname==='/pembelian'&&['penawaran','pemesanan'].includes(list.searchParams.get('tab')))a.href=source;
+  }
   if(dest===current)return;
   const backControl=a.hasAttribute('data-nav-back')||a.closest('#page-breadcrumb'),parent=resolvedParent()||fallback;
   if(backControl||parent&&new URL(parent,location.origin).pathname===dest){
