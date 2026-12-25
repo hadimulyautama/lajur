@@ -65,6 +65,12 @@ class Contract(unittest.TestCase):
     self.assertEqual(c.rows,{})
     n=len(raw.calls);self.assertTrue(f.ready(c));self.assertTrue(f.ready(c))
     self.assertGreaterEqual(len(raw.calls)-n,142)
+ def test_semicolon_is_text_only_when_the_server_forbids_a_second_command(self):
+  sql="SELECT EXISTS(SELECT FROM pg_proc WHERE oid=to_regprocedure(%s) AND strpos(prosrc,'PERFORM x(a);')>0)"
+  for params,kept in ((('lajur.x()',),True),((),False),(None,False)):
+   with ReadSnapshot(Raw(overrides={sql:(True,)}))as c:
+    self.assertTrue(f.ready(c));c.execute(sql,params)
+    self.assertEqual(bool(c.rows),kept)
  def test_ordinary_data_reads_are_never_cached_and_metadata_snapshot_remains(self):
   sql='SELECT 123';raw=Raw(overrides={sql:(123,)})
   with ReadSnapshot(raw)as c:

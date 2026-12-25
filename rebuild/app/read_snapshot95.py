@@ -14,9 +14,13 @@ def _checks():
     return checks() + public_checks()
 
 
-def _harmless(query):
-    """An ordinary read, or a deadline that ends with this transaction."""
-    return (isinstance(query,str)and';'not in query and'set_config'not in query.lower()
+def _harmless(query,params=None):
+    """An ordinary read, or a deadline that ends with this transaction.
+
+    PostgreSQL refuses several commands in one parameterised statement, so a
+    semicolon there can only be text, such as a function body being searched.
+    """
+    return (isinstance(query,str)and(';'not in query or bool(params))and'set_config'not in query.lower()
             and re.match(r"\s*(SELECT|WITH)\b|SET LOCAL (statement|lock)_timeout ?= ?'\d+m?s'$",query,re.I)is not None)
 
 
@@ -31,7 +35,7 @@ class _Cursor:
     def __exit__(self,*args):return self._inner.__exit__(*args)
 
     def execute(self,query,params=None,**kwargs):
-        if kwargs or not _harmless(query):self._snapshot._invalidate(permanent=True)
+        if kwargs or not _harmless(query,params):self._snapshot._invalidate(permanent=True)
         try:self._inner.execute(query,params,**kwargs)
         except BaseException:
             self._snapshot._invalidate(permanent=True)
@@ -104,7 +108,7 @@ class ReadSnapshot(HealthCatalogue):
             # Ordinary data reads cannot change metadata in the established
             # RR/read-only transaction. They are never cached. Commands that
             # could cross the transaction/session boundary disable reuse.
-            if kwargs or not _harmless(query):self._invalidate(permanent=True)
+            if kwargs or not _harmless(query,params):self._invalidate(permanent=True)
             try:return self.connection.execute(query,params,**kwargs)
             except BaseException:
                 self._invalidate(permanent=True)
