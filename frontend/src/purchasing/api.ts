@@ -1,7 +1,7 @@
 import {recoveryStore,uuid,type InvalidPending} from '../components/exactRecovery';
 import type {components} from '../api/purchasing.generated';
 import {request, type Session} from '../receiving/api';
-export {ApiError, accessChanged, date, isZero, priceMinor, priceInput, quantity, rupiah, scope} from '../receiving/api';
+export {ApiError, accessChanged, amount, date, isZero, priceMinor, priceInput, quantity, rupiah, scope} from '../receiving/api';
 export type {Session};
 export type Schema = components['schemas'];
 export const PREFIX='/api/v1/purchasing/settlements';

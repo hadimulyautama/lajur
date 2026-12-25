@@ -7,12 +7,12 @@ function isoOf(text:string){
 }
 /** DD-MM-YYYY on every device. A bare date input follows the browser's language
  * instead, so the same day would read differently here than on server forms. */
-export function DateField({label,value,onChange,min,max,readOnly=false}:{label:string;value:string;onChange:(iso:string)=>void;min?:string;max?:string;readOnly?:boolean}){
+export function DateField({label,value,onChange,min,max,readOnly=false,optional=false}:{label:string;value:string;onChange:(iso:string)=>void;min?:string;max?:string;readOnly?:boolean;/** Empty is allowed; an unreadable date is passed on as typed, so the caller cannot mistake it for empty. */optional?:boolean}){
  const id=useId(),native=useRef<HTMLInputElement>(null);const[text,setText]=useState(human(value));
  useEffect(()=>{if(value&&isoOf(text)!==value)setText(human(value));},[value]);
  const iso=isoOf(text);
- const problem=!iso?'Gunakan tanggal-bulan-tahun, contoh 26-12-2026.':min&&iso<min?'Tidak boleh sebelum '+human(min)+'.':max&&iso>max?'Tidak boleh sesudah '+human(max)+'.':'';
- const change=(next:string)=>{setText(next);const day=isoOf(next);onChange(day&&(!min||day>=min)&&(!max||day<=max)?day:'');};
+ const problem=optional&&!text.trim()?'':!iso?'Gunakan tanggal-bulan-tahun, contoh 26-12-2026.':min&&iso<min?'Tidak boleh sebelum '+human(min)+'.':max&&iso>max?'Tidak boleh sesudah '+human(max)+'.':'';
+ const change=(next:string)=>{setText(next);const day=isoOf(next);onChange(day&&(!min||day>=min)&&(!max||day<=max)?day:optional?next.trim():'');};
  return <div className="field"><label htmlFor={id}>{label}</label><span className="date-field">
   <input id={id} type="text" inputMode="numeric" autoComplete="off" maxLength={10} placeholder="DD-MM-YYYY" value={text} readOnly={readOnly} onChange={e=>change(e.target.value)} aria-invalid={!!problem} aria-describedby={problem?id+'-error':undefined}/>
   {!readOnly&&<><button type="button" className="btn btn-outline-secondary" aria-label={'Pilih '+label.toLowerCase()} onClick={()=>{const input=native.current;if(!input)return;input.value=iso;try{input.showPicker();}catch{input.focus();}}}>

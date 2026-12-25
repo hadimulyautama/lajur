@@ -1,7 +1,7 @@
 import {waktu} from '../components/waktu';
 import {usePurchaseShellGuard} from '../purchasing/usePurchaseShellGuard';
 import {LoadingStatus} from '../components/LoadingStatus';
-import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {useInfiniteQuery,useQuery,useQueryClient} from '@tanstack/react-query';
 import {Link,Route,Routes,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
 import {PagedTransactions,useAppendObserver,useMobileList,type TransactionRow} from '../components/PagedTransactions';
@@ -108,12 +108,12 @@ export function AdvancesApplication({parent}:{parent:Session}){
  return <Workspace key={scope(s).join(':')} session={s}/>;
 }
 /** Receipt-backed invoice only. Legacy direct invoices cannot use this DP path. */
-export function InvoicePayments({session,id,active}:{session:Session;id:string;active:boolean}){
+export function InvoicePayments({session,id,active,fallback=null}:{session:Session;id:string;active:boolean;fallback?:ReactNode}){
  const bootstrap=useQuery({queryKey:['advances-bootstrap',...scope(session)],queryFn:({signal})=>call<Session>('/bootstrap',session,signal),retry:false});
  const ready=!!bootstrap.data&&bootstrap.data.actor_id===session.actor_id&&bootstrap.data.company_id===session.company_id&&!bootstrap.error&&active;
  const source=useQuery({queryKey:[...moneyPrefix(session),'invoice',id],queryFn:({signal})=>call<Schema['MoneyInvoice']>('/invoices/'+id,session,signal),enabled:ready,retry:false});
- if(!ready||!source.data||source.error)return null;
+ if(!ready||!source.data||source.error)return fallback;
  const v=source.data;
- return <><dl className="receiving-facts"><div><dt>Nilai tagihan</dt><dd>{rupiah(v.gross_minor)}</dd></div><div><dt>DP dialokasikan</dt><dd>{rupiah(v.allocated_minor)}</dd></div><div><dt>Dibayar</dt><dd>{rupiah(v.paid_minor)}</dd></div></dl>
+ return <><dl className="receiving-facts"><div><dt>Nilai tagihan</dt><dd>{rupiah(v.gross_minor)}</dd></div><div><dt>DP dialokasikan</dt><dd>{rupiah(v.allocated_minor)}</dd></div><div><dt>Dibayar</dt><dd>{rupiah(v.paid_minor)}</dd></div><div><dt>Sisa utang</dt><dd><strong>{rupiah(v.remaining_minor)}</strong></dd></div></dl>
  {bootstrap.data!.capabilities.write&&v.remaining_minor!=='0'&&<div className="receiving-actions"><Link className="btn btn-outline-secondary" to={path(v.order_id)+'/baru/allocation?'+new URLSearchParams({invoice:id})}>Alokasikan DP</Link></div>}</>;
 }

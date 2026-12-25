@@ -1,5 +1,4 @@
 """Received-and-invoiced purchases through the same authenticated staff entry points."""
-from . import purchasing_lifecycle226 as lifecycle
 from .navigasi_halaman import halaman
 from . import daftar_transaksi_mobile as mobile
 from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
@@ -20,7 +19,7 @@ from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 router=APIRouter();BASE='/pembelian/tagihan'
 STYLE=INVENTORY_STYLES+STYLES+tax_ui.STYLE+'<style>.purchase-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.purchase-fields>*{min-width:0;overflow-wrap:anywhere}.purchase-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:16px 0}.purchase-actions a{min-height:44px;display:inline-flex;align-items:center}.purchase-summary{padding:16px;border:1px solid #b4ccbb;border-radius:10px;overflow-wrap:anywhere}.purchase-detail dl{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr);gap:8px 16px}.purchase-detail dd{margin:0;overflow-wrap:anywhere}.purchase-detail dt{font-weight:650}.purchase-report table{min-width:720px}.purchase-detail table{min-width:720px}.purchase-detail table td:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}.purchase-detail table td:nth-child(2){white-space:nowrap}@media(max-width:1050px){.stock-form .item-grid{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){.purchase-fields{grid-template-columns:minmax(0,1fr)}.purchase-detail dl{grid-template-columns:minmax(0,1fr);gap:4px}.purchase-detail dd{margin-bottom:12px}}</style>'
 NOTICE=tax_ui.NOTICE
-LIMITS='Untuk barang milik perusahaan, seluruhnya Bayar Nanti. Pembayaran dicatat dari detail tagihan. Penerimaan/tagihan terpisah, ongkir, diskon header, valuta asing dan retur belum tersedia. '+tax_ui.DATE_LIMIT
+LIMITS='Untuk barang yang tiba bersama fakturnya. Pembayaran dicatat dari detail tagihan sesudah disimpan. Ongkir, diskon keseluruhan dan valuta asing belum tersedia. '+tax_ui.DATE_LIMIT
 
 
 async def browser_form(request:Request):
@@ -85,9 +84,11 @@ def impact(snap=None,mode='baru'):
     return body
 
 
-def source_summary(row):
+def source_summary(row,heading=False):
     if not row:return '<p>Informasi sumber belum dimuat; identitas permintaan dan isian tetap.</p>'
     s=row['snapshot'];pairs=[('Dokumen',row['nomor']+' · versi '+str(row['versi'])),('Pemasok',s['pemasok']['nama']),('Gudang',s['gudang']['kode']+' · '+s['gudang']['nama']),('Tanggal transaksi',tanggal_tampil(row['tanggal'])),('Tanggal faktur pemasok',tanggal_tampil(row['tanggal_faktur'])),('Jatuh tempo',tanggal_tampil(row['jatuh_tempo']) if row['jatuh_tempo'] else 'Belum ditentukan'),('Nomor faktur pemasok',row['nomor_faktur']),('Akun utang',s['akun_utang']['kode']+' · '+s['akun_utang']['nama']),('Nilai tagihan',domain.money(row['total']))]
+    # Under its own heading the number is already there, and the payment card owns the amounts.
+    if heading:pairs=[p for p in pairs if p[0] not in('Dokumen','Nilai tagihan')]+[('Referensi',row['referensi'] or '—')]
     return '<div class="purchase-summary purchase-detail"><dl>'+''.join('<dt>'+text(k)+'</dt><dd>'+text(v)+'</dd>' for k,v in pairs)+'</dl></div>'
 
 
@@ -205,6 +206,12 @@ def form_page(request,source_id=None,mode='baru',duplicate=False):
             if source_id and not original:raise HTTPException(404,'Pembelian tidak tersedia.')
             if original and original['jenis']!='masuk':raise HTTPException(409,'Buka dokumen pembelian asal; catatan pembalik tidak dapat disalin/dikoreksi.')
             current=domain.values_from(original,key,active[1],values['csrf'],correction=mode=='ubah',duplicate=duplicate) if original and mode!='hapus' else dict(values)
+            if mode=='baru' and not original:
+                # The company's own mapping from Pengaturan; without one the field stays empty.
+                from . import purchase_defaults224 as defaults
+                try:
+                    with conn.transaction():current['akun_utang']=defaults.resolve(conn,active[1]).payable_account
+                except defaults.DefaultAccountError:pass
             opts=domain.options(conn,current) if mode!='hapus' else {}
             snap=None;error=''
             if mode=='hapus':
@@ -329,7 +336,7 @@ def detail(request:Request,ident:UUID,bayar_page:int=1):
             text(i['akun_persediaan'])+' · '+text(i['nama_aset']),domain.money(i['nilai'])+tax_ui.item_snapshot(i)],labels=('Barang','Jumlah input / dasar','Akun persediaan','Nilai persediaan / PPN'),
             row_key='purchase-item:'+str(ident)+':'+str(i['produk']))for i in s['item'])
         history=''.join('<p>'+waktu_tampil(at)+' · <a href="'+BASE+'/'+str(old)+'">Sumber</a> → <a href="'+BASE+'/'+str(inv)+'">Pembalik</a> → <a href="'+BASE+'/'+str(rep)+'">Pengganti</a></p>' for old,inv,rep,at in lineage)
-        return mobile.STYLE+'<div class="inventory purchase-detail"><section class="panel"><h2>'+text(row['nomor'])+' · versi '+str(row['versi'])+'</h2><nav class="purchase-actions" aria-label="Tindakan pembelian">'+actions+'</nav>'+('<p class="notice">'+text(reason)+'</p>' if reason else '')+links+payment_html+lifecycle.direct_invoice_notice()+source_summary(row)+tax_ui.summary(s)+'<p>Referensi: '+text(row['referensi'] or '—')+'</p>'+table('Barang saat dicatat',('Barang','Jumlah input / dasar','Akun persediaan','Nilai persediaan / PPN'),rows).replace('<table>','<table data-record-list>',1)+'<p><a href="/jurnal/'+str(row['jurnal'])+'">Buka jurnal</a></p><h2>Riwayat</h2>'+history+('<p><a href="'+BASE+'/'+str(row['pembalik'])+'">Buka pembalik</a></p>' if row['pembalik'] else '')+'<p>Dicatat '+waktu_tampil(row['waktu'])+'. Identitas dan nilai saat pencatatan dipertahankan.</p></section></div>'+mobile.SCRIPT
+        return mobile.STYLE+'<div class="inventory purchase-detail"><section class="panel"><h2>'+text(row['nomor'])+' · versi '+str(row['versi'])+'</h2><nav class="purchase-actions" aria-label="Tindakan pembelian">'+actions+'</nav>'+('<p class="notice">'+text(reason)+'</p>' if reason else '')+links+source_summary(row,heading=True)+table('Barang',('Barang','Jumlah input / dasar','Akun persediaan','Nilai persediaan / PPN'),rows).replace('<table>','<table data-record-list>',1)+tax_ui.summary(s)+payment_html+'<p><a href="/jurnal/'+str(row['jurnal'])+'">Buka jurnal</a></p><h2>Riwayat</h2>'+history+('<p><a href="'+BASE+'/'+str(row['pembalik'])+'">Buka pembalik</a></p>' if row['pembalik'] else '')+'<p>Dicatat '+waktu_tampil(row['waktu'])+'.</p></section></div>'+mobile.SCRIPT
     return web._stream_page('Detail pembelian',active,request,load,'<section class="panel"><h2>Informasi pembelian</h2><p>Menyiapkan dokumen, tindakan dan riwayat…</p></section>',fixed=header())
 
 

@@ -49,5 +49,5 @@ def section(conn,invoice,page=1):
         out+='<p>Dicatat '+waktu_tampil(created)+'.</p></article>'
     out+='</div>'+history_controls([r for r in st['history'] if r[2]=='bayar']+([None] if st['more'] else []),'bayar_page','Pembayaran per halaman')
     if st.get('groups'):out+='<p>Riwayat ini memuat pembayaran kas/bank. Pembayaran gabungan dikelola sebagai satu dokumen melalui tautannya; alokasi DP ditampilkan pada ringkasan.</p>'
-    if st.get('singles'):return out+'<p>Ubah/Hapus dikelola per pembayaran dan menjaga jurnal asal. Versi historis tetap dapat dibuka melalui riwayat.</p>'
+    if st.get('singles'):return out
     return out+'<p>Ubah pembayaran tunggal belum tersedia. Salah catat dapat dihapus per pembayaran jika periode asal terbuka, lalu dicatat ulang. Tagihan yang memiliki riwayat pembayaran belum dapat diubah/dihapus pada tahap ini; alokasi tidak dipindahkan.</p>'
