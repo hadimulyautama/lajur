@@ -26,8 +26,13 @@ function mount(credit:()=>Response){
  return screen.findByRole('combobox',{name:/Akun/});
 }
 it('a new return starts from the company credit account',async()=>{
- expect(await mount(()=>reply({company_id:session.company_id,revision:1,account,valid:true}))).toHaveValue(account.label);
+ expect(await mount(()=>reply({company_id:session.company_id,revision:1,account,valid:true,issue:null}))).toHaveValue(account.label);
 });
-it.each([['not set',()=>reply({company_id:session.company_id,revision:0,account:null,valid:false})],['no longer valid',()=>reply({company_id:session.company_id,revision:1,account,valid:false})],['unavailable',()=>reply({code:'unavailable',message:'Belum tersedia',fields:[],request_id:null},503)]]as const)('the account stays empty when the default is %s',async(_n,credit)=>{
- expect(await mount(credit)).toHaveValue('');
+it.each([
+ ['belum diatur',()=>reply({company_id:session.company_id,revision:0,account:null,valid:false,issue:'setup_required'})],
+ ['sudah nonaktif',()=>reply({company_id:session.company_id,revision:1,account,valid:false,issue:'inactive'})],
+ ['tidak memenuhi syarat',()=>reply({company_id:session.company_id,revision:1,account,valid:false,issue:'invalid'})],
+ ['belum dapat dibaca',()=>reply({code:'unavailable',message:'Belum tersedia',fields:[],request_id:null},503)],
+]as const)('the account stays empty and the form says why: %s',async(reason,credit)=>{
+ expect(await mount(credit)).toHaveValue('');expect(screen.getByText(new RegExp(reason))).toBeVisible();
 });

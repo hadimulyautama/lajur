@@ -31,7 +31,11 @@ dto!(DefaultReceipt {company_id:Id,request_id:Id,revision:u32});
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 #[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
 pub enum CreditDefaultKind { #[cfg_attr(feature="channel",serde(rename="supplier_credit_default"))] SupplierCreditDefault }
-dto!(CreditDefault {company_id:Id,revision:u32,account:Option<super::reads::Choice>,valid:bool});
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+#[cfg_attr(feature="channel",serde(rename_all="snake_case"))]
+pub enum CreditIssue {SetupRequired,Inactive,Invalid}
+dto!(CreditDefault {company_id:Id,revision:u32,account:Option<super::reads::Choice>,valid:bool,issue:Option<CreditIssue>});
 dto!(CreditDefaultCommand {company_id:Id,request_id:Id,kind:CreditDefaultKind,base_revision:u32,credit_account:String,reason:String});
 pub struct ValidatedCreditDefault(pub(crate) CreditDefaultCommand);
 impl ValidatedCreditDefault {pub fn command(&self)->&CreditDefaultCommand{&self.0}}

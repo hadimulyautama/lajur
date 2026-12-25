@@ -13,7 +13,7 @@ import {accessChanged,call,date,forget,path,pending,rupiah,scope,type Kind,type 
 export const moneyPrefix=(s:Session)=>['advances',...scope(s)];
 const message=(e:unknown)=>e instanceof Error?e.message:'Data belum dapat dimuat.';
 function State({error,retry}:{error?:unknown;retry?:()=>void}){if(!error)return <LoadingStatus/>;return <section className="receiving-section"><p role={error?'alert':'status'}>{message(error)}</p>{!!error&&retry&&<button className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button>}</section>;}
-function Back({to}:{to:string}){return <Link className="btn btn-outline-secondary" to={to}>← Kembali</Link>;}
+function Back({to}:{to:string}){return <Link className="btn btn-outline-secondary back-link" to={to}>← Kembali</Link>;}
 function OrderList({session,onAccessLost}:{session:Session;onAccessLost:()=>void}){
  const{orderId}=useParams();const[params,setParams]=useSearchParams();const filter=params.get('kind')??'';
  const order=useQuery({queryKey:[...moneyPrefix(session),'order',orderId],queryFn:({signal})=>call<Schema['MoneyOrder']>('/orders/'+orderId,session,signal)});

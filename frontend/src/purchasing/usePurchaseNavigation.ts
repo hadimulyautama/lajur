@@ -49,13 +49,15 @@ export function usePurchaseNavigation({family,pathname,identity,evidence,back,bl
       for(const anchor of hidden){if(!anchor.isConnected){hidden.delete(anchor);continue;}}
       if(!backLink||backLink.hidden){for(const anchor of hidden)anchor.hidden=false;hidden.clear();return;}
       for(const anchor of document.querySelectorAll<HTMLAnchorElement>('#lajur-purchasing .back-link,#lajur-receiving .back-link')){
-        if(place(anchor.href)!==place(backLink.href)||anchor.hidden&&!hidden.has(anchor))continue;
+        if(anchor.hidden&&!hidden.has(anchor))continue;
+        if(place(anchor.href)!==place(backLink.href)){if(hidden.delete(anchor))anchor.hidden=false;continue;}
         if(document.activeElement===anchor)backLink.focus({preventScroll:true});
         anchor.hidden=true;hidden.add(anchor);
       }
     };
     deduplicate();const observer=new MutationObserver(deduplicate);
     observer.observe(document.getElementById('main-content')??shell,{childList:true,subtree:true});
+    if(backLink)observer.observe(backLink,{attributes:true,attributeFilter:['href']});
     return()=>{observer.disconnect();for(const anchor of hidden)anchor.hidden=false;for(const a of links)a.removeAttribute('aria-current');};
   },[family,pathname,identity.actor_id,identity.company_id,evidence?.actor_id,evidence?.company_id,evidence?.document_id,evidence?.kind,back,blocked]);
 }

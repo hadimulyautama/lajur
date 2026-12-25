@@ -64,7 +64,7 @@ export function PagedTransactions<T>({identity,title,description,titleRole='sect
  const sentinel=useAppendObserver(mobile,!!query.hasNextPage,query.isFetching,query.isError,()=>void more());
  useEffect(()=>{if(accessChanged(query.error))onAccessLost();},[query.error]);
  const change=(next:Record<string,string>)=>{setParams({...Object.fromEntries(params),...next});restored.current='';scrollTarget()?.scrollTo({top:0,behavior:'instant'});};
- const link=(r:TransactionRow,children:ReactNode)=>r.to?<Link to={r.to} state={{returnTo:location.pathname+location.search}} onClick={()=>savePosition(r.id)}>{children}</Link>:r.href?<a href={r.href} onClick={()=>savePosition(r.id)}>{children}</a>:<div aria-disabled="true">{children}{r.disabledReason&&<small>{r.disabledReason}</small>}</div>;
+ const link=(r:TransactionRow,children:ReactNode)=>r.to?<Link to={r.to} state={{returnTo:location.pathname+location.search,parent:location.state??undefined}} onClick={()=>savePosition(r.id)}>{children}</Link>:r.href?<a href={r.href} onClick={()=>savePosition(r.id)}>{children}</a>:<div aria-disabled="true">{children}{r.disabledReason&&<small>{r.disabledReason}</small>}</div>;
  const error=(e:unknown)=>e instanceof Error?e.message:'Data belum dapat dimuat.';
  return <section className="transaction-workspace" aria-labelledby={headingId}><div className="receiving-heading"><div><h2 id={headingId} className={titleRole==='page'?'transaction-page-title':undefined}>{title}</h2><p>{description}</p></div>{action&&<div className="transaction-heading-actions">{action}</div>}</div>
   {filters&&<div className="transaction-filters">{filters}</div>}

@@ -45,7 +45,7 @@ export function SupplierCreditDefaultWorkspace({session,checking=false}:{session
  if(!q.data||base===null)return panel(<p role="status">Memuat akun kredit pemasok…</p>);
  const current=q.data;
  return panel(<><p className="purchase-settings-intro">Terisi otomatis pada formulir Retur dan tetap dapat diganti di sana. Tanpa pengaturan ini, akun dipilih pada setiap retur.</p>
-  {!current.account?<p role="status">Belum ditetapkan.</p>:current.valid?<p role="status">Tersimpan: {current.account.label}</p>:<p role="alert">Akun tersimpan, {current.account.label}, sudah tidak dapat dipakai untuk retur. Pilih akun lain.</p>}
+  {!current.account?<p role="status">Belum ditetapkan.</p>:current.valid?<p role="status">Tersimpan: {current.account.label}</p>:<p role="alert">Akun tersimpan, {current.account.label}, {current.issue==='inactive'?'sudah nonaktif':'tidak memenuhi syarat untuk retur'}. Pilih akun lain.</p>}
   <form onSubmit={submit}><fieldset disabled={disabled}>
    <SearchSelect label="Akun kredit pemasok" value={account} onChange={setAccount} load={load} scope={session.company_id+':supplier-credit-default'} required disabled={disabled} onAccessChanged={()=>setLost(true)} hint="Akun aset untuk nilai retur yang belum diterima uangnya. Ketik nama atau kode."/>
    <label className="purchase-settings-reason">Alasan pemilihan<textarea rows={2} maxLength={240} required value={reason} onChange={e=>setReason(e.target.value)}/></label></fieldset>

@@ -296,7 +296,7 @@ impl Dao {
             guard()?;
             let result:Json<Value>=match rpc {
                 Rpc::PurchaseDefaultsApply=>sqlx::query_scalar("SELECT lajur.simpan_akun_pembelian_default77(($1::jsonb->>'request_id')::uuid,($1::jsonb->>'base_revision')::integer,$1::jsonb->>'advance_account',$1::jsonb->>'payable_account',$1::jsonb->>'reason')").bind(Json(payload)).fetch_one(&mut *tx).await,
-                Rpc::SupplierCreditDefaultRead=>sqlx::query_scalar("SELECT lajur.akun_kredit_pemasok_default78()").fetch_one(&mut *tx).await,
+                Rpc::SupplierCreditDefaultRead=>sqlx::query_scalar("WITH d AS MATERIALIZED (SELECT lajur.akun_kredit_pemasok_default78() v) SELECT v||jsonb_build_object('issue',CASE WHEN v->>'revision'='0' THEN 'setup_required' WHEN (v->>'valid')::boolean THEN NULL WHEN EXISTS(SELECT FROM lajur.rekening r WHERE r.perusahaan_id=(v->>'company_id')::uuid AND r.kode=v->'account'->>'value' AND NOT r.aktif) THEN 'inactive' ELSE 'invalid' END) FROM d").fetch_one(&mut *tx).await,
                 Rpc::SupplierCreditDefaultApply=>sqlx::query_scalar("SELECT lajur.simpan_akun_kredit_pemasok_default78(($1::jsonb->>'request_id')::uuid,($1::jsonb->>'base_revision')::integer,$1::jsonb->>'credit_account',$1::jsonb->>'reason')").bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::PurchasePolicyRead=>sqlx::query_scalar("SELECT lajur.baca_kebijakan_pembelian77()").fetch_one(&mut *tx).await,
                 Rpc::PurchasePolicyApply=>sqlx::query_scalar("SELECT lajur.simpan_kebijakan_pembelian77(($1::jsonb->>'request_id')::uuid,($1::jsonb->>'base_revision')::integer,($1::jsonb->>'order_required')::boolean,$1::jsonb->>'reason')").bind(Json(payload)).fetch_one(&mut *tx).await,

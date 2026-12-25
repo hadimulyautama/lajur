@@ -10,6 +10,8 @@ type Props={session:Session;kind:Kind;source:Source;stored?:Stored;action?:'upda
  initial?:Schema['InvoiceInput']|Schema['ReturnInput']|Schema['AssetReturnInput']|Schema['RefundInput'];
  /** The company's own mapping from Pengaturan: a starting point, never a guess. */
  defaultAccount?:Choice;
+ /** Why the company mapping could not fill the account. */
+ accountNote?:string;
  loadAccounts:LoadChoices;loadGainAccounts?:LoadChoices;
  onCancel:()=>void;onApplied:(result:Schema['PurchaseApplied'])=>void;onUncertain:()=>void;onAccessLost:()=>void};
 const names={invoice:'tagihan',return:'retur',refund:'penerimaan refund'};
@@ -18,7 +20,7 @@ const micros=(v:string)=>{const[a,b='']=v.replace(',','.').split('.');return Big
 
 /** One explicit save. Source facts are read-only; no browser valuation or
  * implicit allocation, refund, stock recognition or document save occurs. */
-export function DocumentForm({session,kind,source,stored,initial,action,defaultAccount,loadAccounts,loadGainAccounts,onCancel,onApplied,onUncertain,onAccessLost}:Props){
+export function DocumentForm({session,kind,source,stored,initial,action,defaultAccount,accountNote,loadAccounts,loadGainAccounts,onCancel,onApplied,onUncertain,onAccessLost}:Props){
  const original=stored?.input??initial,editing=!!stored,deleting=action==='delete';
  const originalDay=original?(original.kind==='invoice'?original.invoice_on:original.kind==='return'?original.returned_on:original.refunded_on):session.today;
  const originalAccount=original?(original.kind==='invoice'?original.payable_account:original.kind==='return'?original.vendor_credit_account:original.cash_account):defaultAccount?.value??'';
@@ -70,7 +72,7 @@ export function DocumentForm({session,kind,source,stored,initial,action,defaultA
  useEffect(()=>{if(blocker.state!=='blocked')return;if(busy||uncertain){blocker.reset();return;}if(confirm('Tinggalkan isian yang belum disimpan?')){leaving.current=true;blocker.proceed();}else blocker.reset();},[blocker,busy,uncertain]);
  useEffect(()=>{
   const unload=(e:BeforeUnloadEvent)=>{if(!complete.current&&!leaving.current&&(dirty||busy||uncertain)){e.preventDefault();e.returnValue='';}};
-  const click=(e:MouseEvent)=>{const a=(e.target as Element)?.closest('a');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||a.target==='_blank'||a.href===location.href||complete.current||leaving.current)return;if(busy||uncertain){e.preventDefault();e.stopPropagation();}else if(dirty&&!confirm('Tinggalkan isian yang belum disimpan?')){e.preventDefault();e.stopPropagation();}};
+  const click=(e:MouseEvent)=>{const a=(e.target as Element)?.closest('a');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||a.target==='_blank'||a.href===location.href||complete.current||leaving.current)return;if(busy||uncertain){e.preventDefault();e.stopPropagation();}else if(dirty){if(confirm('Tinggalkan isian yang belum disimpan?'))leaving.current=true;else{e.preventDefault();e.stopPropagation();}}};
   window.addEventListener('beforeunload',unload);document.addEventListener('click',click,true);return()=>{window.removeEventListener('beforeunload',unload);document.removeEventListener('click',click,true);};
  },[dirty,busy,uncertain]);
  const cancel=()=>{if(busy||uncertain)return;if(!dirty||confirm('Batalkan isian yang belum disimpan?')){leaving.current=true;onCancel();}};
@@ -96,6 +98,7 @@ export function DocumentForm({session,kind,source,stored,initial,action,defaultA
    {deleting&&<p>Hapus membalik pencatatan yang salah pada tanggal asal bila status dan periode mengizinkan. Ini tidak menyatakan barang diretur atau uang diterima.</p>}
   </section>
   {!deleting&&<fieldset className="receiving-section" disabled={busy||uncertain}>
+   {accountNote&&!account&&<p role="status" className="receiving-hold">{accountNote}</p>}
    <div className="field-grid"><DateField label={kind==='invoice'?'Tanggal faktur pemasok':kind==='return'?'Tanggal barang dikembalikan':'Tanggal uang diterima'} value={values.day} max={session.today} readOnly={editing} onChange={value=>form.setValue('day',value,{shouldDirty:true})}/>
     {kind==='invoice'&&<><label>Nomor faktur pemasok<input required maxLength={120} {...form.register('vendor_number')}/></label><DateField optional label="Jatuh tempo (opsional)" value={values.due} min={values.day||undefined} onChange={value=>form.setValue('due',value,{shouldDirty:true})}/></>}
     <SearchSelect label={accountLabel} value={account} required load={loadAccounts} scope={scope(session).join('|')+'|purchasing|'+kind} onChange={choice=>{setAccount(choice);form.setValue('account',choice?.value??'',{shouldDirty:true});}} onAccessChanged={onAccessLost}/>

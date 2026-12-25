@@ -16,9 +16,15 @@ const store=recoveryStore<CreditPending>('lajur-supplier-credit-default-pending'
 export const pendingCredit=store.pending;
 export const forgetCredit=store.forget;
 export function rememberCredit(s:Session,command:CreditCommand){return store.remember(s,{version:1,actor_id:s.actor_id,company_id:s.company_id,request_id:command.request_id,command});}
+/** What the return form tells the operator; it never picks an account instead. */
+export const creditIssue:Record<NonNullable<CreditDefault['issue']>,string>={
+ setup_required:'Akun kredit pemasok belum diatur. Admin perlu mengaturnya sekali di Pengaturan. Untuk retur ini, pilih akunnya di bawah.',
+ inactive:'Akun kredit pemasok di Pengaturan sudah nonaktif. Admin perlu memilih akun lain di Pengaturan. Untuk retur ini, pilih akunnya di bawah.',
+ invalid:'Akun kredit pemasok di Pengaturan tidak memenuhi syarat untuk retur. Admin perlu memilih akun lain di Pengaturan. Untuk retur ini, pilih akunnya di bawah.',
+};
 export function checkedCredit(v:unknown,s:Session):CreditDefault {
  const choice=(x:unknown)=>keys(x,['value','label'])&&text(x.value,64)&&typeof x.label==='string';
- if(!keys(v,['company_id','revision','account','valid'])||v.company_id!==s.company_id||!revision(v.revision)||typeof v.valid!=='boolean'||(v.revision===0?v.account!==null||v.valid:!choice(v.account)))throw new Error('Akun kredit pemasok belum dapat diverifikasi.');
+ if(!keys(v,['company_id','revision','account','valid','issue'])||v.company_id!==s.company_id||!revision(v.revision)||typeof v.valid!=='boolean'||v.valid!==(v.issue===null)||(v.revision===0)!==(v.issue==='setup_required')||!(v.issue===null||Object.hasOwn(creditIssue,String(v.issue)))||(v.revision===0?v.account!==null||v.valid:!choice(v.account)))throw new Error('Akun kredit pemasok belum dapat diverifikasi.');
  return v as CreditDefault;
 }
 export async function readCredit(s:Session,signal?:AbortSignal){return checkedCredit(await call<unknown>('/supplier-credit-default',s,signal),s);}

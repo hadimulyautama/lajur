@@ -5959,7 +5959,8 @@
           "company_id",
           "revision",
           "account",
-          "valid"
+          "valid",
+          "issue"
         ],
         "properties": {
           "company_id": {
@@ -5982,6 +5983,21 @@
           },
           "valid": {
             "type": "boolean"
+          },
+          "issue": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "setup_required",
+                  "inactive",
+                  "invalid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },

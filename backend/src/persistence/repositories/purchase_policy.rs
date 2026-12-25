@@ -27,7 +27,7 @@ impl crate::business::ports::purchase_policy::SupplierCreditDefaultRepository fo
  fn read_credit_default<'a>(&'a self,a:&'a Actor)->Operation<'a,CreditDefault>{
   Box::pin(async move{
    let r:CreditDefault=self.dao.call(&self.identity,&self.guard,a,Rpc::SupplierCreditDefaultRead,None,serde_json::json!({})).await?;
-   if r.company_id!=a.company||r.revision>1_000_000||(r.revision==0)!=r.account.is_none()||(r.valid&&r.account.is_none()){return Err(unavailable())}
+   if r.company_id!=a.company||r.revision>1_000_000||(r.revision==0)!=r.account.is_none()||r.valid!=r.issue.is_none()||(r.revision==0)!=(r.issue==Some(CreditIssue::SetupRequired))||(r.valid&&r.account.is_none()){return Err(unavailable())}
    Ok(r)
   })
  }

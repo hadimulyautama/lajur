@@ -55,7 +55,7 @@ it.each([false,true])('Purchasing Retur keeps shell, active stage and list conte
  vi.stubGlobal('matchMedia',vi.fn(()=>({matches:mobile,addEventListener:vi.fn(),removeEventListener:vi.fn()})));
  const {shell,heading,router}=mount('purchasing','/retur?q=fixture&page=2&per_page=50');await screen.findByText('Belum ada transaksi yang cocok.');stable(shell,heading);
  await userEvent.click(screen.getByRole('link',{name:/Catat retur/}));await screen.findByText('Tidak ada tagihan yang barangnya masih bisa diretur.');stable(shell,heading);
- expect(document.querySelector('#page-back')).toHaveAttribute('href','/pembelian/penyelesaian/retur');expect(document.querySelector('[data-purchase-stage="retur"]')).toHaveAttribute('aria-current','page');
+ expect(document.querySelector('#page-back')).toHaveAttribute('href','/pembelian/penyelesaian/retur?q=fixture&page=2&per_page=50');expect(document.querySelector('[data-purchase-stage="retur"]')).toHaveAttribute('aria-current','page');
  await act(async()=>{await router.navigate(-1);});await screen.findByText('Belum ada transaksi yang cocok.');expect(router.state.location.search).toBe('?q=fixture&page=2&per_page=50');stable(shell,heading);
  await act(async()=>{await router.navigate(1);});await screen.findByText('Tidak ada tagihan yang barangnya masih bisa diretur.');stable(shell,heading);expect(calls.every(c=>c.method==='GET')).toBe(true);
 });

@@ -7,12 +7,12 @@ import {SupplierCreditDefaultWorkspace} from './SupplierCreditDefault';
 import {checkedCredit,pendingCredit} from './creditDefaultApi';
 import type {Session} from '../supplier-money/api';
 const s:Session={api_version:'1',actor_id:'11111111-1111-4111-8111-111111111111',company_id:'22222222-2222-4222-8222-222222222222',company_name:'Perusahaan Uji',csrf_token:'x'.repeat(43),today:'2026-12-24',capabilities:{read:true,write:true}};
-const none={company_id:s.company_id,revision:0,account:null,valid:false},account={value:'1190',label:'1190 · Piutang Retur Pemasok'};
+const none={company_id:s.company_id,revision:0,account:null,valid:false,issue:'setup_required'},account={value:'1190',label:'1190 · Piutang Retur Pemasok'};
 const reply=(v:unknown,status=200)=>new Response(JSON.stringify(v),{status,headers:{'Content-Type':'application/json'}});
 let cache:QueryClient,stored:unknown,sent:Record<string,unknown>[],choices:string[],onSave:(p:Record<string,unknown>)=>Response|Promise<Response>;
 beforeEach(()=>{
  sessionStorage.clear();stored=none;sent=[];choices=[];cache=new QueryClient({defaultOptions:{queries:{retry:false,gcTime:Infinity}}});
- onSave=p=>{stored={company_id:s.company_id,revision:1,account,valid:true};return reply({company_id:s.company_id,request_id:p.request_id,revision:1});};
+ onSave=p=>{stored={company_id:s.company_id,revision:1,account,valid:true,issue:null};return reply({company_id:s.company_id,request_id:p.request_id,revision:1});};
  vi.stubGlobal('fetch',vi.fn(async(input:RequestInfo|URL,init?:RequestInit)=>{
   const url=new URL(String(input),'https://uji.invalid');
   if(url.pathname.endsWith('/supplier-money/supplier-credit-default'))return reply(stored);
@@ -42,8 +42,8 @@ it('an unknown result keeps the same request for the retry',async()=>{
  await screen.findByText('Akun kredit pemasok tersimpan.');expect(sent).toHaveLength(2);expect(sent[1]).toEqual(sent[0]);
 });
 it('an account that no longer qualifies is reported and not reused',async()=>{
- stored={company_id:s.company_id,revision:2,account,valid:false};mount();
- expect(await screen.findByRole('alert')).toHaveTextContent('sudah tidak dapat dipakai');expect(screen.getByRole('combobox',{name:/Akun kredit pemasok/})).toHaveValue('');
+ stored={company_id:s.company_id,revision:2,account,valid:false,issue:'inactive'};mount();
+ expect(await screen.findByRole('alert')).toHaveTextContent('sudah nonaktif');expect(screen.getByRole('combobox',{name:/Akun kredit pemasok/})).toHaveValue('');
 });
 it('a reply for another company or without an account is rejected',()=>{
  expect(()=>checkedCredit({...none,company_id:s.actor_id},s)).toThrow();expect(()=>checkedCredit({...none,revision:1},s)).toThrow();expect(checkedCredit(none,s)).toEqual(none);

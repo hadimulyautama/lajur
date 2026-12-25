@@ -799,6 +799,7 @@ export interface components {
             revision: number;
             account: components["schemas"]["Choice"] | null;
             valid: boolean;
+            issue: ("setup_required" | "inactive" | "invalid") | null;
         };
         SupplierCreditDefaultCommand: {
             company_id: components["schemas"]["Id"];
