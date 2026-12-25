@@ -19,6 +19,10 @@ def tabs(body):
     return re.findall(r'<a href="([^"]+)"( aria-current="page")?>',found[0])if found else[]
 
 class MenuTests(unittest.TestCase):
+    def test_redundant_entries_leave_the_menu(self):
+        links=menu(page('/beranda'))
+        self.assertIn('/biaya',links);self.assertIn('/manufaktur',links)
+        self.assertNotIn('/biaya-dibayar-di-muka',links);self.assertNotIn('/manufaktur/konversi',links)
     def test_conversion_stays_reachable_on_every_manufacturing_page(self):
         for path,current in(('/manufaktur',0),('/manufaktur/baru',0),('/manufaktur/konversi',1),('/manufaktur/konversi/baru',1),('/manufaktur/konversi/pengaturan',1)):
             for frontend in(False,True):

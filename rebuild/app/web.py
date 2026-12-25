@@ -96,7 +96,7 @@ def _page(title, content, session, *, frontend_header=False):
     from .produk import enabled as produk_enabled
     product_nav = '<a href="/produk">Produk dan Satuan</a>' if produk_enabled() else ''
     from . import manufaktur_gate
-    if manufaktur_gate.enabled(): product_nav += '<a href="/manufaktur">Manufaktur</a><a href="/manufaktur/konversi">Konversi Produk</a>'
+    if manufaktur_gate.enabled(): product_nav += '<a href="/manufaktur">Manufaktur</a>'
     from .persediaan_gate import enabled as persediaan_enabled
     from . import aset_gate62
     # Konversi Produk is a tab of Manufaktur; its handlers also need Persediaan.
@@ -109,8 +109,6 @@ def _page(title, content, session, *, frontend_header=False):
     tax_nav = '<a href="/pajak">Katalog PPN</a>' if pajak_enabled() else ''
     from . import faktur_jasa_web
     expense_nav = '<a href="/biaya">Biaya</a>' if _posting_enabled() else ''
-    if _posting_enabled() and os.environ.get('LAJUR_BIAYA_DIMUKA_ENABLED')=='1':
-        expense_nav += '<a href="/biaya-dibayar-di-muka">Biaya Dibayar di Muka</a>'
     from . import penawaran
     sales_nav = '<a href="'+('/penjualan' if faktur_jasa_web.enabled() else penawaran.BASE)+'">Penjualan</a>' if faktur_jasa_web.enabled() or penawaran.enabled() else ''
     ledger_nav = '<a href="/akun">Daftar Akun</a><a href="/kas-bank">Kas &amp; Bank</a>' if _posting_enabled() else '<span class="unavailable">Daftar Akun · belum aktif</span>'
