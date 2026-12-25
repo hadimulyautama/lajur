@@ -1,0 +1,82 @@
+"""Menu entries replaced by tabs, and Beranda as the normal first page."""
+from contextlib import nullcontext
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock,patch
+import os,re,sys,unittest
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from app import biaya69_tampilan,biaya_dimuka_tampilan,header_navigasi,sidebar,web
+FLAGS=('LAJUR_POSTING_ENABLED','LAJUR_PRODUK_ENABLED','LAJUR_PERSEDIAAN_ENABLED','LAJUR_MANUFAKTUR_ENABLED','LAJUR_BIAYA_DIMUKA_ENABLED','LAJUR_BIAYA_BERULANG_ENABLED')
+
+def page(path,*,off=(),frontend=False):
+    conn=MagicMock();conn.execute.return_value.fetchone.return_value=('QA','qa@example.invalid',1)
+    flags={name:'0'if name in off else'1'for name in FLAGS}
+    with patch.dict(os.environ,flags),patch.object(web.db,'identitas',return_value=nullcontext(conn)),header_navigasi.page_context(path):
+        return web._page('Halaman QA','ISI',('actor','company','csrf'),frontend_header=frontend).body.decode()
+def menu(body):return re.findall(r'href="([^"]+)"',re.search(r'<nav id="main-navigation".*?</nav>',body,re.S)[0])
+def tabs(body):
+    found=re.search(r'<nav class="manufacturing-sections".*?</nav>',body,re.S)
+    return re.findall(r'<a href="([^"]+)"( aria-current="page")?>',found[0])if found else[]
+
+class MenuTests(unittest.TestCase):
+    def test_conversion_stays_reachable_on_every_manufacturing_page(self):
+        for path,current in(('/manufaktur',0),('/manufaktur/baru',0),('/manufaktur/konversi',1),('/manufaktur/konversi/baru',1),('/manufaktur/konversi/pengaturan',1)):
+            for frontend in(False,True):
+                with self.subTest(path=path,frontend=frontend):
+                    body=page(path,frontend=frontend);found=tabs(body)
+                    self.assertEqual([a for a,_ in found],['/manufaktur','/manufaktur/konversi'])
+                    self.assertEqual([bool(b)for _,b in found],[current==0,current==1])
+                    self.assertLess(body.index('<main id="main-content"'),body.index('<nav class="manufacturing-sections"'))
+    def test_tabs_follow_module_availability_and_page(self):
+        self.assertEqual(tabs(page('/manufaktur',off=('LAJUR_PERSEDIAAN_ENABLED',))),[])
+        self.assertEqual(tabs(page('/manufaktur/konversi',off=('LAJUR_MANUFAKTUR_ENABLED',))),[])
+        self.assertEqual(tabs(page('/beranda')),[]);self.assertEqual(tabs(page('/produk')),[])
+    def test_expense_tabs_follow_enabled_modules(self):
+        def links(active,**flags):
+            with patch.dict(os.environ,{'LAJUR_BIAYA_BERULANG_ENABLED':'1','LAJUR_BIAYA_DIMUKA_ENABLED':'1',**flags}):
+                return re.findall(r'<a href="([^"]+)"( aria-current="page")?',biaya69_tampilan.tabs(active))
+        for n,active in enumerate(('biaya','berulang','dimuka')):
+            found=links(active);self.assertEqual([a for a,_ in found],['/biaya','/biaya/berulang','/biaya-dibayar-di-muka'])
+            self.assertEqual([i for i,(_,b)in enumerate(found)if b],[n])
+        self.assertEqual([a for a,_ in links('biaya',LAJUR_BIAYA_DIMUKA_ENABLED='0')],['/biaya','/biaya/berulang'])
+    def test_prepaid_list_keeps_its_routes_inside_the_expense_tabs(self):
+        body=biaya_dimuka_tampilan.listing([],{},1)
+        self.assertIn('href="/biaya-dibayar-di-muka" aria-current="page"',body);self.assertIn('href="/biaya-dibayar-di-muka/baru"',body)
+        self.assertIn("path.startsWith('/biaya-dibayar-di-muka/'))path='/biaya'",sidebar.NAVIGATION_SCRIPT)
+    def test_tab_pages_name_their_menu_as_parent(self):
+        for path,parent in(('/biaya-dibayar-di-muka','/biaya'),('/manufaktur/konversi','/manufaktur')):
+            with header_navigasi.page_context(path):body=header_navigasi.page_header('X')
+            self.assertIn('data-nav-back href="'+parent+'"',body)
+        with header_navigasi.page_context('/biaya-dibayar-di-muka/baru'):body=header_navigasi.page_header('X')
+        self.assertIn('data-nav-back href="/biaya-dibayar-di-muka"',body)
+
+class HomeTests(unittest.TestCase):
+    def target(self,company,available=True):
+        reader=MagicMock();reader.execute.return_value.fetchone.return_value=(1,)if available else None
+        with patch.object(web,'_session',return_value=('actor',company,'hash')),patch.object(web.identity_stream116,'reader',return_value=nullcontext(reader)):
+            return web.login_form(SimpleNamespace()).headers['location']
+    def test_active_session_opens_beranda_or_company_choice(self):
+        self.assertEqual(self.target('company'),'/beranda')
+        self.assertEqual(self.target(None),'/perusahaan');self.assertEqual(self.target('company',False),'/perusahaan')
+    def test_company_choice_opens_beranda(self):
+        conn=MagicMock();conn.execute.return_value.fetchone.return_value=('hash',)
+        request=SimpleNamespace(cookies={'lajur_session':'x'*43})
+        with patch.object(web,'_session',return_value=('actor',None,'hash')),patch.object(web,'_csrf'),patch.object(web.db,'identitas',return_value=nullcontext(conn)):
+            self.assertEqual(web.select_company(request,'company','csrf').headers['location'],'/beranda')
+    def login(self,companies):
+        conn=MagicMock()
+        def query(sql,args=()):
+            result=MagicMock()
+            if 'count(*)'in sql:result.fetchone.return_value=(0,)
+            elif 'SELECT jumlah'in sql:result.fetchone.return_value=None
+            elif 'INSERT INTO lajur.percobaan_login'in sql:result.fetchone.return_value=(1,)
+            elif 'FROM lajur.pengguna'in sql:result.fetchone.return_value=('actor','stored')
+            elif 'ORDER BY c.id LIMIT 2'in sql:result.fetchall.return_value=[(c,)for c in companies]
+            return result
+        conn.execute.side_effect=query
+        with patch.object(web,'_login_csrf'),patch.object(web.db,'identitas',return_value=nullcontext(conn)),patch.object(web.sandi,'cocok',return_value=True):
+            return web.login(SimpleNamespace(),'qa@example.invalid','x','csrf').headers['location']
+    def test_password_login_opens_beranda_or_company_choice(self):
+        self.assertEqual(self.login(['a']),'/beranda');self.assertEqual(self.login(['a','b']),'/perusahaan')
+
+if __name__=='__main__':unittest.main()

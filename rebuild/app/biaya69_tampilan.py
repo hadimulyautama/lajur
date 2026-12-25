@@ -4,6 +4,7 @@ All money arguments use the existing journal minor-unit formatter. Styling is
 scoped to expense surfaces and consumes the shell's light/dark theme tokens.
 """
 from html import escape
+import os
 
 from .kas_bank import rupiah
 
@@ -44,13 +45,16 @@ def icon(name):
 
 
 def tabs(active='biaya'):
-    """Real page navigation, not ARIA tabs or an in-page content switch."""
-    if active not in ('biaya', 'berulang'):
+    """Existing GET destinations; current page proves its own availability."""
+    if active not in ('biaya', 'berulang', 'dimuka'):
         raise ValueError('Halaman Biaya tidak dikenal.')
     links = []
-    for key, url, label, glyph in (
-            ('biaya', '/biaya', 'Biaya', 'document'),
-            ('berulang', '/biaya/berulang', 'Biaya Berulang', 'recurring')):
+    for key, url, label, glyph, flag in (
+            ('biaya', '/biaya', 'Biaya', 'document', None),
+            ('berulang', '/biaya/berulang', 'Biaya Berulang', 'recurring', 'LAJUR_BIAYA_BERULANG_ENABLED'),
+            ('dimuka', '/biaya-dibayar-di-muka', 'Dibayar di Muka', 'clock', 'LAJUR_BIAYA_DIMUKA_ENABLED')):
+        if flag and key != active and os.environ.get(flag) != '1':
+            continue
         current = ' aria-current="page"' if key == active else ''
         links.append('<a href="' + url + '"' + current + '>' + icon(glyph)
                      + '<span>' + label + '</span></a>')

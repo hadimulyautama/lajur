@@ -23,6 +23,8 @@ from . import db, sandi, identity_stream116
 from .jurnal import JurnalTidakValid, validasi_baris
 
 router = APIRouter()
+# First page of a normal entry. Direct links never pass through these redirects.
+HOME = '/beranda'
 # New personal-device logins: one lifetime for the server row and both cookies.
 SESSION_SECONDS = 30 * 24 * 60 * 60
 TABLE_SCRIPT = """<script>(()=>{
@@ -97,6 +99,8 @@ def _page(title, content, session, *, frontend_header=False):
     if manufaktur_gate.enabled(): product_nav += '<a href="/manufaktur">Manufaktur</a><a href="/manufaktur/konversi">Konversi Produk</a>'
     from .persediaan_gate import enabled as persediaan_enabled
     from . import aset_gate62
+    # Konversi Produk is a tab of Manufaktur; its handlers also need Persediaan.
+    sections = header_navigasi.manufacturing_sections(manufaktur_gate.enabled() and persediaan_enabled())
     purchasing_visible = persediaan_enabled() or aset_gate62.enabled() or _posting_enabled()
     inventory_nav = '<a href="/pembelian">Pembelian</a>' if purchasing_visible else ''
     if persediaan_enabled():inventory_nav+='<a href="/persediaan">Persediaan</a>'
@@ -142,7 +146,7 @@ def _page(title, content, session, *, frontend_header=False):
         '@media(max-width:760px){.app{display:block}'
         '.topbar{padding:15px 20px}.badge{margin-left:0}main{padding:28px 18px 50px}.panel{padding:19px}.form-grid{display:block}h1{font-size:26px}}'
         +SIDEBAR_STYLE+'</style>'+LIST_STYLE+header_navigasi.STYLE+'</head><body><a class="skip-link" href="#main-content">Lewati menu, ke halaman</a><div class="app"><aside class="sidebar" id="sidebar-host"><div class="brand">Lajur</div><nav id="main-navigation" aria-label="Navigasi utama"><a href="/beranda">Beranda</a><span class="nav-title">Pembukuan</span>'
-        +('<a href="/jurnal-manual">Jurnal Manual</a>' if os.environ.get('LAJUR_JURNAL_MANUAL_ENABLED')=='1' else '<a href="/draf">Draf Jurnal</a>')+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+report_nav+settings_nav+'</nav></aside><dialog class="navigation-dialog" id="navigation-dialog" aria-modal="true" aria-labelledby="navigation-title"><header class="drawer-header"><h2 id="navigation-title">Menu Lajur</h2><button type="button" id="menu-close">Tutup menu</button></header><div class="drawer-navigation" id="drawer-navigation"></div></dialog><div class="workspace">'+toolbar+NAVIGATION_SCRIPT+'<main id="main-content" data-company="'+escape(str(session[1]),quote=True)+'" data-actor="'+escape(str(session[0]),quote=True)+'" tabindex="-1">'+(''if frontend_header else header_navigasi.page_header(title)+header_navigasi.SCRIPT)+content+'</main></div></div>'+(''if frontend_header else TABLE_SCRIPT+LIST_SCRIPT+frontend_assets.markup())+'</body></html>',
+        +('<a href="/jurnal-manual">Jurnal Manual</a>' if os.environ.get('LAJUR_JURNAL_MANUAL_ENABLED')=='1' else '<a href="/draf">Draf Jurnal</a>')+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+report_nav+settings_nav+'</nav></aside><dialog class="navigation-dialog" id="navigation-dialog" aria-modal="true" aria-labelledby="navigation-title"><header class="drawer-header"><h2 id="navigation-title">Menu Lajur</h2><button type="button" id="menu-close">Tutup menu</button></header><div class="drawer-navigation" id="drawer-navigation"></div></dialog><div class="workspace">'+toolbar+NAVIGATION_SCRIPT+'<main id="main-content" data-company="'+escape(str(session[1]),quote=True)+'" data-actor="'+escape(str(session[0]),quote=True)+'" tabindex="-1">'+sections+(''if frontend_header else header_navigasi.page_header(title)+header_navigasi.SCRIPT)+content+'</main></div></div>'+(''if frontend_header else TABLE_SCRIPT+LIST_SCRIPT+frontend_assets.markup())+'</body></html>',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
 
@@ -248,7 +252,7 @@ def login_form(request: Request):
     if session[1] is not None:
         with identity_stream116.reader() as connection:
             available = connection.execute(identity_stream116.PRINCIPAL, (session[0], session[1])).fetchone() is not None
-    return RedirectResponse('/draf' if available else '/perusahaan', status_code=303,
+    return RedirectResponse(HOME if available else '/perusahaan', status_code=303,
                             headers={'Cache-Control':'no-store'})
 
 
@@ -356,7 +360,7 @@ def login(request: Request, email: str, password: str, csrf: str):
         if wants_html(request):
             return _login_page('Email atau kata sandi tidak cocok. Periksa isian dan coba lagi.', email=normalized, status=401)
         raise HTTPException(401, 'Email atau kata sandi tidak cocok.')
-    response = RedirectResponse('/draf' if selected_company is not None else '/perusahaan', status_code=303)
+    response = RedirectResponse(HOME if selected_company is not None else '/perusahaan', status_code=303)
     response.set_cookie('lajur_session',token,secure=True,httponly=True,samesite='strict',max_age=SESSION_SECONDS)
     response.set_cookie('lajur_csrf',csrf_token,secure=True,httponly=True,samesite='strict',max_age=SESSION_SECONDS)
     response.delete_cookie('lajur_login_csrf',secure=True,httponly=True,samesite='strict')
@@ -420,7 +424,7 @@ def select_company(request: Request, company: UUID = Form(...), csrf: str = Form
     with db.identitas() as connection:
         row = connection.execute('UPDATE lajur.sesi SET perusahaan_id=%s WHERE id_hash=%s AND EXISTS (SELECT 1 FROM lajur.keanggotaan m JOIN lajur.perusahaan c ON c.id=m.perusahaan_id WHERE m.pengguna_id=%s AND m.perusahaan_id=%s AND m.aktif AND c.aktif AND m.peran=\'admin\' AND EXISTS (SELECT 1 FROM lajur.prinsipal p WHERE p.pengguna_id=m.pengguna_id AND p.perusahaan_id=m.perusahaan_id)) RETURNING id_hash', (company,_hash(token),session[0],company)).fetchone()
         if row is None: raise HTTPException(403, 'Perusahaan tidak tersedia.')
-    return RedirectResponse('/draf',status_code=303)
+    return RedirectResponse(HOME,status_code=303)
 
 
 @router.get('/keluar', response_class=HTMLResponse)

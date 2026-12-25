@@ -295,6 +295,25 @@ def _purchase_crumbs(path, crumbs, query):
         return [*root, ('/pembelian-aset?tab=' + stage, 'Aset Tetap'), *crumbs[1:]], False
     return crumbs, False
 
+def _section_crumbs(path, crumbs):
+    """Tabs keep their own routes but sit inside the menu entry that opens them."""
+    for root, parent in (('/biaya-dibayar-di-muka', ('/biaya', 'Biaya')),
+                         ('/manufaktur/konversi', ('/manufaktur', 'Manufaktur'))):
+        if path == root or path.startswith(root + '/'):
+            return [parent, *crumbs]
+    return crumbs
+
+def manufacturing_sections(conversion):
+    """Server-rendered tabs for destinations the caller has already allowed."""
+    path = logical_path()
+    if not conversion or not (path == '/manufaktur' or path.startswith('/manufaktur/')):
+        return ''
+    base = '/manufaktur/konversi'
+    current = base if path == base or path.startswith(base + '/') else '/manufaktur'
+    return '<nav class="manufacturing-sections" aria-label="Bagian Manufaktur">' + ''.join(
+        '<a href="' + href + '"' + (' aria-current="page"' if href == current else '') + '>' + label + '</a>'
+        for href, label in (('/manufaktur', 'Produk &amp; Formula'), (base, 'Konversi Produk'))) + '</nav>'
+
 def page_header(title):
     path, method, referer = _request.get()
     if method != 'GET' and referer:
@@ -305,6 +324,7 @@ def page_header(title):
             path = referer
     root, crumbs = route(path, title)
     crumbs, category_index = _purchase_crumbs(path, crumbs, _header_query.get())
+    crumbs = _section_crumbs(path, crumbs)
     purchase = len(crumbs) > 1 and crumbs[0] == ('/pembelian', 'Pembelian') and crumbs[1][1] in ('Persediaan', 'Aset Tetap')
     parent = next((href for href, _ in reversed(crumbs) if href), '')
     items = []
