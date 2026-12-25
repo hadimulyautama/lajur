@@ -709,6 +709,85 @@ export interface components {
             serial: string | null;
             location: string | null;
         };
+        AssetReceiptAccountBinding: {
+            line_id: components["schemas"]["Id"];
+            asset_account: string;
+        };
+        AssetReceiptCommand: {
+            /** @constant */
+            kind: "asset_receipt_recognition";
+            company_id: components["schemas"]["Id"];
+            request_id: components["schemas"]["Id"];
+            document_id: components["schemas"]["Id"];
+            receipt_id: components["schemas"]["Id"];
+            document_revision: number;
+            receipt_revision: number;
+            defaults_revision: number;
+            /** Format: date */
+            recognized_on: string;
+            unbilled_account: string;
+            accounts: components["schemas"]["AssetReceiptAccountBinding"][];
+            reference: string;
+            fingerprint?: string | null;
+        };
+        WriteAssetReceiptCommand: components["schemas"]["AssetReceiptCommand"] & {
+            fingerprint: string;
+        };
+        AssetReceiptLine: {
+            id: components["schemas"]["Id"];
+            label: string;
+            quantity: string;
+            unit: string;
+            estimate_minor: string;
+        };
+        AssetReceiptContext: {
+            company_id: components["schemas"]["Id"];
+            document_id: components["schemas"]["Id"];
+            receipt_id: components["schemas"]["Id"];
+            number: string;
+            supplier: string;
+            document_revision: number;
+            receipt_revision: number;
+            /** Format: date */
+            controlled_on: string;
+            defaults_revision: number;
+            advance_account: string;
+            payable_account: string;
+            recognized: boolean;
+            invoiced: boolean;
+            lines: components["schemas"]["AssetReceiptLine"][];
+        };
+        AssetReceiptJournalLine: {
+            account: string;
+            debit_minor: string;
+            credit_minor: string;
+        };
+        AssetReceiptApplied: {
+            company_id: components["schemas"]["Id"];
+            document_id: components["schemas"]["Id"];
+            receipt_id: components["schemas"]["Id"];
+            request_id: components["schemas"]["Id"];
+        };
+        AssetReceiptPreview: {
+            company_id: components["schemas"]["Id"];
+            document_id: components["schemas"]["Id"];
+            receipt_id: components["schemas"]["Id"];
+            fingerprint: string;
+            /** Format: date */
+            recognized_on: string;
+            total_minor: string;
+            asset_count: number;
+            journal: components["schemas"]["AssetReceiptJournalLine"][];
+        };
+        AssetReceiptChoice: {
+            value: string;
+            label: string;
+        };
+        AssetReceiptChoices: {
+            items: components["schemas"]["AssetReceiptChoice"][];
+            page: number;
+            more: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -730,7 +809,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PurchaseCommand"];
+                "application/json": components["schemas"]["PurchaseCommand"] | components["schemas"]["AssetReceiptCommand"];
             };
         };
         responses: {
@@ -741,7 +820,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PurchasePreview"];
+                    "application/json": components["schemas"]["PurchasePreview"] | components["schemas"]["AssetReceiptPreview"];
                 };
             };
             /** @description Request rejected or unavailable; no sensitive diagnostics. */
@@ -837,7 +916,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PurchaseApplyCommand"];
+                "application/json": components["schemas"]["PurchaseApplyCommand"] | components["schemas"]["WriteAssetReceiptCommand"];
             };
         };
         responses: {
@@ -848,7 +927,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PurchaseApplied"];
+                    "application/json": components["schemas"]["PurchaseApplied"] | components["schemas"]["AssetReceiptApplied"];
                 };
             };
             /** @description First commit; 200 for an exact replay. */
@@ -858,7 +937,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PurchaseApplied"];
+                    "application/json": components["schemas"]["PurchaseApplied"] | components["schemas"]["AssetReceiptApplied"];
                 };
             };
             /** @description Request rejected or unavailable; no sensitive diagnostics. */
@@ -1051,7 +1130,7 @@ export interface operations {
     purchaseSource: {
         parameters: {
             query: {
-                kind: "invoice" | "return" | "refund";
+                kind: "invoice" | "return" | "refund" | "asset_receipt_recognition";
             };
             header: {
                 "X-Lajur-Company": string;
@@ -1070,7 +1149,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PurchaseSource"];
+                    "application/json": components["schemas"]["PurchaseSource"] | components["schemas"]["AssetReceiptContext"];
                 };
             };
             /** @description Request rejected or unavailable; no sensitive diagnostics. */
@@ -1156,10 +1235,14 @@ export interface operations {
     purchaseChoices: {
         parameters: {
             query: {
-                kind: "payable_account" | "vendor_credit_account" | "cash_account" | "asset_gain_account";
+                kind: "payable_account" | "vendor_credit_account" | "cash_account" | "asset_gain_account" | "asset_receipt_account";
                 q?: string;
                 page?: number;
                 selected?: string;
+                /** @description Required for asset_receipt_account; genuine asset purchase root. */
+                document_id?: components["schemas"]["Id"];
+                /** @description Required for asset_receipt_account. */
+                account_kind?: "asset" | "unbilled";
             };
             header: {
                 "X-Lajur-Company": string;
@@ -1176,7 +1259,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ChoicePage"];
+                    "application/json": components["schemas"]["ChoicePage"] | components["schemas"]["AssetReceiptChoices"];
                 };
             };
             /** @description Request rejected or unavailable; no sensitive diagnostics. */

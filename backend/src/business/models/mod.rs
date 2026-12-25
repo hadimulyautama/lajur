@@ -236,3 +236,5 @@ pub mod canonical_reports;
 pub mod direct_goods_money;
 
 pub mod purchase_policy;
+
+pub mod asset_receipt;

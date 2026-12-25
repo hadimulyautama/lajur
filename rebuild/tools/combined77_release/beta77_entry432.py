@@ -254,7 +254,7 @@ def application_start(mode, manifest_path, manifest_sha):
          and manifest.get('candidate_sha') == os.environ.get('RAILWAY_GIT_COMMIT_SHA'),
          'runtime candidate manifest')
     need(manifest.get('backend_readiness_sha256') ==
-         'b4e076c4952ea958068d3335ccdd2bd755da0231d228918f868a05b303dcbe68',
+         '6e4eef7b9141c902b647e2dd129c8eec3e82a3d85574a2b73bc528e5f91e6b07',
          'schema77 compatible backend source')
     private_file('/app/bin/lajur-api', manifest['backend_binary_sha256'])
     # Launcher remains the canonical service entry; recovery adds only a reviewed ASGI boundary.

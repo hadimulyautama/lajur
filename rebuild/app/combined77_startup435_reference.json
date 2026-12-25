@@ -2,9 +2,10 @@
   "canonical_catalogue390_sha256": "b4264ed52839f25d096e1dd608419df367402ce167a21a56cd154deaf0e9bac6",
   "contract_sha256": "050444962c1e3253558ad7aceef24e227840eed0fbd78433f215387a20a6b8d8",
   "module": "0077_pembelian_terpadu",
-  "native_observation_sha256": "2ea07e39ad21251a5c5666d7e09020483aac567822362a0adf19d724e216d400",
+  "native_observation_sha256": "03688da3379a3d87108a1d42325f004e905d28b4293fed59abc9b550df7308ac",
+  "native_readiness506_sha256": "02d417942e534f7a2f32188c69e13959f04f1c0cafc5ef8ae426ff78a8c28b43",
   "predecessor_reference_sha256": "df9217cf857ab3ae3970e74f3f1e49259154861b71641a9ce9783ed926bb001a",
-  "proof_scope": "Native461 delta of two exact function bodies AP449+pin460, six affected catalogue checks and registry72 with rollback/OID/ACL preservation. Unchanged catalogue checks reuse native456/452. Canonical390 field remains named historical baseline, not a new complete catalogue checksum.",
+  "proof_scope": "Native506 captured exact AP449/pin446/historical498/eligibility502 function changes under rollback with unchanged OID/ACL/owner/signature; only ten affected scalar catalogue fingerprints advance. All 71 query texts/params and predecessor/baseline expectations retained. Native508 measured expanded 185-object registry; all previous 120 objects retained, canonical77 objects added. This reference is not execution or release approval.",
   "query_expectations": [
     {
       "baseline_expected": true,
@@ -464,49 +465,49 @@
       "params": null,
       "predecessor_expected": "36f0bd080540b37da6afac727d68451250172760b8a660a84f413e9b0c18aa76",
       "query_sha256": "7215a4ed6fff05a5ddb3c431af597cbad87472123c3184c8b835aa5e3bd3967c",
-      "successor_expected": "c6a6b62ec30c5fa733c1132b43f3fee2eb24db3adc409630dda8ef1dc2cb1ae8"
+      "successor_expected": "cd45d407166d0e2e2d19528e952fb51b71852241711190a93a6db3dacef78d92"
     },
     {
       "baseline_expected": "539d59ced90495280cab1a4a3f5a4e76290fb858207a4a9027ed64d7e098e07b",
       "params": null,
       "predecessor_expected": "e7af035e3926c860cacb04085e8bfe1b26ca9d85c05c4309613e67593fd3f128",
       "query_sha256": "6ec5ce3b3b5ff31fb0885ba8e33a7af200e84a4d2c0cb2a1a1a21b8621b59c2c",
-      "successor_expected": "c58f7df93b46ad1d44b009bf5991f905e4b1c9a61d513fb5ed39f906404ec459"
+      "successor_expected": "140496ce76015017df7daece5b2d88991c0d18eb2d5d91413cf49c0d227d93ec"
     },
     {
       "baseline_expected": "66ef2444c72ed9f55407397756f2506836e90666a3870941d4b9c372a09da81a",
       "params": null,
       "predecessor_expected": "b583e5eec7ecdb7afcd6f3ac9744ab3b580f4b6f39ed98663fc7a005f26bf9a6",
       "query_sha256": "d5c605b3b8dee65474ca237867a7239f279dfbe724469486d81b192a3996d5bf",
-      "successor_expected": "f25e1a53d3835a7fab48576fcd8a32a7a4e891def7727175d151177c4792cf56"
+      "successor_expected": "d1aa0d82154ca04ebd0d436c757c5fbf53dc22180f4b6df38d479b5b42ef4b6c"
     },
     {
       "baseline_expected": "10e3812e9e9c98e9af411a49b55eaacfbf28873c65113fc2a1fb8bb03ad35d51",
       "params": null,
       "predecessor_expected": "3999a711542c86f5404714c5819020cc6e1f0c2505265a15d60000401f70458a",
       "query_sha256": "46c9a01fad4792768da3e1b4d80bb86be25a850a1c564961c48391c27f7e585e",
-      "successor_expected": "3f0c501e1ab10538e7caab2dde146b6eddbc9ba471f682961afde3fe4e4ede64"
+      "successor_expected": "f3cb8657d6da8fc467b4c1b4d2011a1a9169b531905e128c32ea3e9ee6d46c92"
     },
     {
       "baseline_expected": "179e0dc2b6c24b27fa8a19633464d62a716ed94cae9f8b4c232d163b54e17a06",
       "params": null,
       "predecessor_expected": "e73c87b432769f9801702b4770d7ebccdf1ae39bbf678654d5f7444c10183ed6",
       "query_sha256": "51701f0bc8b95d0405a6a6a3f4d6188bf4ed94afedd85de237304c7555243477",
-      "successor_expected": "e40ac3811d3abc973e42b43e562f5bad46846a9421ce2242112fb807f914a435"
+      "successor_expected": "1e62d645569319a34be9fbe06d8f9210c5f58c6498bf7f9bd89bc5da40a20a7a"
     },
     {
       "baseline_expected": "52dd49d7b7a6dc2877b6ac6acfa7922c4816a2b9bb122728825fa1aee73efa6d",
       "params": null,
       "predecessor_expected": "f6bd33dfe121ecd640318b07f51ae9314a9b6ff41f2429545ea356b97e9dcbc7",
       "query_sha256": "7bc91294e3be9d771efd3434d7a588958bafd031fed2721aa37a4d17f2bc025a",
-      "successor_expected": "90bf9b80ab50107fc420d888ca843a236dda95aaab95ad69efe791fdc2e4b5cc"
+      "successor_expected": "2690249ebfb528d8500a07871aba98cb1ecba23228dc8a70bf06c40aeac51391"
     },
     {
       "baseline_expected": "312bd3be8c1af8e0a42a0bfd36efeee2d05c80a64153d4a0fd21588b0211751d",
       "params": null,
       "predecessor_expected": "a0f660eae21c2b3abd1262c6d7a3002b53ab367bbc30772bd9ffdb21a8dc2fb5",
       "query_sha256": "4f34011ebbf2298e91ef175945c24b9f13066b9d7df88dfa92701360eccf389e",
-      "successor_expected": "743a98276824e762dfda2a3a5061c32b67dea74f8b04c16320f5ce3edaf564a8"
+      "successor_expected": "f0e70ca6b6ad8db2a788aedd4f93824fb045d44d0d3b84c2c444bb82fd4fe4a7"
     },
     {
       "baseline_expected": "e0730539108175fe710e7637b6ec7f7b1f762c85bd356f5cfe0540bd1c8c38a6",
@@ -520,7 +521,7 @@
       "params": null,
       "predecessor_expected": "c67f6023219e610802cdb69a0924027c9df58215877af1fedbad33ec9452035c",
       "query_sha256": "99f071cd4b7517921606fb0cc0086b3081e85d8c43330b91731f8a7cbe306586",
-      "successor_expected": "c20a6a13c0851f70ecacddaeb0f5a0131cef0ec07a792eb29bc74994ae7041e6"
+      "successor_expected": "3127986096dca8a99428c456064a59ec4a2597b778d319dd02ae96ea68684525"
     },
     {
       "baseline_expected": "12cb15cffbc9618109742d7a35491b84011f7e48bbb08a735bb84839a73aa0fc",
@@ -534,7 +535,7 @@
       "params": null,
       "predecessor_expected": "7766e3d7efe307bed089be3641da9243ad4edbc0f3ade9f0868c263c0fdfe72d",
       "query_sha256": "d1b58c1a07a5e53f59781b53bfde2682251abc9a35f343861ba0053a11065d7e",
-      "successor_expected": "26fbe54194d60910b26bd459c37d09a3d27d02ad57301ebb39b5aeff3311771d"
+      "successor_expected": "8535c3f4fa48d1c515de10dcff13a0d33d31c1b00aefd0a9028699cffb67590d"
     },
     {
       "baseline_expected": "b2e300d9ed14e26147b02bff8231fc5073c444a301b02aa7a46699b31c6b04cf",
@@ -548,7 +549,7 @@
       "params": null,
       "predecessor_expected": "dc8b7febd4ac38367c0231257bf0db18d90f73854eff85db6832420c9f656639",
       "query_sha256": "15e49e4d7dbab44f98ddc286534c2c00a590cdb63a788250b117634604f25bdc",
-      "successor_expected": "44944fc13b02c32e8b67e835f243d43a30facf3747210bc454b055be7be03fbd"
+      "successor_expected": "57067cc77891d1980fdb9e2df54fb937a837a2e76d3f0d126201c6fa4de2a5e2"
     },
     {
       "baseline_expected": true,
@@ -564,5 +565,6 @@
       "query_sha256": "e5c7bc718d126eacf7f81874a298761c31d2fe21b5a7de93424203e8ad5c9df6",
       "successor_expected": "13240bb86ab8bc9f78aa0cfdc9b72ad29f79fa5486f62346c962b00ea3e09473"
     }
-  ]
+  ],
+  "registry_objects508_sha256": "102176c65f2ae1981621dc62d1441496a6f5ae0d0c27373467d17294b5d23775"
 }

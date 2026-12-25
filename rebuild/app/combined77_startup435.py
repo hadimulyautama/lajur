@@ -5,10 +5,10 @@ import hashlib,json
 from pathlib import Path
 MODULE='0077_pembelian_terpadu'
 CONTRACT='050444962c1e3253558ad7aceef24e227840eed0fbd78433f215387a20a6b8d8'
-REGISTRY_SHA='7819e3f47cb87bbea4f5ff5c17376f0b49ab243682d81d961afc5becedaf1a4a'
+REGISTRY_SHA='50245a27a279426b9d942efac1b8982e0224bcf478313fe534290dc2e7095a66'
 PREDECESSOR_REFERENCE_SHA='df9217cf857ab3ae3970e74f3f1e49259154861b71641a9ce9783ed926bb001a'
-REFERENCE_SHA='ca15cdbfb680fdd31a2be9dca0351d33353d50c500885e83e6d3ebe544622ae1'
-REGISTRY_SQL_SHA='b4e076c4952ea958068d3335ccdd2bd755da0231d228918f868a05b303dcbe68'
+REFERENCE_SHA='01683ae411b0e130543b83b341c770d2c9fe5beb6e0b96279a8f61249dcdf12a'
+REGISTRY_SQL_SHA='6e4eef7b9141c902b647e2dd129c8eec3e82a3d85574a2b73bc528e5f91e6b07'
 REF_PATH=Path(__file__).with_name('combined77_startup435_reference.json')
 SQL_PATH=Path(__file__).resolve().parents[1]/'release'/'combined76_registry.sql'
 FOOTPRINT="SELECT to_regclass('lajur.sumber_adopsi_serah77')IS NOT NULL OR to_regclass('lajur.unit_adopsi_serah77')IS NOT NULL OR to_regclass('lajur.kebijakan_pembelian77')IS NOT NULL"
