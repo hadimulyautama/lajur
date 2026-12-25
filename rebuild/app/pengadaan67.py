@@ -5,8 +5,11 @@ resolution, purpose immutability and write-time locking. This module never posts
 """
 from copy import deepcopy
 from datetime import date as Date
+from decimal import Decimal
+import os
 import re
 from uuid import UUID, uuid4
+from psycopg.types.json import Jsonb
 from . import pembelian_dokumen as documents
 from .isian_tanggal import parse as parse_day
 from .tampilan_tanggal import hari_ini,tanggal_tampil
@@ -309,6 +312,16 @@ def history(conn, doc, *, page=1, size=20):
     if get(conn, doc) is None:
         return []
     return documents.history(conn, doc, page=page, size=size)
+
+
+def received(conn, company, doc):
+    """Whether goods of this order arrived; the receipt reader stays the owner."""
+    if os.getenv('LAJUR_RECEIVING_ENABLED') != '1':
+        return False
+    command = dict(company_id=str(company), id=str(doc), order_id=None, q='', page=1,
+                   per_page=20, kind=None, selected=None)
+    row = conn.execute("SELECT lajur.baca_penerimaan_barang68('order',%s)", (Jsonb(command),)).fetchone()[0]
+    return any(Decimal(str(item['received'])) > 0 for item in row['items'])
 
 
 def _payload(values, raw=None):

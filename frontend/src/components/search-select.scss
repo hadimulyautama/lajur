@@ -1,6 +1,6 @@
 @use 'bootstrap/scss/functions' as *;
 .lajur-search-select { position:relative; min-width:0; color:var(--ink,#203b31); font:inherit;
- label {display:block;font-weight:600;margin-bottom:.35rem} .lajur-choice-field {position:relative}
+ label,label.form-label {display:block;font-weight:600;margin-bottom:.35rem} .lajur-choice-field {position:relative}
  .form-control {box-sizing:border-box;width:100%;min-height:44px;padding:.6rem 2.6rem .6rem .75rem;border:1px solid var(--line,#a3b8ae);border-radius:.5rem;background:var(--field-bg,#fff);color:inherit;font:inherit;box-shadow:none}
  .form-control:focus {outline:2px solid var(--brand,#21634d);outline-offset:2px}.form-control[aria-invalid=true]{border-color:#b34132}.form-control:disabled{opacity:.6}
  button {font:inherit;cursor:pointer;min-height:44px;border:0;background:transparent;color:var(--brand,#21634d);padding:.45rem .75rem}.lajur-choice-clear {position:absolute;right:0;top:0;width:44px;font-size:1.4rem}

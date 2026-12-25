@@ -33,5 +33,20 @@ class Orders(unittest.TestCase):
         got=run([order],[],[]);self.assertEqual((got['price'],got['mode'],got['tax']),('250000','',None))
         self.assertEqual(domain.last_terms(None,'',[P+'2']),{})
 
+    def test_a_received_order_offers_no_change_the_database_refuses(self):
+        from uuid import uuid4
+        from app import pengadaan67_ui as view
+        from test_pengadaan67_ui import fixture,record
+        values,_=fixture(kind='pesanan');order=record(values)
+        order.update(status='disetujui',versions=[(1,'buat','disetujui','u1',datetime(2026,12,25,18,2,tzinfo=timezone.utc),{})],nama_pelaku={'u1':'staf@contoh.test'})
+        page=view.detail(order)
+        self.assertIn('/aksi/batal',page);self.assertIn('Dibuat</strong>',page);self.assertIn('26-12-2026 01:02 WIB · oleh staf@contoh.test',page)
+        page=view.detail({**order,'diterima':True})
+        for gone in('/aksi/batal','/ubah'):self.assertNotIn(gone,page)
+        self.assertIn('/duplikat',page)
+        def reader(got):return N(execute=lambda *_:N(fetchone=lambda:[{'items':[{'received':got}]}]))
+        with patch.dict('os.environ',{'LAJUR_RECEIVING_ENABLED':'1'}):
+            self.assertTrue(domain.received(reader('0.5'),uuid4(),uuid4()));self.assertFalse(domain.received(reader('0'),uuid4(),uuid4()))
+
 
 if __name__=='__main__':unittest.main()

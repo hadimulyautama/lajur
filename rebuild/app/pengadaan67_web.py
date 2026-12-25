@@ -11,6 +11,7 @@ from . import aset_gate62 as gate
 from .list_paging import size,page as list_page
 from .persediaan_forms import checked_json
 from .tampilan_tanggal import hari_ini
+from .biaya_dimuka_penanggung import labels
 
 router=APIRouter()
 submitted_form=auth.submitted_form
@@ -131,7 +132,9 @@ def detail(request:Request,ident:UUID):
     def load():
         with web._principal(active,read_snapshot=True)as conn:
             verify(conn);current=read_record(conn,ident);n=list_page('version_page');limit=size();history=domain.history(conn,ident,page=n,size=limit)
+            if current['jenis']=='pesanan':current['diterima']=domain.received(conn,active[1],ident)
         current['versions']=history[:limit];current['paging']=dict(version_page=dict(page=n,more=len(history)>limit,count=min(limit,len(history))))
+        current['nama_pelaku']=labels(active[1],{row[3]for row in current['versions']})
         # Navigation is already in the fixed shell; do not append it a second time.
         return view.detail(current,writable=gate.writable()).replace(view.nav(view.stage(current['jenis'])),'',1)
     with _place(ident,record['jenis']):

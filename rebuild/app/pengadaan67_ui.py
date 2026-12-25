@@ -5,6 +5,7 @@ from decimal import Decimal,ROUND_HALF_UP
 from urllib.parse import urlencode
 from . import pembelian_dokumen_ui as base,aset_ui_web as ui
 from .pembelian_navigasi67 import nav
+from .tampilan_tanggal import waktu_tampil
 from .isian_tanggal import field as date_field,STYLE as DATE_STYLE,SCRIPT as DATE_SCRIPT
 
 BASE='/pembelian'
@@ -12,6 +13,7 @@ DETAIL=BASE+'/dokumen/'
 CONTROL=('csrf','company','permintaan','event','revisi','jenis','alasan','sumber','fingerprint')
 ITEM=('id','produk','nama','jenis','merek','model','spesifikasi','deskripsi','jumlah','satuan','harga','produk_revisi','mode_pajak','pajak_id','versi_pajak')
 STATES=dict(tercatat='Tercatat',disetujui='Disetujui',ditolak='Ditolak',dibatalkan='Dibatalkan',dihapus='Dihapus',dipesan='Pemesanan sudah dibuat')
+ACTIONS=dict(buat='Dibuat',ubah='Diubah',pesan='Dibuat dari Penawaran',setujui='Disetujui',tolak='Ditolak',batal='Dibatalkan',hapus='Dihapus')
 MODES=(('belum_ditetapkan','PPN belum ditetapkan'),('tanpa_pajak','Tanpa PPN'),('belum_termasuk','Harga belum termasuk PPN'),('termasuk','Harga sudah termasuk PPN'))
 NOTICE='Belum mengubah stok, utang, atau kas.'
 TOTAL=dict(penawaran='Total penawaran',pesanan='Total pesanan')
@@ -199,12 +201,14 @@ def detail(record,writable=True):
     if source:extra+='<p>'+link(DETAIL+str(source['id']),'Penawaran sumber')+' · versi '+h(source.get('revisi',''))+'</p>'
     if extra:body+='<h3>Detail tambahan</h3>'+extra
     body+='<div class="document-actions">'
-    if writable and not closed and not order:body+=link(root+'/ubah','Ubah')
+    # The database refuses both once goods were received; do not offer them.
+    changeable=writable and not closed and not order and not record.get('diterima')
+    if changeable:body+=link(root+'/ubah','Ubah')
     if writable:body+=link(root+'/duplikat','Duplikat')
-    if writable and not closed and not order:body+=link(root+'/aksi/batal','Batalkan Pemesanan')if kind=='pesanan'else link(root+'/aksi/hapus','Hapus')
+    if changeable:body+=link(root+'/aksi/batal','Batalkan Pemesanan')if kind=='pesanan'else link(root+'/aksi/hapus','Hapus')
     body+='</div><p class="commercial-note">'+NOTICE+(' Penerimaan, tagihan, dan DP dicatat masing-masing.'if kind=='pesanan'else'')+'</p>'
     body+='<h3>Riwayat dokumen</h3><div data-list-items data-record-items>'
-    for revision,action,status,actor,when,payload in record.get('versions',[]):body+='<article class="asset-card" data-row-key="version:'+h(revision)+'"><strong>Versi '+h(revision)+' · '+h(action)+'</strong><p>'+h({'disetujui':'Tercatat'}.get(status,STATES.get(status,status))if kind=='pesanan'else STATES.get(status,status))+' · '+h(when)+' · oleh '+h(actor)+'</p></article>'
+    for revision,action,status,actor,when,payload in record.get('versions',[]):body+='<article class="asset-card" data-row-key="version:'+h(revision)+'"><strong>Versi '+h(revision)+' · '+h(ACTIONS.get(action,action))+'</strong><p>'+h({'disetujui':'Tercatat'}.get(status,STATES.get(status,status))if kind=='pesanan'else STATES.get(status,status))+' · '+h(waktu_tampil(when))+' · oleh '+h(record.get('nama_pelaku',{}).get(actor,'Pengguna terdahulu'))+'</p></article>'
     body+='</div>'
     paging=record.get('paging',{}).get('version_page')
     if paging:
@@ -223,11 +227,11 @@ def conversion(source,newid,values,*,error='',field='',snapshot=None,uncertain=F
 
 
 def action(record,action,values,*,error='',field='',snapshot=None,uncertain=False):
-    label={'setujui':'Setujui','tolak':'Tolak','hapus':'Hapus','batal':'Batalkan'}[action];root=path(record)
+    label={'setujui':'Setujui','tolak':'Tolak','hapus':'Hapus','batal':'Batalkan Pemesanan'}[action];root=path(record)
     body=STYLE+nav(stage(record['jenis']))+'<section class="panel"><h2>'+label+' '+h(record['nomor'])+'</h2><p>Dokumen dan audit tetap tercatat. Tindakan ini tidak mengubah jurnal, stok, utang atau kas.</p>'
     if error:body+='<p role="alert" id="document-error">'+h(friendly_error(error))+'</p>'
     if uncertain:body+=ui.recovery(BASE+'/status/'+values['permintaan'])
-    body+=ui.form_open(root+'/aksi/'+action,uncertain)+''.join(hidden(k,values.get(k,''))for k in CONTROL if k!='alasan')+'<fieldset'+(' disabled'if uncertain else'')+'>'+control('alasan','Alasan / catatan',values.get('alasan',''),required=action!='setujui',attrs='maxlength="500"')+'</fieldset><div class="document-actions"><button name="aksi" value="'+action+'">'+('Kirim ulang permintaan yang sama'if uncertain else label)+'</button>'+link(root,'Batal')+'</div>'
+    body+=ui.form_open(root+'/aksi/'+action,uncertain)+''.join(hidden(k,values.get(k,''))for k in CONTROL if k!='alasan')+'<fieldset'+(' disabled'if uncertain else'')+'>'+control('alasan','Alasan / catatan',values.get('alasan',''),required=action!='setujui',attrs='maxlength="500"')+'</fieldset><div class="document-actions"><button name="aksi" value="'+action+'">'+('Kirim ulang permintaan yang sama'if uncertain else label)+'</button>'+link(root,'Tidak jadi')+'</div>'
     if uncertain:body+=hidden('alasan',values.get('alasan',''))
     return body+'</form></section>'
 
