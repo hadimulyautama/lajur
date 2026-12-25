@@ -295,8 +295,8 @@ def _purchase_crumbs(path, crumbs, query):
         return [*root, ('/pembelian-aset?tab=' + stage, 'Aset Tetap'), *crumbs[1:]], False
     return crumbs, False
 
-# Biaya tab lists switch through the tab row, so they need no Back button.
-TAB_LISTS = ('/biaya/berulang', '/biaya-dibayar-di-muka')
+# A page opened from a tab row has no Back button; only pages below it do.
+TAB_LISTS = ('/biaya/berulang', '/biaya-dibayar-di-muka', '/manufaktur/konversi')
 
 def _section_crumbs(path, crumbs):
     """Tabs keep their own routes but sit inside the menu entry that opens them."""
@@ -334,7 +334,7 @@ def page_header(title):
     for href, label in crumbs:
         category = (' data-purchase-chooser' if label == 'Pembelian' else ' data-purchase-inventory' if label == 'Persediaan' else '') if purchase else ''
         items.append('<li>' + ('<a href="' + escape(href, quote=True) + '"' + category + '>' + escape(label) + '</a>' if href and (href != parent or purchase) else '<span' + (' aria-current="page"' if not href else '') + '>' + escape(label) + '</span>') + '</li>')
-    back = '<a id="page-back" class="page-back" data-nav-back href="' + escape(parent or root or '#main-content', quote=True) + '" aria-label="Kembali"' + (' data-purchase-category-back' if category_index else '') + ('' if parent and path not in TAB_LISTS else ' hidden') + '>' + icon('back') + '<span class="page-back-label">Kembali</span></a>'
+    back = '<a id="page-back" class="page-back" data-nav-back href="' + escape(parent or root or '#main-content', quote=True) + '" aria-label="Kembali"' + (' data-purchase-category-back' if category_index else '') + ('' if parent and not category_index and path not in TAB_LISTS else ' hidden') + '>' + icon('back') + '<span class="page-back-label">Kembali</span></a>'
     return '<div class="page-location" data-navigation-path="' + escape(logical_path(), quote=True) + '"><nav aria-label="Breadcrumb"><ol id="page-breadcrumb">' + ''.join(items) + '</ol></nav><div class="page-heading-row"><h1 class="page-route-label">' + escape(title) + '</h1>' + back + '</div></div><p id="navigation-pending" class="navigation-pending" role="alert" hidden></p>'
 
 _ICONS = {
@@ -393,17 +393,17 @@ html body{background:var(--canvas);color:var(--ink)}
 .account-popover{position:absolute;right:0;top:calc(100% + 8px);width:280px;max-width:calc(100vw - 36px);padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0002;z-index:40}
 .mobile-language{display:none}
 .account-popover p{margin:0 0 8px;overflow-wrap:anywhere}.account-email{font-weight:700;color:var(--ink)}.account-company{color:var(--muted);font-size:13px}.account-popover a{width:100%}
-.page-location{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;min-width:0}.page-location nav{flex:1}.page-heading-row{flex:none}@media screen{.page-heading-row>.page-route-label{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}}
+.page-location{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;min-width:0;min-height:44px}.page-location nav{flex:1}.page-heading-row{flex:none}@media screen{.page-heading-row>.page-route-label{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}}
 .page-location nav{min-width:0;margin-bottom:0}.page-heading-row{display:flex;align-items:flex-start;gap:16px;min-width:0}.page-heading-row>h1{min-width:0;flex:1;min-height:44px;display:flex;align-items:center;margin:0;overflow-wrap:anywhere}#page-breadcrumb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none;padding:0;margin:0;font-size:13px;line-height:20px;color:var(--muted)}
 #page-breadcrumb li{display:flex;align-items:center;gap:8px;min-height:28px;overflow-wrap:anywhere}#page-breadcrumb li+li:before{content:'›';color:var(--muted)}
 #page-breadcrumb [aria-current]{color:var(--ink);font-weight:650}#page-breadcrumb a{padding:4px 0;color:var(--link);text-underline-offset:3px}
 main .page-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 13px;background:var(--surface);color:var(--link);border:1px solid var(--line);border-radius:9px;font-weight:650;text-decoration:none;flex:none}
 main .page-back[hidden],.navigation-pending[hidden]{display:none}.navigation-pending{border:1px solid var(--alert);border-radius:10px;background:var(--alert-bg);color:var(--alert);padding:14px;scroll-margin-top:100px}
 /* Shared presentation for existing page sections and in-page tabs. */
-#main-content :is(.nav-tabs,.biaya-module-nav){display:flex;flex-wrap:wrap;gap:4px;border:0;border-bottom:1px solid var(--line);margin:12px 0 22px;padding:0;overflow:visible}
-#main-content :is(.nav-tabs .nav-link,.biaya-module-nav a){display:inline-flex;align-items:center;min-height:44px;padding:9px 12px;box-sizing:border-box;line-height:1.4;white-space:normal;overflow-wrap:anywhere;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--link);text-decoration:none}
-#main-content :is(.nav-tabs .nav-link.active,.nav-tabs [aria-selected=true],.biaya-module-nav [aria-current=page]){border-bottom-color:var(--link);font-weight:700;color:var(--ink);background:transparent;box-shadow:none}
-#main-content :is(.nav-tabs .nav-link,.biaya-module-nav a):focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+#main-content :is(.nav-tabs,.biaya-module-nav,.manufacturing-sections){display:flex;flex-wrap:wrap;gap:4px;border:0;border-bottom:1px solid var(--line);margin:12px 0 22px;padding:0;overflow:visible}
+#main-content :is(.nav-tabs .nav-link,.biaya-module-nav a,.manufacturing-sections a){display:inline-flex;align-items:center;min-height:44px;padding:9px 12px;box-sizing:border-box;line-height:1.4;white-space:normal;overflow-wrap:anywhere;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--link);text-decoration:none}
+#main-content :is(.nav-tabs .nav-link.active,.nav-tabs [aria-selected=true],.biaya-module-nav [aria-current=page],.manufacturing-sections [aria-current=page]){border-bottom-color:var(--link);font-weight:700;color:var(--ink);background:transparent;box-shadow:none}
+#main-content :is(.nav-tabs .nav-link,.biaya-module-nav a,.manufacturing-sections a):focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 html[data-theme=dark] main{color:var(--ink)}
 html[data-theme=dark] main :is(h1,h2,h3,h4,label,legend,strong,th,td){color:var(--ink)}
 html[data-theme=dark] main :is(.subtitle,.muted,.empty,.table-hint,.hint,.help,.note,.lr-note,.lr-summary dt,.lr-code,caption,small,.list-paging [aria-disabled=true]){color:var(--muted)!important}
@@ -431,7 +431,10 @@ html[data-theme=dark] main :focus-visible{outline-color:var(--focus)!important}
  #app-toolbar .quick-menu{display:none!important}#app-toolbar .quick-menu>summary{display:flex;justify-content:space-between}
  #app-toolbar .quick-menu:not([open])>nav{display:none}#app-toolbar .quick-menu>nav{position:absolute;top:calc(100% + 8px);left:0;width:240px;max-width:calc(100vw - 36px);display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 12px 32px #0002}
  #app-toolbar .header-language{display:none}#app-toolbar #theme-toggle{grid-row:1;grid-column:3;min-width:44px;justify-content:center;padding:9px}#app-toolbar .theme-label{display:none}.mobile-language{display:block;color:var(--muted);font-size:12px}
- .page-location nav{display:block}#page-breadcrumb{font-size:12px;gap:5px}#page-breadcrumb a{min-height:44px;display:inline-flex;align-items:center}
+ .page-location nav{display:block}#page-breadcrumb{font-size:12px;gap:5px}#page-breadcrumb a{min-height:44px;line-height:44px;padding:0}
+ /* Long trails shorten their ancestors instead of adding a second row. */
+ .page-location nav{overflow:hidden}#page-breadcrumb{flex-wrap:nowrap}#page-breadcrumb li{min-width:0;flex:0 20 auto;gap:5px}#page-breadcrumb li:last-child{flex-shrink:1}
+ #page-breadcrumb li>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#page-breadcrumb a:focus-visible{outline-offset:-3px}
  .page-location{margin-bottom:7px}.page-heading-row{gap:10px}main .page-back{width:auto;min-width:44px;justify-content:center;padding:9px 10px;gap:6px}.page-back-label{display:inline}
 }
 </style>'''
@@ -471,7 +474,7 @@ SCRIPT = r'''<script>(()=>{
   return target&&new RegExp('^/pembelian/(?:tagihan/|penyelesaian/dokumen/|pembayaran/tagihan/)'+contextId+'$').test(new URL(target,location.origin).pathname)?target:null;
  }
  function backPresentation(target,parent){const catalog=!!target&&new URL(target,location.origin).pathname==='/laporan';if(initiallyHidden&&!parent&&!catalog)return{href:fallback,hidden:true,catalog:false};return target&&new URL(target,location.origin).pathname!==current?{href:target,hidden:false,catalog}:{href:parent||fallback,hidden:parent?false:initiallyHidden,catalog:false};}
- function applyBack(){if(!back)return;if(categoryBack){back.href=fallback;back.hidden=false;return;}const plan=backPresentation(entryURL(state.links[current]),resolvedParent());back.href=plan.href;back.hidden=plan.hidden;
+ function applyBack(){if(!back)return;if(categoryBack){back.href=fallback;return;}const plan=backPresentation(entryURL(state.links[current]),resolvedParent());back.href=plan.href;back.hidden=plan.hidden;
   const crumbs=document.getElementById('page-breadcrumb'),marker=crumbs?.querySelector('[data-catalog-parent]');
   if(plan.catalog&&initiallyHidden&&!marker&&crumbs){const li=document.createElement('li'),label=document.createElement('span');li.dataset.catalogParent='1';label.textContent='Laporan';li.append(label);crumbs.prepend(li);}else if(!plan.catalog&&marker)marker.remove();
  }if(back){applyBack();new MutationObserver(()=>applyBack()).observe(main,{childList:true,subtree:true});}

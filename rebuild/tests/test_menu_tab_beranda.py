@@ -54,6 +54,27 @@ class MenuTests(unittest.TestCase):
                 with self.subTest(path=base+tail),header_navigasi.page_context(base+tail):
                     back=re.search(r'<a id="page-back"[^>]*>',header_navigasi.page_header('X'))[0]
                     self.assertEqual(back.endswith(' hidden>'),hidden)
+    def back_hidden(self,path,query=''):
+        with header_navigasi.page_context(path):
+            token=header_navigasi._header_query.set(query)
+            try:return bool(re.search(r'<a id="page-back"[^>]* hidden>',header_navigasi.page_header('X')))
+            finally:header_navigasi._header_query.reset(token)
+    def test_purchase_and_conversion_tabs_follow_the_same_back_rule(self):
+        for path,query in(('/pembelian','tab=penawaran'),('/pembelian','tab=pemesanan'),('/pembelian-aset',''),('/pembelian-aset','tab=tagihan'),('/manufaktur/konversi','')):
+            with self.subTest(path=path,query=query):self.assertTrue(self.back_hidden(path,query))
+        for path in('/pembelian/baru','/pembelian-aset/baru','/manufaktur/konversi/baru','/manufaktur/konversi/pengaturan','/manufaktur/baru'):
+            with self.subTest(path=path):self.assertFalse(self.back_hidden(path))
+        self.assertIn('if(categoryBack){back.href=fallback;return;}',header_navigasi.SCRIPT)
+    def test_heading_row_keeps_one_height_with_or_without_back(self):
+        self.assertIn('min-width:0;min-height:44px}.page-location nav',header_navigasi.STYLE)
+    def test_manufacturing_heading_is_always_above_its_tabs(self):
+        for path in('/manufaktur','/manufaktur/baru','/manufaktur/konversi','/manufaktur/konversi/baru'):
+            for frontend in(False,True):
+                with self.subTest(path=path,frontend=frontend):
+                    body=page(path,frontend=frontend)
+                    self.assertEqual(body.count('<div class="page-location"'),1)
+                    self.assertLess(body.index('<div class="page-location"'),body.index('<nav class="manufacturing-sections"'))
+        self.assertNotIn('<div class="page-location"',page('/beranda',frontend=True))
     def test_tab_pages_name_their_menu_as_parent(self):
         for path,parent in(('/biaya-dibayar-di-muka','/biaya'),('/manufaktur/konversi','/manufaktur')):
             with header_navigasi.page_context(path):body=header_navigasi.page_header('X')

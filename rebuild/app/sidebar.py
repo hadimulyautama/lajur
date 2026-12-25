@@ -24,12 +24,6 @@ html.nav-modal-open{overscroll-behavior:none}
 .skip-link{position:fixed;top:10px;left:250px;z-index:1000;padding:12px 16px;border-radius:8px;background:#fff;color:#173c30;transform:translateY(-180%);font-weight:700}
 .skip-link:focus{transform:none;outline:3px solid #28754e;outline-offset:2px}
 #main-content{min-width:0;scroll-margin-top:12px}
-/* Manufacturing section links share the desktop and phone content area. */
-.manufacturing-sections{display:flex;flex-wrap:wrap;gap:4px 8px;min-width:0;margin:0 0 16px;border-bottom:1px solid #cbd7cf}
-.manufacturing-sections a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:10px 12px;border-bottom:3px solid transparent;color:inherit;text-decoration:none;overflow-wrap:anywhere;box-sizing:border-box}
-.manufacturing-sections a[aria-current=page]{border-bottom-color:currentColor;font-weight:750}
-.manufacturing-sections a:hover{background:rgb(107 143 123 / .12)}
-.manufacturing-sections a:focus-visible{outline:3px solid #78a88e;outline-offset:2px;border-radius:4px}
 @media(max-width:760px){
  .app{display:block}
  .sidebar{position:static;height:auto;max-height:none;padding:18px 12px}
