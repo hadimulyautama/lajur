@@ -28,9 +28,14 @@ impl Kind {
         }
     }
     pub fn filter(self, value: &str) -> Result<StatusFilter, Failure> {
+        if self == Self::Order && value == TO_RECEIVE {
+            return Ok(StatusFilter(Some(TO_RECEIVE)));
+        }
         StatusFilter::among(self.statuses(), value)
     }
 }
+/// A filter, not a status: every order that still waits for goods.
+pub const TO_RECEIVE: &str = "perlu_diterima";
 pub const ORDER_STATUSES: [&str; 4] = ["belum_diterima", "diterima_sebagian", "selesai", "dibatalkan"];
 pub const STATUSES: [&str; 6] = [
     "tercatat",
@@ -57,7 +62,9 @@ impl StatusFilter {
         self.0.unwrap_or("semua")
     }
     pub fn accepts(self, status: &str) -> bool {
-        self.0.is_none_or(|wanted| wanted == status)
+        self.0.is_none_or(|wanted| {
+            wanted == status || wanted == TO_RECEIVE && matches!(status, "belum_diterima" | "diterima_sebagian")
+        })
     }
 }
 #[derive(Clone, Debug)]

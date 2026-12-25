@@ -47,6 +47,7 @@ WITH scope AS MATERIALIZED (
 ), wanted AS MATERIALIZED (
   SELECT f.* FROM followed f CROSS JOIN input
   WHERE input.status = 'semua' OR f.status = input.status
+    OR input.status = 'perlu_diterima' AND f.status IN ('belum_diterima', 'diterima_sebagian')
 ), total AS (
   SELECT count(*) AS jumlah FROM wanted
 ), selected AS (

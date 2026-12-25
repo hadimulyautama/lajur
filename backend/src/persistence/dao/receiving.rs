@@ -20,6 +20,9 @@ use tokio::{
 
 /// Filled only from reviewed native migration calibration. No env override.
 pub const REGISTRY_SHA: Option<&str> = Some("e82f7354c3682c0827bef13caf17af126471082d6ebc89da75ab1542e7b16c84");
+/// The receipt reader decides the order and its quantities; the price is read
+/// from that very revision.
+const ORDER_SQL: &str = include_str!("receiving_order.sql");
 pub type StartGuard = Arc<dyn Fn() -> Result<(), Failure> + Send + Sync>;
 pub struct DbIdentity {
     actor: Id,
@@ -299,7 +302,7 @@ impl Dao {
                 Rpc::PeriodControlRead=>sqlx::query_scalar(super::period_control::READ_SQL).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::PeriodControlApply=>sqlx::query_scalar(super::period_control::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::ClosingPreviewRead=>sqlx::query_scalar(super::closing_preview::SNAPSHOT_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
-                Rpc::Read=>sqlx::query_scalar("SELECT lajur.baca_penerimaan_barang68($1::text,$2::jsonb)").bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::Read=>sqlx::query_scalar(if kind==Some("order"){ORDER_SQL}else{"SELECT lajur.baca_penerimaan_barang68($1::text,$2::jsonb)"}).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::Preview=>sqlx::query_scalar("SELECT lajur.pratinjau_penerimaan_barang68($1::jsonb)").bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::Apply=>sqlx::query_scalar("SELECT lajur.simpan_penerimaan_barang68($1::jsonb)").bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::AssetRegisterRead=>sqlx::query_scalar(super::asset_register::READ_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,

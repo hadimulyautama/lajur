@@ -58,6 +58,9 @@ pub struct OrderItem {
     pub received: String,
     pub recognized: String,
     pub remaining: String,
+    /// As agreed on the order, per source unit; it verifies no cost by itself.
+    pub order_price_minor: Option<String>,
+    pub tax_mode: Option<String>,
 }
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]

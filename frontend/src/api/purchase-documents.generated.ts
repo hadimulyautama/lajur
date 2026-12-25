@@ -263,7 +263,8 @@ export interface operations {
             query: {
                 kind: components["schemas"]["DocumentKind"];
                 q?: string;
-                status?: "semua" | components["schemas"]["DocumentStatus"];
+                /** @description perlu_diterima: hanya Pesanan belum_diterima atau diterima_sebagian. */
+                status?: "semua" | "perlu_diterima" | components["schemas"]["DocumentStatus"];
                 page?: number;
                 per_page?: 10 | 20 | 50 | 100;
             };

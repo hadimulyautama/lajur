@@ -48,7 +48,7 @@ function stable(shell:Element|null,heading:Element|null){
 it('Receiving retains the actual SSR shell during delayed bootstrap, empty list and source navigation',async()=>{
  holdBootstrap=true;const {shell,heading,router}=mount('receiving','/?q=fixture&page=2&per_page=50');stable(shell,heading);
  await act(async()=>{bootstrapReply(reply(session));});await screen.findByText('Belum ada penerimaan yang cocok.');stable(shell,heading);
- await userEvent.click(screen.getByRole('link',{name:'Terima barang'}));await screen.findByText('Belum ada Pemesanan barang yang cocok.');stable(shell,heading);
+ await userEvent.click(screen.getByRole('link',{name:'Terima barang'}));await screen.findByText('Tidak ada Pemesanan yang menunggu barang.');stable(shell,heading);
  expect(router.state.location.pathname).toBe('/orders');expect(document.querySelector('[data-purchase-stage="penerimaan"]')).toHaveAttribute('aria-current','page');expect(calls.every(c=>c.method==='GET')).toBe(true);
 });
 it.each([false,true])('Purchasing Retur keeps shell, active stage and list context through source/Back/Forward (mobile model=%s)',async mobile=>{

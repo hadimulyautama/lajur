@@ -128,11 +128,15 @@
                   "const": "semua"
                 },
                 {
+                  "const": "perlu_diterima"
+                },
+                {
                   "$ref": "#/components/schemas/DocumentStatus"
                 }
               ],
               "default": "semua"
-            }
+            },
+            "description": "perlu_diterima: hanya Pesanan belum_diterima atau diterima_sebagian."
           },
           {
             "name": "page",

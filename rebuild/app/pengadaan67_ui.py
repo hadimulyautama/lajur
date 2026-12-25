@@ -86,10 +86,10 @@ def choose(name,label,items,value='',*,required=False,kind='',action='',error=Fa
 def _envelope(values):return ''.join(hidden(k,values.get(k,''))for k in CONTROL)
 
 
-def _summary(snapshot,kind='pesanan'):
+def _summary(snapshot,kind='pesanan',total=True):
     if not snapshot:return '<p>Lengkapi pemasok, produk, jumlah, dan harga.</p>'
     unknown=bool(snapshot.get('belum_ditetapkan'))
-    body='<dl><dt>Total barang</dt><dd>'+money(sum(int(x['komersial']['neto'])for x in snapshot['item']))+'</dd><dt>PPN</dt><dd>'+('Belum ditetapkan'if unknown and not int(snapshot['estimasi_ppn'])else money(snapshot['estimasi_ppn']))+'</dd><dt class="total">'+('Total sementara'if unknown else TOTAL[kind])+'</dt><dd class="total">'+money(snapshot['total_minor'])+'</dd></dl>'
+    body='<dl><dt>Total barang</dt><dd>'+money(sum(int(x['komersial']['neto'])for x in snapshot['item']))+'</dd><dt>PPN</dt><dd>'+('Belum ditetapkan'if unknown and not int(snapshot['estimasi_ppn'])else money(snapshot['estimasi_ppn']))+'</dd>'+('<dt class="total">'+('Total sementara'if unknown else TOTAL[kind])+'</dt><dd class="total">'+money(snapshot['total_minor'])+'</dd>'if total else'')+'</dl>'
     if unknown:body+='<p class="commercial-note">PPN sebagian barang belum ditetapkan, jadi total ini belum final.</p>'
     return body
 
@@ -194,7 +194,7 @@ def detail(record,writable=True):
         elif writable and record['status']=='disetujui':steps=link(root+'/pesan','Buat Pemesanan')
         elif writable and record['status']=='tercatat':steps=link(root+'/aksi/setujui','Tandai disetujui')+link(root+'/aksi/tolak','Tolak')
         if steps:body+='<div class="document-actions">'+steps+'</div>'
-    body+='<h3>Barang</h3>'+_goods(snapshot)+'<section class="commercial-impact">'+_summary(snapshot,kind)+'</section>'
+    body+='<h3>Barang</h3>'+_goods(snapshot)+'<section class="commercial-impact">'+_summary(snapshot,kind,total=not panel)+'</section>'
     raw=snapshot['isian'];extra=''
     for key,label in(('nomor_pemasok','Nomor dokumen pemasok'),('berlaku_sampai','Berlaku sampai'),('termin','Termin pembayaran'),('referensi','Referensi'),('pesan','Catatan')):
         if raw.get(key):extra+='<p>'+label+': '+h(ui.day(raw[key])if key=='berlaku_sampai'else raw[key])+'</p>'
@@ -228,7 +228,7 @@ def conversion(source,newid,values,*,error='',field='',snapshot=None,uncertain=F
 
 def action(record,action,values,*,error='',field='',snapshot=None,uncertain=False):
     label={'setujui':'Setujui','tolak':'Tolak','hapus':'Hapus','batal':'Batalkan Pemesanan'}[action];root=path(record)
-    body=STYLE+nav(stage(record['jenis']))+'<section class="panel"><h2>'+label+' '+h(record['nomor'])+'</h2><p>Dokumen dan audit tetap tercatat. Tindakan ini tidak mengubah jurnal, stok, utang atau kas.</p>'
+    body=STYLE+nav(stage(record['jenis']))+'<section class="panel commercial-detail"><h2>'+label+' '+h(record['nomor'])+'</h2><p>Dokumen dan audit tetap tercatat. Tindakan ini tidak mengubah jurnal, stok, utang atau kas.</p>'
     if error:body+='<p role="alert" id="document-error">'+h(friendly_error(error))+'</p>'
     if uncertain:body+=ui.recovery(BASE+'/status/'+values['permintaan'])
     body+=ui.form_open(root+'/aksi/'+action,uncertain)+''.join(hidden(k,values.get(k,''))for k in CONTROL if k!='alasan')+'<fieldset'+(' disabled'if uncertain else'')+'>'+control('alasan','Alasan / catatan',values.get('alasan',''),required=action!='setujui',attrs='maxlength="500"')+'</fieldset><div class="document-actions"><button name="aksi" value="'+action+'">'+('Kirim ulang permintaan yang sama'if uncertain else label)+'</button>'+link(root,'Tidak jadi')+'</div>'

@@ -43,11 +43,13 @@ export function usePurchaseNavigation({family,pathname,identity,evidence,back,bl
     // Native shell and the async workspace can each expose the same Back.
     // Collapse exact duplicate Back controls, retaining cancel/recovery actions.
     const hidden=new Set<HTMLAnchorElement>();
+    // The router writes a root without its slash; the shell writes it with one.
+    const place=(href:string)=>{const url=new URL(href,window.location.href);return url.pathname.replace(/\/+$/,'')+url.search;};
     const deduplicate=()=>{
       for(const anchor of hidden){if(!anchor.isConnected){hidden.delete(anchor);continue;}}
       if(!backLink||backLink.hidden){for(const anchor of hidden)anchor.hidden=false;hidden.clear();return;}
       for(const anchor of document.querySelectorAll<HTMLAnchorElement>('#lajur-purchasing .back-link,#lajur-receiving .back-link')){
-        if(anchor.href!==backLink.href||anchor.hidden&&!hidden.has(anchor))continue;
+        if(place(anchor.href)!==place(backLink.href)||anchor.hidden&&!hidden.has(anchor))continue;
         if(document.activeElement===anchor)backLink.focus({preventScroll:true});
         anchor.hidden=true;hidden.add(anchor);
       }

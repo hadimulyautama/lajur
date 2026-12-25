@@ -169,6 +169,13 @@ mod tests {
         let page = case().list(&actor(), query()).await.unwrap();
         assert_eq!((page.items.len(), page.pagination.total), (1, Some(1)));
     }
+    #[test]
+    fn waiting_for_goods_covers_two_order_states_only() {
+        let waiting = Kind::Order.filter("perlu_diterima").unwrap();
+        assert!(waiting.accepts("belum_diterima") && waiting.accepts("diterima_sebagian"));
+        assert!(!waiting.accepts("selesai") && !waiting.accepts("dibatalkan"));
+        assert!(Kind::Quotation.filter("perlu_diterima").is_err());
+    }
     #[tokio::test]
     async fn invalid_scope_or_filter_never_reaches_persistence() {
         let case = case();

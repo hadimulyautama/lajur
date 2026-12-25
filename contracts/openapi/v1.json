@@ -2588,6 +2588,30 @@
           },
           "remaining": {
             "$ref": "#/components/schemas/Quantity"
+          },
+          "order_price_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Harga Pesanan per satuan pesanan; belum merupakan biaya terverifikasi."
+          },
+          "tax_mode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "belum_ditetapkan",
+              "tanpa_pajak",
+              "belum_termasuk",
+              "termasuk",
+              null
+            ]
           }
         },
         "required": [
@@ -2601,7 +2625,9 @@
           "ordered",
           "received",
           "recognized",
-          "remaining"
+          "remaining",
+          "order_price_minor",
+          "tax_mode"
         ]
       },
       "Order": {
