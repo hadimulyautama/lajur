@@ -34,7 +34,7 @@ it.each([['direct_invoice',false,'/pembelian/tagihan/'],['asset_invoice',true,'/
  const origin='/retur?q=fixture&page=2&per_page=50';const client=new QueryClient({defaultOptions:{queries:{retry:false,gcTime:0},mutations:{retry:false}}});ownedClient=client;
  const router=createMemoryRouter([{path:'*',element:<PurchasingApplication/>}],{initialEntries:[origin]});render(<QueryClientProvider client={client}><RouterProvider router={router}/></QueryClientProvider>,{container:document.getElementById('lajur-purchasing')!});
  await userEvent.click(await screen.findByRole('link',{name:/RET-SYN/}));
- const link=await screen.findByRole('link',{name:'Buka Pembelian sumber: INV-SYN'});expect(link).toHaveAttribute('href',prefix+id(21)+(kind==='asset_invoice'?'?tab=tagihan':''));
+ const link=await screen.findByRole('link',{name:'INV-SYN'});expect(link).toHaveAttribute('href',prefix+id(21)+(kind==='asset_invoice'?'?tab=tagihan':''));
  expect(screen.queryByRole('link',{name:'Ubah'})).not.toBeInTheDocument();expect(calls.filter(v=>v.path.endsWith('/documents/'+id(24)))).toHaveLength(1);expect(calls.some(v=>v.path.includes('/sources/'))).toBe(false);expect(calls.every(v=>v.method==='GET')).toBe(true);
  const back=document.querySelector<HTMLAnchorElement>('a.back-link');expect(back).toHaveAttribute('href',origin);await userEvent.click(back!);
  await screen.findByRole('link',{name:/RET-SYN/});await waitFor(()=>expect(router.state.location.pathname+router.state.location.search).toBe(origin));

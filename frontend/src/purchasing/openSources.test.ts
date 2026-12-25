@@ -14,3 +14,7 @@ it('starts over for another search and keeps its place after a failed read',asyn
  expect((await open('a',2,5,read)).items).toHaveLength(5);read.mockClear();
  expect((await open('b',1,5,read)).items[0].document_id).toBe('r0');expect(read.mock.calls[0]).toEqual([1,20]);
 });
+it('leaves out sources another flow owns',async()=>{
+ const open=openSources(source=>source.document_id!=='r0');
+ expect((await open('',1,2,read)).items.map(v=>v.document_id)).toEqual(['r7','r14']);
+});

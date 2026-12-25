@@ -45,6 +45,13 @@ export function visiblePurchaseStage(family: PurchaseFamily, pathname: string, a
   return stage && allowed.has(stage) ? stage : null;
 }
 
+/** The bill a return form was opened from, when that page lives outside this workspace. */
+export function returnOrigin(pathname:string,search:string):string|undefined{
+  if(!new RegExp('^/baru/return/'+uuid+'$').test(pathname))return undefined;
+  const from=new URLSearchParams(search).get('from')??'';
+  return new RegExp('^(?:/pembelian/tagihan/'+uuid+'|/pembelian-aset/dokumen/'+uuid+'\\?tab=tagihan)$').test(from)?from:undefined;
+}
+
 /** Canonical safe parent for direct entry; existing validated return state wins.
  * No browser history guess and no document/source ID inferred from unrelated data.
  */
@@ -52,7 +59,9 @@ export function purchaseParent(pathname:string,kind?:unknown):string{
   const base='/pembelian/penyelesaian';
   if(new RegExp('^/baru/asset_receipt/'+uuid+'$').test(pathname))return '/pembelian-aset';
   const list=(value:unknown)=>value==='return'?'/retur':value==='refund'?'/refund':'/tagihan';
-  if(['/', '/tagihan','/retur','/refund'].includes(pathname))return '/pembelian';
+  if(['/', '/tagihan','/retur'].includes(pathname))return '/pembelian';
+  // Refunds are money received for a return; their list sits below Retur.
+  if(pathname==='/refund')return base+'/retur';
   if(pathname==='/uangsupplier')return '/kas-bank/pembayaran-pemasok';
   const document=documentPath.exec(pathname);
   if(document){

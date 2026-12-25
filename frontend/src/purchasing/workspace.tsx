@@ -10,7 +10,7 @@ type Family='assets'|'documents'|'receiving'|'purchasing';
 const BASE:Record<Family,string>={assets:'/pembelian-aset',documents:'/pembelian',receiving:'/pembelian/penerimaan',purchasing:'/pembelian/penyelesaian'};
 const NODE:Record<Family,string>={assets:'lajur-asset-purchases',documents:'lajur-purchase-documents',receiving:'lajur-receiving',purchasing:'lajur-purchasing'};
 const ROOT:Record<Family,()=>React.JSX.Element>={assets:AssetDocumentsRoot,documents:PurchaseDocumentsRoot,receiving:ReceivingRoot,purchasing:PurchasingRoot};
-const LISTS=new Set(['/pembelian','/pembelian-aset','/pembelian/penerimaan',...['','/tagihan','/retur','/refund','/uangsupplier'].map(path=>BASE.purchasing+path)]);
+const LISTS=new Set(['/pembelian','/pembelian-aset','/pembelian/penerimaan',...['','/tagihan','/retur','/uangsupplier'].map(path=>BASE.purchasing+path)]);
 const clean=(pathname:string)=>pathname.replace(/\/$/,'');
 export function familyOf(pathname:string):Family|null{
  const path=clean(pathname);

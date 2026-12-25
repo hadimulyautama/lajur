@@ -19,3 +19,10 @@ def asset_recognition_notice():
 
 def direct_asset_pending_notice():
  return '<p class="asset-note" data-direct-asset-pending>Dokumen Pembelian Langsung belum menjadi Tagihan yang diakui. Lengkapi Penerimaan dan faktur pemasok yang sah; aset dan utang dicatat saat pengakuan berhasil, tanpa menunggu pelunasan.</p>'
+
+def return_path(source,origin):
+ """The existing return form for one bill; its official reader decides what may be returned."""
+ import os
+ from urllib.parse import urlencode
+ if os.getenv('LAJUR_PURCHASING69_ENABLED')!='1':return None
+ return '/pembelian/penyelesaian/baru/return/'+str(UUID(str(source)))+'?'+urlencode({'from':origin})

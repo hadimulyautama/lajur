@@ -1,5 +1,5 @@
 import {uuid} from '../components/exactRecovery';
-import type {Schema,Kind} from './api';
+import type {Schema} from './api';
 type Identity=Pick<Schema['PurchaseSource'],'kind'|'document_id'|'number'>;
 export function sourceDocumentPath(source:Identity):string|null{
  if(!uuid(source.document_id))return null;
@@ -11,9 +11,8 @@ export function sourceDocumentPath(source:Identity):string|null{
   default:return null;
  }
 }
-export function SourceDocument226({source,kind}:{source:Identity;kind:Kind}){
+export function SourceDocument226({source}:{source:Identity}){
  const path=sourceDocumentPath(source);
  if(!path)return <span role="status">Dokumen sumber belum dapat dipetakan.</span>;
- const purchase=kind==='return'&&['invoice','direct_invoice','asset_invoice'].includes(source.kind);
- return <a href={path}>{purchase?'Buka Pembelian sumber: ':''}{source.number}</a>;
+ return <a href={path}>{source.number}</a>;
 }

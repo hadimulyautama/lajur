@@ -121,6 +121,9 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True,receipt77_re
             elif balance['utang']>0 and not panel:
                 if balance['dp']>0:body+=link(root+'/keuangan/alokasi','Alokasikan DP',secondary=True)
                 body+=link(root+'/keuangan/bayar','Catat Pembayaran')
+            if balance['akui_aktif']:
+                back=lifecycle.return_path(record['id'],root+'?tab=tagihan')
+                if back:body+=link(back,'Catat retur',secondary=True)
         body+='</div><h3>Kejadian Tagihan dan DP</h3><div data-list-items data-record-items>'
         inverses=record.get('reversed_ids',set())
         for event,action,source,dp,day,amount,reference,journal,snapshot in record['events']:

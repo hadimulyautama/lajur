@@ -329,6 +329,10 @@ def detail(request:Request,ident:UUID,bayar_page:int=1):
                     with conn.transaction():domain.preview_deletion(conn,uuid4(),dict(sumber=str(ident),referensi=''))
                 except (domain.IsianTidakValid,psycopg.Error) as exc:_,reason=problem(exc)
                 if not reason:actions+='<a href="'+BASE+'/'+str(ident)+'/ubah">Ubah</a><a href="'+BASE+'/'+str(ident)+'/hapus">Hapus</a>'
+            if not row['pengganti']and not row['pembalik']:
+                from .purchasing_lifecycle226 import return_path
+                back=return_path(row['akar'],BASE+'/'+str(ident))
+                if back:actions+='<a href="'+text(back)+'">Catat retur</a>'
             from .pembelian_bayar_tampilan import section as payment_section
             payment_html=payment_section(conn,row,page=bayar_page)
             lineage=conn.execute('''SELECT asal_id,pembalik_id,pengganti_id,waktu FROM lajur.koreksi_pembelian_barang_stok WHERE %s IN(asal_id,pengganti_id) ORDER BY waktu,id''',(ident,)).fetchall()

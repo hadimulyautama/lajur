@@ -18,7 +18,7 @@ export function usePurchaseNavigation({family,pathname,identity,evidence,back,bl
     const current=links.find(a=>a.dataset.purchaseStage===stage);
     const label=current?.childNodes[0]?.textContent?.trim()||'Dokumen';
     const detail=/\/(?:dokumen\/|new\/|baru\/)|^\/[0-9a-f-]{36}/.test(pathname);
-    const action=pathname.endsWith('/ubah')||pathname.endsWith('/edit')?'Ubah dokumen':pathname.endsWith('/hapus')?'Hapus dokumen':pathname.endsWith('/duplikat')?'Duplikat dokumen':pathname.includes('/baru/')||pathname.startsWith('/new/')?'Tambah dokumen':detail?'Detail dokumen':pathname.startsWith('/sumber/')?'Pilih sumber':pathname==='/orders'?'Pilih Pemesanan':'';
+    const action=pathname==='/refund'?'Riwayat refund':pathname.endsWith('/ubah')||pathname.endsWith('/edit')?'Ubah dokumen':pathname.endsWith('/hapus')?'Hapus dokumen':pathname.endsWith('/duplikat')?'Duplikat dokumen':pathname.includes('/baru/')||pathname.startsWith('/new/')?'Tambah dokumen':detail?'Detail dokumen':pathname.startsWith('/sumber/')?'Pilih sumber':pathname==='/orders'?'Pilih Pemesanan':'';
     const context=pathname.startsWith('/dp/')?'Uang muka pemasok':pathname.startsWith('/uangsupplier')?'Pembayaran pemasok':label;
     const text=shell.querySelector('[data-purchase-context]');
     if(text)text.textContent=[context,action].filter(Boolean).join(' / ');
