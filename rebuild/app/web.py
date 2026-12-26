@@ -20,6 +20,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
 import psycopg
 from psycopg.types.json import Jsonb
 from . import db, sandi, identity_stream116
+from .akun_console.business import masuk as console_masuk, sesi as console_sesi
+from .akun_console.persistence import console
 from .jurnal import JurnalTidakValid, validasi_baris
 
 router = APIRouter()
@@ -210,7 +212,8 @@ def _session(request):
     if not re.fullmatch(r'[A-Za-z0-9_-]{40,100}', token): raise HTTPException(401, 'Silakan masuk.')
     with identity_stream116.reader() as connection:
         row = connection.execute(identity_stream116.SESSION, (_hash(token),)).fetchone()
-    if row is None: raise HTTPException(401, 'Silakan masuk.')
+    # Access withdrawn in Console ends the session within five minutes.
+    if row is None or not console_sesi.masih_berlaku(token, row[0]): raise HTTPException(401, 'Silakan masuk.')
     return row
 
 
@@ -344,6 +347,8 @@ def login(request: Request, email: str, password: str, csrf: str):
     if len(normalized) > 254: raise HTTPException(401, 'Email atau kata sandi tidak cocok.')
     accepted = False
     selected_company = None
+    access = None
+    refusal = (401, console_masuk.SALAH)
     with db.identitas() as connection:
         connection.execute('SELECT pg_catalog.pg_advisory_xact_lock(%s)', (714602983773,))
         connection.execute("DELETE FROM lajur.percobaan_login WHERE sejak < now() - interval '15 minutes'")
@@ -354,8 +359,17 @@ def login(request: Request, email: str, password: str, csrf: str):
             attempts = connection.execute('INSERT INTO lajur.percobaan_login(email_hash,jumlah,sejak) VALUES (%s,1,now()) ON CONFLICT(email_hash) DO UPDATE SET jumlah=lajur.percobaan_login.jumlah+1 RETURNING jumlah', (email_hash,)).fetchone()[0]
             row = connection.execute("SELECT u.id,u.sandi_hash FROM lajur.pengguna u WHERE lower(u.email)=lower(%s) AND u.aktif AND coalesce(to_jsonb(u)->>'jenis_subjek','manusia')='manusia'", (normalized,)).fetchone()
             accepted = attempts <= 5 and sandi.cocok(password, row[1] if row else _DUMMY) and row is not None
+            if attempts <= 5 and console.aktif():
+                # Console decides. The counter is committed first, so a slow answer
+                # neither holds the shared sign-in lock nor loses an attempt.
+                connection.commit()
+                try:
+                    access = console_masuk.periksa(str(row[0]) if row else None, password, accepted)
+                    accepted = True
+                except console_masuk.Tolak as error:
+                    accepted, refusal = False, (error.status, error.pesan)
             if accepted:
-                token, csrf_token = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+                token, csrf_token = console_sesi.token(secrets.token_urlsafe(32), access), secrets.token_urlsafe(32)
                 eligible = connection.execute("SELECT c.id FROM lajur.perusahaan c JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) WHERE m.pengguna_id=%s AND m.aktif AND c.aktif AND m.peran='admin' ORDER BY c.id LIMIT 2", (row[0],)).fetchall()
                 selected_company = eligible[0][0] if len(eligible) == 1 else None
                 connection.execute('INSERT INTO lajur.sesi(id_hash,pengguna_id,perusahaan_id,csrf_hash,berakhir_pada) VALUES (%s,%s,%s,%s,%s)',
@@ -364,8 +378,9 @@ def login(request: Request, email: str, password: str, csrf: str):
     if not accepted:
         from .pemulihan_web import wants_html
         if wants_html(request):
-            return _login_page('Email atau kata sandi tidak cocok. Periksa isian dan coba lagi.', email=normalized, status=401)
-        raise HTTPException(401, 'Email atau kata sandi tidak cocok.')
+            return _login_page(refusal[1], email=normalized, status=refusal[0])
+        raise HTTPException(refusal[0], 'Email atau kata sandi tidak cocok.' if refusal[0] == 401 else refusal[1])
+    console_sesi.catat_berlaku(access)
     response = RedirectResponse(HOME if selected_company is not None else '/perusahaan', status_code=303)
     response.set_cookie('lajur_session',token,secure=True,httponly=True,samesite='strict',max_age=SESSION_SECONDS)
     response.set_cookie('lajur_csrf',csrf_token,secure=True,httponly=True,samesite='strict',max_age=SESSION_SECONDS)
