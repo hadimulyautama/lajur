@@ -527,7 +527,7 @@ SCRIPT = r'''<script>(()=>{
    if(list&&list.pathname==='/pembelian'&&['penawaran','pemesanan'].includes(list.searchParams.get('tab')))a.href=source;
   }
   if(dest===current)return;
-  const backControl=a.hasAttribute('data-nav-back')||a.closest('#page-breadcrumb'),parent=resolvedParent()||fallback;
+  const backControl=a.hasAttribute('data-nav-back')||a.hasAttribute('data-nav-cancel')||a.closest('#page-breadcrumb'),parent=resolvedParent()||fallback;
   if(backControl||parent&&new URL(parent,location.origin).pathname===dest){
    const entry=state.links[current],returnURL=entryURL(entry),sameParent=returnURL&&new URL(returnURL,location.origin).pathname===dest;
    // Explicit links keep their own query. Only an unqualified breadcrumb/Back
