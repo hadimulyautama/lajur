@@ -16,8 +16,10 @@ const source:Schema['PurchaseSource']={...receipt,kind:'invoice',document_id:bil
 const yes={allowed:true,reason:null},no={allowed:false,reason:null};
 const summary={document_id:bill,event_id:id(25),revision:1,number:'TP-SYN',kind:'invoice',status:'active',date:'2026-12-01',supplier,source_number:'TB-SYN',total_minor:'10000',remaining_minor:'0',origin:'receipt',detail_path:root+'/dokumen/'+bill};
 const detail={summary,document:{document_id:bill,event_id:id(25),revision:1,number:'TP-SYN',kind:'invoice',source:receipt,input:{kind:'invoice',invoice_on:'2026-12-01',due_on:null,vendor_number:'F-1',payable_account:'2100',reference:'',items:[]}},actions:{update:no,delete:no,duplicate:no,create_return:yes,refund:no,pay:no},history:[],history_page:{page:1,per_page:20,more:false,total:0}};
+let busy=false,hang=false;
 let client:QueryClient,router:ReturnType<typeof createMemoryRouter>;
 beforeEach(()=>{
+ busy=hang=false;
  Object.defineProperty(HTMLElement.prototype,'scrollIntoView',{configurable:true,value:vi.fn()});
  vi.stubGlobal('matchMedia',vi.fn(()=>({matches:false,addEventListener:vi.fn(),removeEventListener:vi.fn()})));
  vi.stubGlobal('fetch',vi.fn(async(input:RequestInfo|URL)=>{
@@ -25,7 +27,7 @@ beforeEach(()=>{
   if(p.endsWith('/bootstrap'))return reply(session);
   if(p.endsWith('/supplier-credit-default'))return reply({company_id:session.company_id,revision:0,account:null,valid:false,issue:'setup_required'});
   if(p.endsWith('/settlements/documents'))return page([summary]);if(p.endsWith('/sources'))return page([source]);
-  if(p.endsWith('/sources/'+bill))return reply(source);if(p.endsWith('/settlements/documents/'+bill))return reply(detail);
+  if(p.endsWith('/sources/'+bill))return reply(source);if(p.endsWith('/settlements/documents/'+bill))return hang?new Promise<Response>(()=>{}):busy?reply({code:'unavailable',message:'Penerimaan sedang sibuk. Coba lagi.',fields:[],request_id:null},503):reply(detail);
   if(p.endsWith('/history')||p.endsWith('/payments'))return page([]);
   return reply({code:'not_found',message:'Tidak ada',fields:[],request_id:null},404);
  }));
@@ -57,4 +59,21 @@ it('a return opened from a bill cancels to that bill, whose Kembali is its list'
 });
 it.each([['/sumber/return',undefined,'/retur'],['/sumber/return','/sumber/return','/retur'],['/dokumen/'+bill,undefined,'/tagihan'],['/dokumen/'+bill,'/dokumen/'+bill,'/tagihan'],['/sumber/return','//evil.invalid','/retur']])('%s opened directly (state %s) returns to %s',async(pathname,returnTo,expected)=>{
  mount({pathname,state:returnTo?{returnTo}:null});await screen.findByRole('link',{name:/TP-SYN|Catat retur/});await back(expected);
+});
+const kinds='lajur.purchase-kind.v1:'+session.actor_id+':'+session.company_id;
+it.each([[undefined,'/tagihan'],['/tagihan?q=syn&per_page=50','/tagihan?q=syn&per_page=50']])('a bill whose reload fails keeps one Kembali to its list (opened from %s)',async(returnTo,expected)=>{
+ mount({pathname:'/dokumen/'+bill,state:returnTo?{returnTo}:null});client.setDefaultOptions({queries:{retry:false,gcTime:300000}});
+ await userEvent.click(await screen.findByRole('link',{name:'Catat retur'}));await screen.findByRole('button',{name:'Batal'});busy=true;await userEvent.click(screen.getByRole('button',{name:'Batal'}));
+ await screen.findByText(/Penerimaan sedang sibuk/);await screen.findByRole('link',{name:'Catat retur'});await back(expected);
+ hang=true;await userEvent.click(screen.getByRole('button',{name:'Coba lagi'}));await back(expected);
+});
+it('a bill never read in this page still returns to its list while loading and after a failure',async()=>{
+ mount('/baru/return/'+bill);await screen.findByRole('button',{name:'Batal'});
+ hang=true;await router.navigate('/dokumen/'+bill);await back('/tagihan');
+ cleanup();hang=false;busy=true;mount('/dokumen/'+bill);await screen.findByText(/Penerimaan sedang sibuk/);await back('/tagihan');
+});
+it('a remembered kind belongs to one user and company, and an unknown document is not guessed',async()=>{
+ busy=true;sessionStorage.setItem(kinds.replace(session.company_id,id(3)),JSON.stringify([[bill,'invoice']]));sessionStorage.setItem(kinds,JSON.stringify([[bill,'asing']]));
+ mount('/dokumen/'+bill);await screen.findByText(/Penerimaan sedang sibuk/);
+ await waitFor(()=>expect(document.getElementById('page-back')!.getAttribute('href')).toBe('/pembelian'));
 });

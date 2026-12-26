@@ -1,5 +1,5 @@
 """Pure rendering/ASGI-form contracts; no database, browser or posting."""
-import unittest,sys
+import unittest,sys,re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'tests')]
@@ -15,7 +15,7 @@ from app import pengadaan67 as domain,pengadaan67_ui as ui,pembelian_navigasi67 
 class Fields(HTMLParser):
     """Successful text/select fields, excluding disabled recovery copies/buttons."""
     def __init__(self,body):
-        super().__init__();self.disabled=[];self.values=[];self.selection=None;self.area=None;self.buttons=[];self.forms=[];self.feed(body)
+        super().__init__();self.disabled=[];self.values=[];self.selection=None;self.area=None;self.buttons=[];self.forms=[];self.feed(re.sub('<template.*?</template>','',body,flags=re.S))  # A browser never submits template content.
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if tag=='form':self.forms.append(a)
@@ -92,6 +92,13 @@ class ProcurementUI(unittest.TestCase):
         self.assertEqual(domain.normalize_input(parsed['raw']),domain.normalize_input(values['raw']));self.assertEqual(len(parsed['raw']['item']),40)
         self.assertEqual(fields.forms[0]['action'],'/pembelian/dokumen/'+str(ident)+'/simpan')
         self.assertEqual(len(fields.values),len(dict(fields.values)))
+    def test_blank_row_is_the_server_row_and_only_offered_where_rows_may_change(self):
+        values,options=fixture();blank=lambda body:re.findall('<template data-commercial-blank>(.*?)</template>',body,re.S)
+        body=ui.editor(uuid4(),values,options);row,=blank(body);filled=Fields(body.replace('</form>',row.replace(ui.BLANK,'1')+'</form>',1))
+        parsed=domain.parse(filled.submit())['raw']['item'];self.assertEqual(len(parsed),2);self.assertEqual({k:v for k,v in parsed[1].items()if k!='id'},{k:v for k,v in domain.blank_item().items()if k!='id'})
+        self.assertEqual(blank(ui.editor(uuid4(),values,options,uncertain=True)),[])
+        order,choices=fixture(kind='pesanan');source=record(order);source['snapshot']['asal_penawaran']=dict(id=str(uuid4()),versi=str(uuid4()),revisi=1)
+        self.assertEqual(blank(ui.editor(source['id'],order,choices,source)),[])
     def test_unknown_tax_and_explicit_no_tax_remain_distinct(self):
         for mode in('belum_ditetapkan','tanpa_pajak','belum_termasuk','termasuk'):
             with self.subTest(mode=mode):

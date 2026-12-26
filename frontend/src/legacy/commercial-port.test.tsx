@@ -79,4 +79,19 @@ describe('form Pembelian nyata melalui adaptor',()=>{
   await user.clear(pick);await user.type(pick,'Baru');await user.click(await within(supplier).findByRole('option',{name:'Pemasok Baru'}));
   expect(field('harga').value).toBe('9000');
  });
+ it('Enter in a field, Tambah barang and Hapus barang never submit; values and row numbers stay exact',async()=>{
+  Object.defineProperty(HTMLElement.prototype,'scrollIntoView',{configurable:true,value:vi.fn()});
+  const {form,user,calls}=await setup();const sent=vi.fn((e:Event)=>{if(!e.defaultPrevented)calls.push('SUBMIT');e.preventDefault();});document.addEventListener('submit',sent);
+  try{
+   const field=(name:string)=>form.elements.namedItem(name) as HTMLInputElement,rows=()=>[...form.querySelectorAll<HTMLElement>('[data-commercial-row]')];
+   const before=field('item.0.harga').value;await user.clear(field('item.0.jumlah'));await user.type(field('item.0.jumlah'),'7{Enter}');expect(calls).not.toContain('SUBMIT');expect(rows()).toHaveLength(1);
+   for(const count of [2,3]){screen.getByRole('button',{name:'Tambah barang'}).focus();await user.keyboard('{Enter}');expect(rows()).toHaveLength(count);await waitFor(()=>expect(rows().at(-1)!.querySelector('[data-kind=produk]')!.contains(document.activeElement)).toBe(true));expect(document.activeElement).toHaveAttribute('role','combobox');}
+   expect(field('item.0.jumlah').value).toBe('7');expect(field('item.0.harga').value).toBe(before);
+   await user.type(field('item.2.harga'),'999');const kept=field('item.2.id').value;expect(new Set([0,1,2].map(n=>field('item.'+n+'.id').value)).size).toBe(3);
+   await user.click(screen.getByRole('button',{name:'Hapus barang 2'}));expect(rows().map(r=>r.dataset.rowIndex)).toEqual(['0','1']);expect(field('item.1.id').value).toBe(kept);expect(field('item.1.harga').value).toBe('999');
+   const names=[...new FormData(form).keys()];expect(names.some(n=>/\.2\.|baris-baru/.test(n))).toBe(false);expect(new Set(names).size).toBe(names.length);
+   await user.click(screen.getByRole('button',{name:'Hapus barang 2'}));expect(screen.queryByRole('button',{name:/Hapus barang/})).toBeNull();expect(field('item.0.jumlah').value).toBe('7');expect(calls).not.toContain('SUBMIT');
+   screen.getByRole('button',{name:/^Simpan/}).click();expect(calls).toContain('SUBMIT');
+  }finally{document.removeEventListener('submit',sent);}
+ });
 });

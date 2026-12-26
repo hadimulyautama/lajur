@@ -3,6 +3,7 @@ import {AssetReceiptForm} from './AssetReceiptForm';
 import {SourceDocument226} from './SourceDocument226';
 import {usePurchaseNavigation} from './usePurchaseNavigation';
 import {purchaseParent,returnOrigin} from './purchase-stage';
+import {useKnownKind} from './knownKind';
 import {originHref,sourceReturn,withOrigin} from '../supplier-money/navigation';
 import {usePurchaseShellGuard} from './usePurchaseShellGuard';
 import {usePurchaseDocumentEvidence} from './usePurchaseDocumentEvidence';
@@ -169,7 +170,8 @@ function Workspace({session}:{session:Session}){
  // Subscribe only to the existing exact detail query; this observer never fetches.
  const documentId=/^\/dokumen\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/(?:ubah|hapus|duplikat))?$/.exec(location.pathname)?.[1];
  const evidence=usePurchaseDocumentEvidence(session,documentId,['purchasing',...scope(session),'document',documentId]);
- const fallback=purchaseParent(location.pathname,evidence?.kind);
+ const known=useKnownKind(session,location.pathname,evidence?.kind);
+ const fallback=purchaseParent(location.pathname,evidence?.kind??known);
  const origin=location.state?.returnTo;
  const moneyReturn=location.pathname.startsWith('/uangsupplier/')?sourceReturn(origin??new URLSearchParams(location.search).get('from'),fallback.replace('/pembelian/penyelesaian','')):undefined;
  // An advance or allocation opened from a bill returns to that bill; its form returns to the document first.
