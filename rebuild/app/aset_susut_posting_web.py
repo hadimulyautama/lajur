@@ -110,7 +110,8 @@ def journal(request:Request,asset:UUID,ident:UUID):
         if not r:raise HTTPException(404,'Jurnal tidak ditemukan.')
         rows=c.execute('SELECT akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=%s ORDER BY urutan',(ident,)).fetchall()
         number=c.execute('SELECT nomor FROM lajur.nomor_jurnal37 WHERE jurnal_id=%s',(ident,)).fetchone()
-    body='<p><a href="'+base(asset)+'">Riwayat dan rekonsiliasi</a></p><p>Nomor jurnal '+escape(number[0]if number else'Belum terverifikasi')+' · tanggal buku '+ui.day(r[0])+' · waktu tindakan '+escape(ui.day(r[3]))+(' · referensi aktivasi 'if ui.formal()else' · review ')+str(r[2])+'</p>'+ui.journal_table(rows,caption='Jurnal penyusutan'if ui.formal()else'Jurnal buku fixture',key=str(ident))
+        context=ui.asset_context(c,asset)
+    body=context+'<p>Nomor jurnal '+escape(number[0]if number else'Belum terverifikasi')+' · tanggal buku '+ui.day(r[0])+' · waktu tindakan '+escape(ui.day(r[3]))+(' · referensi aktivasi 'if ui.formal()else' · review ')+str(r[2])+'</p>'+ui.journal_table(rows,caption='Jurnal penyusutan'if ui.formal()else'Jurnal buku fixture',key=str(ident))
     return page('Jurnal penyusutan'if ui.formal()else'Jurnal penyusutan buku fixture',body,active)
 
 @router.post('/aset-tetap/{asset}/posting-buku/aksi/{action}')
@@ -142,14 +143,16 @@ def formal_history(request,active,asset):
     from . import aset_otomasi63
     from .list_paging import window,history_controls
     try:
-        with web._principal(active,read_snapshot=True)as c:state=domain.reconciliation(c,asset);auto=aset_otomasi63.status(c,asset)
-    except(domain.Invalid,psycopg.errors.NoDataFound):return page('Riwayat penyusutan ditahan','<p role="alert">Sumber atau jurnal belum dapat diverifikasi. Tidak ada tindakan pembukuan dilakukan dari halaman ini.</p>',active,409)
-    body=ui.automation_panel(auto)+'<section class="panel"><h2>Saldo aktual dari jurnal</h2><dl class="asset-facts">'
+        with web._principal(active,read_snapshot=True)as c:
+            context=ui.asset_context(c,asset)
+            state=domain.reconciliation(c,asset);auto=aset_otomasi63.status(c,asset)
+    except(domain.Invalid,psycopg.errors.NoDataFound):return page('Riwayat penyusutan ditahan',ui.retained_context(active,asset)+'<p role="alert">Sumber atau jurnal belum dapat diverifikasi. Tidak ada tindakan pembukuan dilakukan dari halaman ini.</p>',active,409)
+    body=context+ui.automation_panel(auto)+'<section class="panel"><h2>Saldo aktual dari jurnal</h2><dl class="asset-facts">'
     for label,value in(('Akumulasi asli',state.get('original_total',state['actual']['total'])),('Pembalik',state.get('reversed_total',0)),('Akumulasi bersih',state['actual']['total'])):body+='<div><dt>'+label+'</dt><dd>'+money(value)+'</dd></div>'
     body+='<div><dt>Nilai buku aktual</dt><dd>'+(money(state['nilai_buku_aktual'])if state['clean']and state['nilai_buku_aktual']is not None else'Perlu rekonsiliasi')+'</dd></div></dl>'
     if state['held']:body+='<p role="alert">'+escape(state['held'])+'</p>'
     if state.get('needs_plan_review'):body+='<p role="status">Ada pembalik. Pembukuan baru tertahan sampai jalur penyelesaian rencana tersedia; rencana pengganti belum didukung.</p>'
-    body+='<p><a href="/aset-tetap/'+str(asset)+'/penyusutan-buku">Jadwal dan estimasi</a> · <a href="/aset-tetap/'+str(asset)+'/koreksi-buku">Riwayat pembalik</a></p></section><section class="panel"><h2>Jurnal penyusutan</h2><div class="table-wrap"><table data-record-list data-list-primary><thead><tr><th>Tanggal buku</th><th>Nomor jurnal</th><th>Jumlah</th><th>Verifikasi</th></tr></thead><tbody>'
+    body+='<p><a href="/aset-tetap/'+str(asset)+'/koreksi-buku">Riwayat pembalik</a></p></section><section class="panel"><h2>Jurnal penyusutan</h2><div class="table-wrap"><table data-record-list data-list-primary><thead><tr><th>Tanggal buku</th><th>Nomor jurnal</th><th>Jumlah</th><th>Verifikasi</th></tr></thead><tbody>'
     rows=window(state['journals'],'jurnal_page')
     for row in rows[:ui.list_size()]:
         cells=[escape(ui.day(row['tanggal'])),'<a href="'+base(asset)+'/jurnal/'+str(row['jurnal'])+'">'+escape(row.get('nomor_jurnal')or'Nomor belum terverifikasi')+'</a>',money(row['jumlah']),'Seimbang dan sesuai sumber'if row['seimbang']and row['cocok_jadwal']else'Perlu rekonsiliasi']

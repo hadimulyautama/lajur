@@ -22,9 +22,9 @@ def page(title,body,active,status=200):
  note=('<p>Pembalik penuh mempertahankan jurnal asli dan memakai tanggal asal. Periode asal tertutup ditahan. Setelah pembalik, otomasi tertahan karena rencana pengganti belum didukung.</p>'if ui.formal()else'<p>Fixture sintetis; bukan approval Finance HMU. Pembalik penuh mempertahankan jurnal asli. Periode asal tertutup ditahan, tidak digeser. Rencana pengganti belum didukung; tanpa Jeda/Lanjut.</p>')
  r=web._page(title,ui.STYLE+note+ui.content_navigation(body),active);r.status_code=status;return r
 
-def form(request,active,asset,source,v=None,snap=None,error='',status=200,uncertain=False):
+def form(request,active,asset,source,v=None,snap=None,error='',status=200,uncertain=False,context=''):
  v=v or {};v.setdefault('event',str(uuid4()));v.setdefault('permintaan',str(uuid4()));v.setdefault('fingerprint','')
- body='<p><a href="'+base(asset)+'">Riwayat koreksi</a></p>'
+ body=context
  if error:body+='<p role="alert">'+escape(error)+'</p>'
  if uncertain:body+='<p>Periksa hasil request yang sama sebelum membuat ulang.</p><a href="'+base(asset)+'/status/'+v['permintaan']+'">Periksa receipt</a>'
  body+='<form method="post" action="'+base(asset)+'/'+str(source)+'">'+web._hidden(request.cookies.get('lajur_csrf',''))+web._company_hidden(active)
@@ -44,18 +44,19 @@ def form(request,active,asset,source,v=None,snap=None,error='',status=200,uncert
 def detail(request:Request,asset:UUID):
  active=session(request)
  try:
-  with web._principal(active,read_snapshot=True)as c:r=posting.reconciliation(c,asset)
+  with web._principal(active,read_snapshot=True)as c:context=ui.asset_context(c,asset);r=posting.reconciliation(c,asset)
  except domain.Invalid as exc:raise HTTPException(404,str(exc))from None
  corrected={x['asal_id']for x in r.get('corrections',[])}
- body='<p><a href="/aset-tetap/'+str(asset)+'/posting-buku">Riwayat posting</a></p><p>Akumulasi asli '+money(r.get('original_total',r['actual']['total']))+' · pembalik '+money(r.get('reversed_total',0))+' · akumulasi bersih '+money(r['actual']['total'])+'</p><p>Nilai buku bersih '+(money(r['nilai_buku_aktual'])if r['nilai_buku_aktual']is not None else'Perlu rekonsiliasi')+'</p>'
+ body=context+'<p>Akumulasi asli '+money(r.get('original_total',r['actual']['total']))+' · pembalik '+money(r.get('reversed_total',0))+' · akumulasi bersih '+money(r['actual']['total'])+'</p><p>Nilai buku bersih '+(money(r['nilai_buku_aktual'])if r['nilai_buku_aktual']is not None else'Perlu rekonsiliasi')+'</p>'
  if r.get('needs_plan_review'):body+='<p role="status">'+('Jurnal bersih terverifikasi; jadwal memerlukan review koreksi.'if r['clean']else'Rekonsiliasi ditahan; saldo entry belum tervalidasi terhadap jurnal.')+' Posting baru ditahan; tidak ada Lanjut.</p>'
  active_rows=[j for j in r['journals']if str(j['jurnal'])not in corrected]
  tail=max((j['periode']for j in active_rows),default=None)
- body+='<ol>'
+ body+='<h2>Jurnal penyusutan</h2>'+('<ol>'if r['journals']else'<p>Belum ada jurnal penyusutan yang dapat dibalik.</p>')
  for j in r['journals']:body+='<li>'+j['periode']+' · '+money(j['jumlah'])+' · <a href="/aset-tetap/'+str(asset)+'/posting-buku/jurnal/'+str(j['jurnal'])+'">Jurnal asli</a> · '+('Sudah dibalik'if str(j['jurnal'])in corrected else'<a href="'+base(asset)+'/'+str(j['jurnal'])+'">Tinjau pembalik penuh</a>'if not ui.formal()or j['periode']==tail and r['clean']else'Balik periode aktif terakhir terlebih dahulu')+'</li>'
- body+='</ol><h2>Jejak pembalik</h2><ol>'
- for x in r.get('corrections',[]):body+='<li>'+escape(ui.day(x['tanggal']))+' · '+money(x['jumlah'])+' · <a href="'+base(asset)+'/jurnal/'+x['id']+'">Jurnal pembalik</a> · '+('terverifikasi'if x['verified']else'Perlu rekonsiliasi')+' · '+escape(x['payload']['data']['alasan'])+'</li>'
- return page('Pembalik dan rekonsiliasi penyusutan'if ui.formal()else'Koreksi dan rekonsiliasi buku fixture',body+'</ol>',active)
+ corrections=r.get('corrections',[])
+ body+=('</ol>'if r['journals']else'')+'<h2>Jejak pembalik</h2>'+('<ol>'if corrections else'<p>Belum ada pembalik penyusutan.</p>')
+ for x in corrections:body+='<li>'+escape(ui.day(x['tanggal']))+' · '+money(x['jumlah'])+' · <a href="'+base(asset)+'/jurnal/'+x['id']+'">Jurnal pembalik</a> · '+('terverifikasi'if x['verified']else'Perlu rekonsiliasi')+' · '+escape(x['payload']['data']['alasan'])+'</li>'
+ return page('Pembalik dan rekonsiliasi penyusutan'if ui.formal()else'Koreksi dan rekonsiliasi buku fixture',body+('</ol>'if corrections else''),active)
 
 @router.get('/aset-tetap/{asset}/koreksi-buku/status/{key}')
 def receipt(request:Request,asset:UUID,key:UUID):
@@ -70,34 +71,35 @@ def journal(request:Request,asset:UUID,ident:UUID):
   r=c.execute('SELECT asal_id,tanggal,waktu FROM lajur.koreksi_susut_kandidat WHERE(aset_id,id)=(%s,%s)',(asset,ident)).fetchone()
   if not r:raise HTTPException(404,'Tidak ditemukan.')
   lines=c.execute('SELECT akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=%s ORDER BY urutan',(ident,)).fetchall()
-  number=c.execute('SELECT nomor FROM lajur.nomor_jurnal37 WHERE jurnal_id=%s',(ident,)).fetchone()
- body='<p><a href="'+base(asset)+'">Riwayat koreksi</a></p><p>Nomor jurnal '+escape(number[0]if number else'Belum terverifikasi')+' · <a href="/aset-tetap/'+str(asset)+'/posting-buku/jurnal/'+str(r[0])+'">Jurnal asal</a> · tanggal buku '+ui.day(r[1])+' · waktu tindakan '+escape(ui.day(r[2]))+'</p>'+ui.journal_table(lines,caption='Jurnal pembalik penyusutan'if ui.formal()else'Pembalik fixture',key=str(ident))
+  number=c.execute('SELECT nomor FROM lajur.nomor_jurnal37 WHERE jurnal_id=%s',(ident,)).fetchone();context=ui.asset_context(c,asset)
+ body=context+'<p>Nomor jurnal '+escape(number[0]if number else'Belum terverifikasi')+' · <a href="/aset-tetap/'+str(asset)+'/posting-buku/jurnal/'+str(r[0])+'">Jurnal asal</a> · tanggal buku '+ui.day(r[1])+' · waktu tindakan '+escape(ui.day(r[2]))+'</p>'+ui.journal_table(lines,caption='Jurnal pembalik penyusutan'if ui.formal()else'Pembalik fixture',key=str(ident))
  return page('Jurnal pembalik penyusutan'if ui.formal()else'Jurnal pembalik penyusutan fixture',body,active)
 
 @router.get('/aset-tetap/{asset}/koreksi-buku/{source}')
 def edit(request:Request,asset:UUID,source:UUID):
  active=session(request)
  with web._principal(active,read_snapshot=True)as c:
+  context=ui.asset_context(c,asset)
   if not c.execute('SELECT id FROM lajur.entry_susut_kandidat WHERE(aset_id,id)=(%s,%s)',(asset,source)).fetchone():raise HTTPException(404,'Entry tidak ditemukan.')
   if ui.formal():
    state=posting.reconciliation(c,asset);corrected={x['asal_id']for x in state.get('corrections',[])};active_rows=[j for j in state['journals']if str(j['jurnal'])not in corrected];tail=max(active_rows,key=lambda j:j['periode'])if active_rows else None
    if not state['clean']or tail is None or tail['jurnal']!=source:raise HTTPException(409,'Hanya periode aktif terakhir yang dapat dibalik; periksa urutan dan rekonsiliasi.')
- return form(request,active,asset,source)
+ return form(request,active,asset,source,context=context)
 
 @router.post('/aset-tetap/{asset}/koreksi-buku/{source}')
 def save(request:Request,asset:UUID,source:UUID,data=Depends(browser_form)):
- active=session(request);raw=ui.submitted(data,request,active)
+ active=session(request);raw=ui.submitted(data,request,active);context=ui.retained_context(active,asset)
  try:v,payload=domain.parse(data)
- except domain.Invalid as exc:return form(request,active,asset,source,raw,error=str(exc),status=422)
+ except domain.Invalid as exc:return form(request,active,asset,source,raw,error=str(exc),status=422,context=context)
  web._csrf(request,active,v['csrf']);web._check_company(active,UUID(v['company']))
  if v['tahap']not in('tinjau','simpan'):raise HTTPException(422,'Tahap tidak sah.')
- if not gate.writable():return form(request,active,asset,source,v,error='Write belum aktif; isian tetap.',status=503)
+ if not gate.writable():return form(request,active,asset,source,v,error='Write belum aktif; isian tetap.',status=503,context=context)
  try:
   if v['tahap']=='tinjau':
    with web._principal(active,read_snapshot=True)as c:snap,fp=domain.preview(c,asset,source,payload)
-   v['fingerprint']=fp;return form(request,active,asset,source,v,snap)
+   v['fingerprint']=fp;return form(request,active,asset,source,v,snap,context=context)
   with web._principal(active)as c:domain.store(c,asset,source,v,payload)
  except psycopg.Error as exc:
   uncertain=isinstance(exc,psycopg.OperationalError)
-  return form(request,active,asset,source,v,error='Hasil belum pasti; periksa receipt.'if uncertain else'Pembalik ditahan; periksa urutan, periode asal, review, dan perubahan sumber. Tanggal tidak digeser.',status=503 if uncertain else 409,uncertain=uncertain)
+  return form(request,active,asset,source,v,error='Hasil belum pasti; periksa receipt.'if uncertain else'Pembalik ditahan; periksa urutan, periode asal, review, dan perubahan sumber. Tanggal tidak digeser.',status=503 if uncertain else 409,uncertain=uncertain,context=context)
  return RedirectResponse(base(asset),303)

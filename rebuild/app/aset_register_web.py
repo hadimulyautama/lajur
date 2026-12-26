@@ -81,10 +81,11 @@ def fields(item,source=None):
     return body+'</fieldset><p>'+('Pilihan ini tidak memulai penyusutan. Pilih tanggal mulai lalu Aktifkan; Sistem perusahaan membukukan otomatis pada tanggal 20.'if ui.formal()else'Pilihan ini tidak menetapkan tanggal mulai. Rencana buku melalui tindakan eksplisit terpisah; tidak membuat entri.')+'</p>'
 
 
-def form_html(request,active,item,action,*,values=None,error='',uncertain=False,source=None):
+def form_html(request,active,item,action,*,values=None,error='',uncertain=False,source=None,identity=''):
     values=values or {};ident=item['id'];revision=values.get('revisi',item.get('revisi',0));key=values.get('permintaan',uuid4())
     title={'tambah':'Tambah informasi aset','ubah_info':'Ubah informasi aset','catat_tiba':'Catat kedatangan','catat_siap':'Catat kesiapan'}[action]
-    body=f'<p><a href="{domain.BASE}">Register aset</a></p><section class="panel asset-form">'
+    if not identity and action in('catat_tiba','catat_siap')and item.get('nomor'):identity=ui.asset_identity(item['nomor'],item['nama'])
+    body=f'<p><a href="{domain.BASE}">Register aset</a></p><section class="panel asset-form">'+identity
     if error:body+='<p role="alert">'+escape(error)+'</p>'
     if uncertain:body+='<p role="status">Hasil belum pasti. Periksa request ini sebelum membuat isian baru.</p><a href="'+domain.BASE+'/status/'+str(key)+'">Periksa hasil request</a>'
     body+='<form method="post" action="'+domain.BASE+'/'+str(ident)+'/simpan/'+action+'">'+hidden(active,request.cookies.get('lajur_csrf',''),revision,key)
@@ -241,12 +242,12 @@ def save(request:Request,ident:UUID,action:str,data=Depends(browser_form)):
     if action not in domain.ACTIONS:raise HTTPException(404,'Tindakan tidak tersedia.')
     try:values,payload=domain.parse(data,action)
     except domain.Invalid as exc:
-        response=form_html(request,active,dict(id=ident),action,values=raw,error=str(exc),source=retained_source(active,ident,action));response.status_code=422;return response
+        response=form_html(request,active,dict(id=ident),action,values=raw,error=str(exc),identity=ui.retained_context(active,ident)if action in('catat_tiba','catat_siap')else'',source=retained_source(active,ident,action));response.status_code=422;return response
     web._check_company(active,UUID(values['company']));web._csrf(request,active,values['csrf'])
     if not writable():
-        response=form_html(request,active,dict(id=ident,**payload),action,values=values,error='Penyimpanan register belum diaktifkan. Isian tetap.')
+        response=form_html(request,active,dict(id=ident,**payload),action,values=values,error='Penyimpanan register belum diaktifkan. Isian tetap.',identity=ui.retained_context(active,ident)if action in('catat_tiba','catat_siap')else'')
         response.status_code=503;return response
-    attempted=False
+    attempted=False;identity=ui.retained_context(active,ident)if action in('catat_tiba','catat_siap')else''
     try:
         with web._principal(active) as conn:
             existing=domain.known(conn,ident,active[0],values,payload,action)
@@ -256,12 +257,12 @@ def save(request:Request,ident:UUID,action:str,data=Depends(browser_form)):
     except (domain.Invalid,psycopg.Error) as exc:
         if isinstance(exc,psycopg.errors.NoDataFound):raise HTTPException(404,'Aset tidak ditemukan.') from None
         if isinstance(exc,(domain.Invalid,psycopg.errors.RaiseException,psycopg.errors.UniqueViolation)) or getattr(exc,'sqlstate',None)=='P0003':
-            response=form_html(request,active,dict(id=ident,**payload),action,values=values,error='Data atau request berubah. Isian tetap; muat versi terbaru atau periksa hasil request yang sama.',source=retained_source(active,ident,action))
+            response=form_html(request,active,dict(id=ident,**payload),action,values=values,error='Data atau request berubah. Isian tetap; muat versi terbaru atau periksa hasil request yang sama.',identity=identity,source=retained_source(active,ident,action))
             response.status_code=409;return response
         if isinstance(exc,(psycopg.errors.InvalidParameterValue,psycopg.errors.CheckViolation,psycopg.errors.InvalidDatetimeFormat,psycopg.errors.DatetimeFieldOverflow)):
-            response=form_html(request,active,dict(id=ident,**payload),action,values=values,error='Isian tidak sesuai. Tidak ada perubahan disimpan.',source=retained_source(active,ident,action))
+            response=form_html(request,active,dict(id=ident,**payload),action,values=values,error='Isian tidak sesuai. Tidak ada perubahan disimpan.',identity=identity,source=retained_source(active,ident,action))
             response.status_code=422;return response
         # Commit/transport outcome may be uncertain: same request only, never mint a new ID.
         response=form_html(request,active,dict(id=ident,**payload),action,values=values,
-                         error='Hasil belum dapat dipastikan.' if attempted else 'Koneksi belum tersedia.',uncertain=attempted)
+                         error='Hasil belum dapat dipastikan.' if attempted else 'Koneksi belum tersedia.',uncertain=attempted,identity=identity)
         response.status_code=503;return response

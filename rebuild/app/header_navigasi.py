@@ -143,17 +143,19 @@ def route(path, title='Halaman'):
     asset=re.fullmatch(r'/aset-tetap/('+_UUID+r')/(akun|penyusutan-buku|posting-buku|koreksi-buku)(?:/(.*))?',path)
     if asset:
         detail='/aset-tetap/'+asset[1];section=detail+'/'+asset[2]
-        label={'akun':'Akun Aset','penyusutan-buku':'Penyusutan','posting-buku':'Riwayat Penyusutan','koreksi-buku':'Koreksi Penyusutan'}[asset[2]]
-        crumbs=[('/aset-tetap','Aset Tetap'),(detail,'Detail Aset')]
+        label={'akun':'Akun Aset','penyusutan-buku':'Penyusutan','posting-buku':'Riwayat Pembukuan','koreksi-buku':'Pembalik'}[asset[2]]
+        # Kembali walks this chain: Pembalik, Riwayat Pembukuan, Penyusutan, asset.
+        steps=[(detail+'/penyusutan-buku','Penyusutan'),(detail+'/posting-buku','Riwayat Pembukuan')][:{'posting-buku':1,'koreksi-buku':2}.get(asset[2],0)]
+        crumbs=[('/aset-tetap','Aset Tetap'),(detail,'Detail Aset'),*steps]
         if not asset[3]:return '/aset-tetap',[*crumbs,('',label)]
         tail=asset[3];action=tail.rsplit('/',1)[-1]
-        current='Hasil Penyimpanan'if tail.startswith('status/')else'Detail Jurnal'if tail.startswith('jurnal/')else{'mulai':'Aktifkan Penyusutan','hentikan':'Hentikan Penyusutan'}.get(action,'Koreksi Penyusutan'if asset[2]=='koreksi-buku'else'Periksa Penyusutan')
+        current='Hasil Penyimpanan'if tail.startswith('status/')else'Detail Jurnal'if tail.startswith('jurnal/')else{'mulai':'Aktifkan Penyusutan','hentikan':'Hentikan Penyusutan'}.get(action,'Tinjau Pembalik'if asset[2]=='koreksi-buku'else'Periksa Penyusutan')
         return '/aset-tetap',[*crumbs,(section,label),('',current)]
     asset_form=re.fullmatch(r'/(aset-tetap|pembelian-aset|penawaran-aset)/('+_UUID+r')/form/([^/]+)',path)
     if asset_form:
         root='/'+asset_form[1];detail=root+'/'+asset_form[2]
         label=dict(ROOTS)[root]
-        current={'ubah_info':'Ubah Informasi','catat_tiba':'Catat Kedatangan','catat_siap':'Siap Digunakan','dp':'Bayar DP','akui':'Akui Perolehan','alokasi':'Alokasi DP','bayar':'Bayar Tagihan','balik':'Koreksi Transaksi','terima':'Terima Penawaran','tolak':'Tolak Penawaran','pesan':'Buat Pembelian'}.get(asset_form[3],'Periksa Tindakan')
+        current={'ubah_info':'Ubah Informasi','catat_tiba':'Catat Kedatangan','catat_siap':'Catat Kesiapan','dp':'Bayar DP','akui':'Akui Perolehan','alokasi':'Alokasi DP','bayar':'Bayar Tagihan','balik':'Koreksi Transaksi','terima':'Terima Penawaran','tolak':'Tolak Penawaran','pesan':'Buat Pembelian'}.get(asset_form[3],'Periksa Tindakan')
         return root,[(root,label),(detail,'Detail'),('',current)]
     asset_proof=re.fullmatch(r'/pembelian-aset/('+_UUID+r')/bukti(?:/(.*))?',path)
     if asset_proof:
@@ -355,9 +357,11 @@ def page_header(title):
     purchase = len(crumbs) > 1 and crumbs[0] == ('/pembelian', 'Pembelian') and crumbs[1][1] in ('Persediaan', 'Aset Tetap')
     parent = next((href for href, _ in reversed(crumbs) if href), '')
     items = []
-    for href, label in crumbs:
+    # On phones a deep depreciation trail keeps its two nearest steps readable.
+    far = len(crumbs) - 2 if len(crumbs) > 3 and re.fullmatch(r'/aset-tetap/' + _UUID + r'/(?:penyusutan|posting|koreksi)-buku(?:/.*)?', path) else 0
+    for index, (href, label) in enumerate(crumbs):
         category = (' data-purchase-chooser' if label == 'Pembelian' else ' data-purchase-inventory' if label == 'Persediaan' else '') if purchase else ''
-        items.append('<li>' + ('<a href="' + escape(href, quote=True) + '"' + category + '>' + escape(label) + '</a>' if href and (href != parent or purchase and not category_index) else '<span' + (' aria-current="page"' if not href else '') + '>' + escape(label) + '</span>') + '</li>')
+        items.append(('<li class="crumb-far">' if index < far else '<li>') + ('<a href="' + escape(href, quote=True) + '"' + category + '>' + escape(label) + '</a>' if href and (href != parent or purchase and not category_index) else '<span' + (' aria-current="page"' if not href else '') + '>' + escape(label) + '</span>') + '</li>')
     back = '<a id="page-back" class="page-back" data-nav-back href="' + escape(parent or root or '#main-content', quote=True) + '" aria-label="Kembali"' + (' data-purchase-category-back' if category_index else '') + ('' if parent and not category_index and path not in TAB_LISTS else ' hidden') + '>' + icon('back') + '<span class="page-back-label">Kembali</span></a>'
     return '<div class="page-location" data-navigation-path="' + escape(logical_path(), quote=True) + '"><nav aria-label="Breadcrumb"><ol id="page-breadcrumb">' + ''.join(items) + '</ol></nav><div class="page-heading-row"><h1 class="page-route-label">' + escape(title) + '</h1>' + back + '</div></div><p id="navigation-pending" class="navigation-pending" role="alert" hidden></p>'
 
@@ -459,6 +463,7 @@ html[data-theme=dark] main :focus-visible{outline-color:var(--focus)!important}
  .page-location nav{display:block}#page-breadcrumb{font-size:12px;gap:5px}#page-breadcrumb a{min-height:44px;line-height:44px;padding:0}
  /* Long trails shorten their ancestors instead of adding a second row. */
  .page-location nav{overflow:hidden}#page-breadcrumb{flex-wrap:nowrap}#page-breadcrumb li{min-width:0;flex:0 20 auto;gap:5px}#page-breadcrumb li:last-child{flex-shrink:1}
+ #page-breadcrumb .crumb-far{display:none}#page-breadcrumb .crumb-far+li:not(.crumb-far):before{content:none}
  #page-breadcrumb li>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#page-breadcrumb a:focus-visible{outline-offset:-3px}
  .page-location{margin-bottom:7px}.page-heading-row{gap:10px}main .page-back{width:auto;min-width:44px;justify-content:center;padding:9px 10px;gap:6px}.page-back-label{display:inline}
 }
