@@ -47,20 +47,20 @@ function useAssetShell(stage:AssetStage){
  },[stage]);
 }
 function AssetDocuments({session}:{session:Session}){
- const[params,setParams]=useSearchParams();const[lost,setLost]=useState(false);
+ const[params,setParams]=useSearchParams();const[lost,setLost]=useState(false);const list=useRef<HTMLDivElement>(null);useListOrigin(list);
  const stage=assetStageOf(params.get('tab'));const{title,statuses}=ASSET_STAGES[stage];
  const wanted=params.get('status') as AssetStatus;const status=statuses.includes(wanted)?wanted:'semua';
  useAssetShell(stage);usePurchaseShellGuard(lost);
  if(lost)return <Changed/>;
  const choose=(value:string)=>{const next=new URLSearchParams(params);if(value==='semua')next.delete('status');else next.set('status',value);next.delete('page');setParams(next);};
  const start=START[stage],older=OLDER[stage];
- return <><PagedTransactions<Schema['AssetDocument']> key={stage} identity={[...scope(session),'asset-documents',stage,status]} titleRole="page" title={title+' Aset Tetap'} description={stage==='penerimaan'?'Buka dokumen untuk mencatat atau memeriksa penerimaannya.':stage==='tagihan'?'Nilai tagihan tampil setelah tagihan diakui.':'Belum mengubah aset, utang, kas atau jurnal.'} searchLabel="Cari nomor, pemasok atau barang"
+ return <div ref={list}><PagedTransactions<Schema['AssetDocument']> key={stage} identity={[...scope(session),'asset-documents',stage,status]} titleRole="page" title={title+' Aset Tetap'} description={stage==='penerimaan'?'Buka dokumen untuk mencatat atau memeriksa penerimaannya.':stage==='tagihan'?'Nilai tagihan tampil setelah tagihan diakui.':'Belum mengubah aset, utang, kas atau jurnal.'} searchLabel="Cari nomor, pemasok atau barang"
   action={start&&<a className="btn btn-primary" href={'/pembelian-aset/baru?jenis='+start[0]}>{start[1]}</a>}
   filters={<label>Status<select value={status} onChange={e=>choose(e.target.value)}><option value="semua">Semua status</option>{statuses.map(value=><option key={value} value={value}>{assetStatusLabel(stage,value)}</option>)}</select></label>}
   empty="Belum ada dokumen yang cocok." onAccessLost={()=>setLost(true)}
   load={(q,page,size,signal)=>call<Schema['AssetDocumentPage']>('/assets?'+new URLSearchParams({stage,q,status,page:String(page),per_page:String(size)}),session,signal)}
   row={r=>({id:r.id,date:r.date,name:r.supplier.label,number:r.number,amount:r.amount_minor,status:assetStatusLabel(stage,r.status),hint:stage==='penerimaan'||stage==='tagihan'?r.kind==='pembelian'?'Pembelian langsung':'Dari Pemesanan':undefined,href:'/pembelian-aset/dokumen/'+r.id+'?tab='+stage})}/>
-  {older&&<details className="receiving-section"><summary>Riwayat dokumen sebelum pembaruan</summary><p>Dokumen lama tetap tercatat pada sumber asal; tidak disalin atau dihitung dua kali.</p><a className="btn btn-outline-secondary" href={older[0]}>{older[1]}</a></details>}</>;
+  {older&&<details className="receiving-section"><summary>Riwayat dokumen sebelum pembaruan</summary><p>Dokumen lama tetap tercatat pada sumber asal; tidak disalin atau dihitung dua kali.</p><a className="btn btn-outline-secondary" href={older[0]}>{older[1]}</a></details>}</div>;
 }
 function Access({children}:{children:(session:Session)=>ReactElement}){
  const bootstrap=useQuery({queryKey:['purchase-documents-bootstrap'],queryFn:({signal})=>call<Session>('/bootstrap',null,signal)});

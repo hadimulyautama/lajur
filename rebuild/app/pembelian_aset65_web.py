@@ -96,7 +96,7 @@ def receipt_success_path(ident,*,eligible=False):
 
 
 
-def commercial_form(request,active,ident,values,record,*,error='',field='',uncertain=False,code=200,notice='',suppliers=None):
+def commercial_form(request,active,ident,values,record,*,error='',field='',uncertain=False,code=200,notice='',suppliers=None,copied=None):
     if suppliers is None and not uncertain:
         with web._principal(active,read_snapshot=True)as c:
             verify(c);suppliers=ui.lookup_choices(c,'pemasok',selected=values['raw']['pemasok'])
@@ -105,7 +105,10 @@ def commercial_form(request,active,ident,values,record,*,error='',field='',uncer
         if values['raw']['pemasok']:suppliers['items']=[dict(value=values['raw']['pemasok'],label='Pemasok semula — periksa hasil permintaan')]
     stage=lifecycle.commercial_stage(values['jenis'])
     pending=lifecycle.direct_asset_pending_notice()if values['jenis']=='pembelian'and record is None else''
-    return response(view.nav(stage,ident if record else None)+pending+('<p class="asset-note">'+view.h(notice)+'</p>'if notice else'')+editor.editor(ident,values,suppliers,record,error=error,field=field,uncertain=uncertain),active,code)
+    from .header_navigasi import page_context
+    # Redrawing an unsaved form must not invent a detail for its future UUID.
+    context=domain.DETAIL+str(ident)+'/ubah'if record else domain.DETAIL+str(copied)+'/duplikat'if copied else domain.BASE+'/baru'
+    with page_context(context,'tab='+stage):return response(view.nav(stage,ident if record else None)+pending+('<p class="asset-note">'+view.h(notice)+'</p>'if notice else'')+editor.editor(ident,values,suppliers,record,error=error,field=field,uncertain=uncertain),active,code)
 
 
 def _listing_actions(tab):
@@ -189,7 +192,7 @@ def duplicate(request:Request,ident:UUID):
         verify(c);record=read_record(c,ident)
         values=form.initial(active[1],request.cookies.get('lajur_csrf',''),record['jenis']);values['raw']=domain.duplicate_values(record)
         suppliers=ui.lookup_choices(c,'pemasok',selected=values['raw']['pemasok'])
-    return commercial_form(request,active,uuid4(),values,None,suppliers=suppliers,notice='Dokumen baru dari '+record['nomor']+'. Nomor baru diberikan saat Simpan; pembayaran dan jurnal sumber tidak disalin. Dokumen asal tetap utuh.')
+    return commercial_form(request,active,uuid4(),values,None,suppliers=suppliers,copied=ident,notice='Dokumen baru dari '+record['nomor']+'. Nomor baru diberikan saat Simpan; pembayaran dan jurnal sumber tidak disalin. Dokumen asal tetap utuh.')
 
 
 @router.post(domain.BASE+'/{ident}/simpan')

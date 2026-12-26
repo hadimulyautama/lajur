@@ -61,7 +61,7 @@ def editor(doc,values,suppliers,record,*,error='',field='',uncertain=False):
     body+='</fieldset><div class="document-footer"><button type="submit" name="aksi" value="simpan">'+('Coba Simpan dengan request yang sama'if uncertain else'Simpan '+title)+'</button>'
     # Close disabled fieldset independently: all original controls must stay frozen during recovery.
     # Input data is supplied as hidden controls only for the exact retry, not replaced by new IDs.
-    body+='<button class="secondary" type="submit" name="aksi" value="tambah_baris" formnovalidate'+(' disabled'if uncertain or source_locked or len(raw['item'])>=domain.MAX_ITEMS else'')+'>Tambah baris barang</button><a class="action secondary" href="'+base+'?tab='+('penawaran'if kind=='penawaran'else'pemesanan')+'">Batal</a></div>'
+    body+='<button class="secondary" type="submit" name="aksi" value="tambah_baris" formnovalidate'+(' disabled'if uncertain or source_locked or len(raw['item'])>=domain.MAX_ITEMS else'')+'>Tambah baris barang</button><a data-nav-cancel class="action secondary" href="'+base+('/dokumen/'+str(doc)if record else'')+'?tab='+{'penawaran':'penawaran','pesanan':'pemesanan','pembelian':'tagihan'}[kind]+'">Batal</a></div>'
     if uncertain:
         for name in domain.HEADER-{'item'}:body+=hidden(name,raw.get(name,''))
         for i,row in enumerate(raw['item']):

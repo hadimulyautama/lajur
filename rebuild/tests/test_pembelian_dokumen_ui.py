@@ -28,6 +28,13 @@ class NewSupplierEditor(unittest.TestCase):
         self.assertNotIn('/aset-tetap/baru',body);self.assertEqual(parsed.level,0);self.assertFalse(parsed.bad_close)
         self.assertIn('Pilihan pemasok berikutnya',body)
 
+    def test_cancel_returns_to_the_list_or_document_it_was_opened_from(self):
+        doc=uuid4();empty=dict(items=[],more=False)
+        for kind,tab in(('penawaran','penawaran'),('pesanan','pemesanan'),('pembelian','tagihan')):
+            v=f.initial(uuid4(),'csrf',kind);self.assertIn('<a data-nav-cancel class="action secondary" href="/pembelian-aset?tab='+tab+'">',ui.editor(doc,v,empty,None))
+            record=dict(revisi=1,snapshot=dict(pemasok=dict(nama='Contoh'),isian=v['raw']))
+            self.assertIn('href="/pembelian-aset/dokumen/'+str(doc)+'?tab='+tab+'">Batal',ui.editor(doc,f.initial(uuid4(),'csrf',kind,record=record),empty,record))
+
     def test_full_conversion_limit_is_visible_and_source_quantities_locked(self):
         v=f.initial(uuid4(),'csrf');v['raw']['item'][0].update(nama='Mesin baru',jumlah='5',harga='1000000')
         record=dict(revisi=1,snapshot=dict(pemasok=dict(nama='Pemasok contoh'),isian=v['raw'],asal_penawaran=dict(versi=str(uuid4()))))
