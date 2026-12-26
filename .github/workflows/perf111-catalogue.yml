@@ -1,0 +1,50 @@
+name: Lajur — schema76 metadata performance delta
+on:
+  push:
+    branches: ['diag/perf111-catalogue']
+permissions:
+  contents: read
+concurrency:
+  group: lajur-perf111-catalogue
+  cancel-in-progress: false
+jobs:
+  metadata76-abba:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/diag/perf111-catalogue' && github.repository == 'hadimulyautama/lajur' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 8
+          persist-credentials: false
+      - name: Build unchanged sealed PG18.7 schema76 fixture image
+        env:
+          IMAGE: lajur-perf111:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime76 -t "$IMAGE" .
+      - name: Prepare fixture-only HTTP dependencies without container networking
+        run: python3 -m pip download --no-deps --dest "$RUNNER_TEMP/lajur-perf111-wheels" httpx==0.28.1 httpcore==1.0.9 certifi
+      - name: Only metadata76 delta and ABBA against exact released110
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+          PERF111_WHEELS: ${{ runner.temp }}/lajur-perf111-wheels
+          PERF111_IMAGE: lajur-perf111:${{ github.run_id }}-${{ github.run_attempt }}
+          PROFILE_OUT: ${{ runner.temp }}/lajur-perf111
+        run: python3 -B rebuild/qa/perf111/profile.py
+      - name: Verify owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/perf111/profile.py --cleanup
+      - name: Retain sanitized metrics only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: perf111-${{ github.sha }}
+          path: ${{ runner.temp }}/lajur-perf111
+          retention-days: 1
+          if-no-files-found: error
+      - name: Remove only the owned image tag
+        if: always()
+        env:
+          IMAGE: lajur-perf111:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi

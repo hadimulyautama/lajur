@@ -1,0 +1,788 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Lajur Period Control \u2014 private contract draft",
+    "version": "1.0.0-draft",
+    "description": "Private typed period control, unregistered and fail-closed until the combined successor/ingress review. SQL component verified; runtime/API integration pending. Lock/reopen never posts a journal."
+  },
+  "paths": {
+    "/api/v1/accounting/period-control/commands": {
+      "post": {
+        "operationId": "applyPeriodControl",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Command"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed response or consistent read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Applied"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Company/role access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision, readiness or period conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable; if commit outcome is unknown, retry the same request and payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-required-role": "active company admin; revalidated after lock",
+        "x-isolation": "READ COMMITTED; global authority lock714602983771 first",
+        "x-replay": "same tenant/request/actor/payload returns historical receipt and independently read current state. Current revision may exceed receipt revision.",
+        "x-coverage": "ALL dates in the existing authoritative period row, not only preview month or one page of obligations.",
+        "x-no-side-effects": [
+          "no closing journal",
+          "no profit transfer",
+          "no direct worker dispatch",
+          "no forced completion",
+          "no implicit period split"
+        ],
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 40,
+              "maxLength": 100
+            },
+            "description": "Existing CSRF value from authenticated bootstrap. Host validates against current session and cookie; duplicate headers are rejected."
+          }
+        ]
+      }
+    },
+    "/api/v1/accounting/period-control/periods": {
+      "get": {
+        "operationId": "readPeriodPeriodPage",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "enum": [
+                10,
+                20,
+                50,
+                100
+              ],
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped consistent read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodPage"
+                }
+              }
+            }
+          }
+        },
+        "x-required-role": "active company admin",
+        "x-reject-unknown-query": true
+      }
+    },
+    "/api/v1/accounting/period-control/periods/{id}": {
+      "get": {
+        "operationId": "readPeriodPeriodState",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped consistent read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodState"
+                }
+              }
+            }
+          }
+        },
+        "x-required-role": "active company admin",
+        "x-reject-unknown-query": true
+      }
+    },
+    "/api/v1/accounting/period-control/periods/{id}/preview": {
+      "get": {
+        "operationId": "readPeriodReadiness",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped consistent read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            }
+          }
+        },
+        "x-required-role": "active company admin",
+        "x-reject-unknown-query": true
+      }
+    },
+    "/api/v1/accounting/period-control/periods/{id}/history": {
+      "get": {
+        "operationId": "readPeriodHistoryPage",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "enum": [
+                10,
+                20,
+                50,
+                100
+              ],
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scoped consistent read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryPage"
+                }
+              }
+            }
+          }
+        },
+        "x-required-role": "active company admin",
+        "x-reject-unknown-query": true
+      }
+    },
+    "/api/v1/accounting/period-control/bootstrap": {
+      "get": {
+        "operationId": "periodControlBootstrap",
+        "summary": "Genuine current-company staff context and capabilities",
+        "responses": {
+          "200": {
+            "description": "Existing staff bootstrap, no permission expansion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bootstrap"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Active company/staff required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Final compiled successor gate not ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "staffSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "lajur_session",
+        "description": "Existing staff session, validated by the host adapter and signed internal ingress. No new authentication mechanism."
+      }
+    },
+    "schemas": {
+      "Command": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "period_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "enum": [
+              "close",
+              "reopen"
+            ]
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "closed_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "company_id",
+          "period_id",
+          "request_id",
+          "action",
+          "expected_revision",
+          "reason"
+        ],
+        "description": "Company must match authenticated server context. No client-supplied dates, force flag, evaluator fingerprint or journal instruction. Close rejects closed_event_id; reopen requires the current original close event. Existing period bounds are authoritative, including annual ranges."
+      },
+      "PeriodState": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "period_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "format": "date"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "closed_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "legacy_observation": {
+            "type": "boolean"
+          },
+          "timezone": {
+            "const": "Asia/Jakarta"
+          }
+        },
+        "required": [
+          "period_id",
+          "company_id",
+          "start",
+          "end",
+          "open",
+          "revision",
+          "closed_event_id",
+          "legacy_observation",
+          "timezone"
+        ]
+      },
+      "Receipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "period_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "request_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "enum": [
+              "baseline",
+              "close",
+              "reopen"
+            ]
+          },
+          "previous_event_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "before_open": {
+            "type": "boolean"
+          },
+          "after_open": {
+            "type": "boolean"
+          },
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "format": "date"
+          },
+          "observed_actor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "source_close_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "active_close_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "evaluation_fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "evaluated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "event_id",
+          "period_id",
+          "request_id",
+          "revision",
+          "kind",
+          "previous_event_id",
+          "before_open",
+          "after_open",
+          "start",
+          "end",
+          "observed_actor_id",
+          "reason",
+          "source_close_id",
+          "active_close_id",
+          "evaluation_fingerprint",
+          "evaluated_at",
+          "recorded_at"
+        ],
+        "description": "The baseline event records the current observer, not an invented historical closer. recorded_at is insertion time; receipt is delivered only after commit. No journal payload or principal credential is exposed."
+      },
+      "Applied": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          },
+          "current": {
+            "$ref": "#/components/schemas/PeriodState"
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "receipt",
+          "current",
+          "replayed"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "validation",
+              "unauthenticated",
+              "forbidden",
+              "not_found",
+              "conflict",
+              "period_closed",
+              "stock_dependency",
+              "insufficient_source",
+              "duplicate_request",
+              "expired_preview",
+              "unavailable",
+              "write_unknown"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "fields",
+          "request_id"
+        ]
+      },
+      "PeriodPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "enum": [
+              10,
+              20,
+              50,
+              100
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PeriodState"
+            }
+          }
+        },
+        "required": [
+          "page",
+          "per_page",
+          "total",
+          "rows"
+        ]
+      },
+      "HistoryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "enum": [
+              10,
+              20,
+              50,
+              100
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Receipt"
+            }
+          }
+        },
+        "required": [
+          "page",
+          "per_page",
+          "total",
+          "rows"
+        ]
+      },
+      "Readiness": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "$ref": "#/components/schemas/PeriodState"
+          },
+          "snapshot": {
+            "$ref": "./closing-preview-v1.json#/components/schemas/ClosingSnapshot"
+          }
+        },
+        "required": [
+          "current",
+          "snapshot"
+        ]
+      },
+      "Bootstrap": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "const": "1"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "company_name": {
+            "type": "string"
+          },
+          "csrf_token": {
+            "type": "string",
+            "minLength": 40,
+            "maxLength": 100
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "capabilities": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "read": {
+                "type": "boolean"
+              },
+              "write": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "read",
+              "write"
+            ]
+          }
+        },
+        "required": [
+          "api_version",
+          "actor_id",
+          "company_id",
+          "company_name",
+          "csrf_token",
+          "today",
+          "capabilities"
+        ]
+      },
+      "FieldError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ]
+      }
+    }
+  }
+}

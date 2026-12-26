@@ -1,0 +1,45 @@
+name: Lajur — CIP, settlement and source-cutoff native delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/asset-settlement-next108-native.yml'
+      - 'backend/migrations/pending_asset_attempt_store.sql'
+      - 'backend/migrations/pending_asset_catalogue_reader.sql'
+      - 'backend/migrations/pending_asset_entry_bridge.sql'
+      - 'backend/migrations/pending_asset_legacy_fence.sql'
+      - 'backend/migrations/pending_asset_retry_bridge.sql'
+      - 'backend/migrations/pending_closing_readiness_bridge.sql'
+      - 'backend/migrations/pending_purchasing_improvement_ready.sql'
+      - 'rebuild/tools/next108_asset_catalogue.py'
+      - 'rebuild/tools/next108_asset_entry_source.py'
+      - 'rebuild/tools/next108_closing_source.py'
+      - 'rebuild/tools/next108_worker_source.py'
+      - 'rebuild/qa/next108/native_asset_financial.py'
+      - 'rebuild/qa/next108/native_asset_settlement.py'
+      - 'rebuild/tools/next108_source_readiness.py'
+      - 'rebuild/tools/next108_post_visibility.py'
+      - 'backend/migrations/pending_asset_post_visibility.sql'
+      - 'backend/migrations/pending_asset_source_readiness*.sql'
+permissions:
+  contents: read
+jobs:
+  official-settlement-delta:
+    if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Reuse passed14 settlement evidence; do not repeat its fixture
+        run: |
+          python3 -B - <<'PY_REUSE'
+          import hashlib,json
+          from pathlib import Path
+          p=json.loads(Path('rebuild/qa/next108/REUSED-ASSET-SETTLEMENT.json').read_text())
+          assert(p['candidate'],p['run'],p['job'],p['checks'])==('b7e060cf06087e3250ad3fca17e6c92d54826465',49089415546,151002286974,14)
+          for n,h in p['pins'].items():assert hashlib.sha256(Path(n).read_bytes()).hexdigest()==h,'Stale settlement evidence; select affected delta: '+n
+          print('REUSED14 native CIP/DP/payment/readiness/cutoff/race/reversal/future-plan cases. No positive-due/final-registry/HTTP/complete receipt claim.')
+          PY_REUSE

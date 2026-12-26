@@ -34,6 +34,18 @@ class Presentation(TestCase):
         self.assertEqual(name['value'],raw['nama']);self.assertNotIn('value="Lama"',html)
         self.assertIn('value="'+key+'"',html);self.assertIn('name="nomor"',html)
         number=[a for t,a in tags if t=='input'and a.get('name')=='nomor'][0];self.assertIn('readonly',number)
+    def test_purchase_source_is_named_and_linked_while_its_saved_note_is_kept(self):
+        doc=uuid4();note='Dari Pembelian '+str(doc);item=dict(id=self.asset,revisi=2,nomor='AST-1',nama='Mesin',kategori='',catatan=note,mode='dengan')
+        html=self.html(register.form_html(self.request,self.active,item,'ubah_info',source=(doc,'PA-2026-000002')));tags=Tags(html).tags
+        self.assertIn('<a href="/pembelian-aset/dokumen/'+str(doc)+'?tab=tagihan">PA-2026-000002</a>',html)
+        self.assertEqual([a['value']for t,a in tags if t=='input'and a.get('name')=='catatan'],[note])
+        self.assertLess(html.index('<details'),html.index('name="catatan"'));self.assertGreater(html.index('</details>'),html.index('name="catatan"'))
+        radios=[a for t,a in tags if t=='input'and a.get('type')=='radio']
+        self.assertEqual([(a['name'],a['value'],'checked'in a,'required'in a)for a in radios],[('mode','belum_ditentukan',False,True),('mode','dengan',True,True),('mode','tanpa',False,True)])
+        # A note the user wrote, or one without a canonical source, is never reinterpreted.
+        for text,source in((note+' lalu dipindah',(doc,'PA-2')),(note,None)):
+            html=self.html(register.form_html(self.request,self.active,dict(item,catatan=text),'ubah_info',source=source))
+            self.assertNotIn('<details',html);self.assertIn('value="'+text+'"',html)
     def test_uncertain_editor_has_shared_guard_and_only_outcome_escape(self):
         key=str(uuid4());raw=dict(permintaan=key,revisi='0',nama='Mesin',nomor='',kategori='',catatan='',mode='tanpa')
         html=self.html(register.form_html(self.request,self.active,dict(id=self.asset),'tambah',values=raw,uncertain=True))
@@ -67,7 +79,35 @@ class Presentation(TestCase):
         selects={a['name']:a for t,a in tags if t=='select'}
         for key in ('akun_aset','akun_dp','akun_utang'):
             self.assertNotIn(key,selects);self.assertEqual([a['value']for t,a in tags if t=='input'and a.get('name')==key],[profile[key]])
-        self.assertNotIn('disabled',selects['akun_beban']);self.assertIn('required',selects['akun_beban']);self.assertIn('A1 · Nama akun tidak tersedia',html)
+        self.assertNotIn('disabled',selects['akun_beban']);self.assertNotIn('required',selects['akun_beban']);self.assertNotIn('required',selects['akun_akumulasi']);self.assertIn('tidak ada yang perlu disimpan',html);self.assertIn('A1 · Nama akun tidak tersedia',html)
+    def test_only_with_depreciation_requires_the_pair_when_it_can_still_be_added(self):
+        for mode,required in(('dengan',True),('tanpa',False),('belum_ditentukan',False)):
+            state=dict(asset=dict(nama='Mesin',nomor='AST-1',mode=mode),profile=dict(akun_aset='A1',akun_dp='A2',akun_utang='L1',akun_beban=None,akun_akumulasi=None),revision=1,choices=[],locked=False,core_locked=True,can_add_depreciation_accounts=True)
+            html=self.html(settings.render(self.request,self.active,self.asset,state));selects={a['name']:a for t,a in Tags(html).tags if t=='select'}
+            with self.subTest(mode=mode):
+                for key in('akun_beban','akun_akumulasi'):self.assertEqual('required'in selects[key],required)
+                main=html[html.index('data-asset-context'):];self.assertEqual((main.count('<strong>Mesin</strong>'),main.count('<span>AST-1</span>'),main.count('<span>'+ui.MODES[mode]+'</span>')),(1,1,1))
+    def test_purchase_source_is_linked_and_the_saved_reference_stays_as_written(self):
+        source=(uuid4(),'PA-2026-000005');saved='Pembelian '+str(source[0])
+        for reference,explained in((saved,True),('Profil lain',False)):
+            state=dict(asset=dict(nama='Mesin',nomor='AST-1',mode='tanpa'),profile=dict(akun_aset='A1',akun_dp='A2',akun_utang='L1',referensi=reference),revision=1,choices=[],locked=False,source=source)
+            html=self.html(settings.render(self.request,self.active,self.asset,state));tags=Tags(html).tags
+            self.assertTrue(any(t=='a'and a['href'].startswith('/pembelian-aset/dokumen/'+str(source[0]))for t,a in tags if a.get('href')))
+            self.assertEqual([a['value']for t,a in tags if t=='input'and a.get('name')=='referensi'],[reference])
+            self.assertEqual('dicatat dari pembelian PA-2026-000005'in html,explained)
+    def test_held_mapping_is_read_only_and_shows_the_saved_values(self):
+        profile=dict(akun_aset='A1',akun_dp='A2',akun_utang='L1',akun_beban=None,akun_akumulasi=None,referensi='Sumber lama')
+        state=dict(asset=dict(nama='Mesin',nomor='AST-1',mode='tanpa'),profile=profile,revision=1,choices=[],locked=False,core_locked=True,can_add_depreciation_accounts=True,held='Aset ini sudah disesuaikan.')
+        refused=dict(profile,akun_beban='E9',akun_akumulasi='A9',referensi='Isian ditolak')
+        for values in(None,refused):
+            html=self.html(settings.render(self.request,self.active,self.asset,state,values));main=html[html.index('data-asset-context'):];tags=Tags(main).tags
+            self.assertFalse([t for t,a in tags if t=='select'or t=='button'and'Simpan'in main]);self.assertTrue(any(t=='fieldset'and'disabled'in a for t,a in tags))
+            self.assertIn('Aset ini sudah disesuaikan.',main);self.assertIn('Sumber lama',main);self.assertNotIn('Isian ditolak',main);self.assertNotIn('E9',main);self.assertNotIn('Simpan akun aset',main)
+        html=self.html(settings.render(self.request,self.active,self.asset,state,refused,uncertain=True));self.assertIn('Kirim ulang isian',html);self.assertIn('value="E9"',html)
+    def test_only_proven_adjustment_facts_hold_the_mapping(self):
+        from app import aset_projection110 as projection
+        for book,held in((None,False),(dict(adjustment_revision=0,pending_adjustment_source_count=0),False),(dict(adjustment_revision=None,unreadable=True),False),(dict(adjustment_revision=2),True),(dict(adjustment_revision=0,pending_adjustment_source_count=1),True)):
+            with self.subTest(book=book),patch.object(projection,'canonical',lambda c,a:book):self.assertEqual(bool(settings.adjustment_hold(object(),self.asset)),held)
     def test_locked_account_names_are_full_readonly_text_with_hidden_contract(self):
         name='Peralatan produksi dan fasilitas untuk pengolahan hasil pertanian '+('& gudang '*20)
         profile=dict(akun_aset='A1',akun_dp='A2',akun_utang='L1',akun_beban=None,akun_akumulasi=None)
@@ -102,7 +142,7 @@ class Presentation(TestCase):
         class Connection:
             def __init__(self,values):self.values=iter(values)
             def execute(self,*args):return Result(next(self.values))
-        cases=[(purchase,lambda:purchase.journal(self.request,self.asset,event),[[(event,date(2026,12,20),account,100,0,'AST-J-1')],None]),(monthly,lambda:monthly.journal(self.request,self.asset,event),[(date(2026,12,20),100,uuid4(),datetime.now(timezone.utc)),[(account,100,0)],('SUSUT-1',)]),(correction,lambda:correction.journal(self.request,self.asset,event),[(uuid4(),date(2026,12,20),datetime.now(timezone.utc)),[(account,100,0)],('BALIK-1',)])]
+        cases=[(purchase,lambda:purchase.journal(self.request,self.asset,event),[[(event,date(2026,12,20),account,100,0,'AST-J-1')],None]),(monthly,lambda:monthly.journal(self.request,self.asset,event),[(date(2026,12,20),100,uuid4(),datetime.now(timezone.utc)),[(account,100,0)],('SUSUT-1',),('AST-1','Mesin <uji>')]),(correction,lambda:correction.journal(self.request,self.asset,event),[(uuid4(),date(2026,12,20),datetime.now(timezone.utc)),[(account,100,0)],('BALIK-1',),('AST-1','Mesin <uji>')])]
         for module,call,values in cases:
             connection=Connection(values)
             with self.subTest(module=module.__name__),patch.object(module,'session',lambda request:self.active),patch.object(module.web,'_principal',principal),patch.object(purchase,'load',lambda *args:None):
@@ -110,6 +150,45 @@ class Presentation(TestCase):
             self.assertTrue(any(t=='table'and'data-record-list'in a for t,a in tags))
             self.assertFalse(any(t=='svg'for t,a in tags));self.assertIn('&lt;svg',html)
             self.assertIn('asset-facts~.actions',html)
+            if module is not purchase:self.assertIn('<strong>Mesin &lt;uji&gt;</strong><span>AST-1</span>',html)
+    def test_readiness_form_names_the_asset_and_leaves_its_date_empty(self):
+        item=dict(id=self.asset,revisi=2,nomor='AST-1',nama='Mesin <uji>',tanggal_tiba=date(2026,12,24),tanggal_siap=None)
+        html=self.html(register.form_html(self.request,self.active,item,'catat_siap'));tags=Tags(html).tags
+        self.assertIn('<strong>Mesin &lt;uji&gt;</strong><span>AST-1</span>',html)
+        self.assertEqual([a.get('value','')for t,a in tags if t=='input'and a.get('name')=='tanggal'],[''])
+        self.assertFalse([a for t,a in tags if t=='input'and a.get('name')in('nama','nomor')])
+    def test_unmet_requirements_follow_state_and_never_assume_accounts_or_recognition(self):
+        from app import aset_register
+        root='/aset-tetap/'+str(self.asset);source=(uuid4(),date(2026,12,1),100,uuid4());full=dict(akun_beban='6100',akun_akumulasi='1590')
+        def pending(writable=True,returned=None,**kw):
+            state=dict(dict(mode='dengan',tiba=date(2026,12,24),siap=None,sources=[],profile=None),**kw)
+            with patch.object(aset_register,'get',lambda c,i:dict(id=i,disposed_return=returned)),patch.object(aset_register,'_book_summaries',lambda c,i:None),patch.object(register,'writable',lambda:writable):return ' '.join(depreciation.pending_requirements(None,self.asset,state))
+        html=pending()
+        self.assertIn('href="'+root+'/form/catat_siap"',html);self.assertIn('Belum ada pengakuan aset aktif',html);self.assertIn('beban penyusutan dan akumulasi penyusutan belum dipetakan',html)
+        self.assertNotIn('catat_siap',pending(writable=False));self.assertIn('Kesiapan penggunaan belum dicatat',pending(writable=False))
+        html=pending(tiba=None);self.assertIn('/form/catat_tiba"',html);self.assertNotIn('catat_siap',html)
+        self.assertIn('Ada 2 pengakuan',pending(sources=[source,source]));self.assertIn('Akun akumulasi penyusutan belum',pending(profile=dict(akun_beban='6100')))
+        self.assertIn('/form/ubah_info"',pending(mode='belum_ditentukan'))
+        self.assertEqual(pending(siap=date(2026,12,25),sources=[source],profile=full),'')
+        html=pending(returned=dict(id=1));self.assertIn('telah diretur',html);self.assertNotIn('href',html)
+    def test_empty_reversal_page_says_so_and_has_no_duplicate_back_link(self):
+        from app import aset_susut_koreksi_web as correction
+        @contextmanager
+        def principal(*args,**kwargs):yield object()
+        entry=dict(periode='2026-12',jumlah=100,jurnal=uuid4());row=dict(id=str(uuid4()),asal_id=str(entry['jurnal']),tanggal='2026-12-20',jumlah=100,verified=True,payload=dict(data=dict(alasan='Uji')))
+        for journals,corrections in(([],[]),([entry],[row])):
+            state=dict(actual=dict(total=0),nilai_buku_aktual=None,clean=True,held=None,book=None,journals=journals,corrections=corrections)
+            with patch.object(correction,'session',lambda r:self.active),patch.object(correction.web,'_principal',principal),patch.object(correction.posting,'book_state',lambda c,a:state),patch.object(ui,'asset_context',lambda c,a:ui.asset_identity('AST-1','Mesin')):html=self.html(correction.detail(self.request,self.asset))
+            self.assertIn('data-asset-context',html);self.assertNotIn('Riwayat posting',html)
+            self.assertEqual('Belum ada pembalik penyusutan.'in html,not corrections);self.assertEqual(html.count('<ol>'),html.count('</ol>'))
+    def test_reversal_page_separates_having_components_from_having_a_schedule(self):
+        from app import aset_susut_koreksi_web as correction
+        @contextmanager
+        def principal(*args,**kwargs):yield object()
+        for mode,scheduled in(('dengan',True),('tanpa',False)):
+            state=dict(actual=dict(total=0),nilai_buku_aktual=None,clean=True,held=None,book=dict(mode=mode,adjustment_revision=2),journals=[],corrections=[])
+            with patch.object(correction,'session',lambda r:self.active),patch.object(correction.web,'_principal',principal),patch.object(correction.posting,'book_state',lambda c,a:state),patch.object(ui,'asset_context',lambda c,a:''):html=self.html(correction.detail(self.request,self.asset))
+            self.assertEqual(('memakai jadwal per komponen'in html,'tidak ada jadwal penyusutan'in html),(scheduled,not scheduled));self.assertIn('hanya memuat pembalik jurnal penyusutan tingkat aset',html)
     def test_backend_control_flags_restrict_offered_accounts(self):
         state=dict(asset=dict(nama='Mesin'),profile=None,revision=0,choices=[dict(kode='STOK',nama='Kontrol stok',kategori='aset',saldo_normal='debit',allowed_aset=False,allowed_dp=False,allowed_utang=False,allowed_beban=False,allowed_akumulasi=False)],locked=False)
         html=self.html(settings.render(self.request,self.active,self.asset,state));self.assertNotIn('value="STOK"',html)
@@ -228,7 +307,7 @@ class StreamContext(TestCase):
         def session(request):ui._formal_verified.set(flag[0]);return active
         def statuses(c,ids):
             self.assertTrue(c.verified);self.assertTrue(ui.formal());self.assertEqual(ids,[ident]);return{ident:dict(label='Jadwal aktif')}
-        request=SimpleNamespace(url=SimpleNamespace(path='/aset-tetap',query='per_page=20'))
+        request=SimpleNamespace(url=SimpleNamespace(path='/aset-tetap',query='native=1&per_page=20'),query_params={'native':'1'})
         async def exercise():
             ui.reset_formal();response=await run_in_threadpool(register.daftar,request)
             self.assertFalse(ui.formal(),'Sync endpoint changes must not be relied on in ASGI iterator context')

@@ -62,9 +62,9 @@ class Transactions(unittest.TestCase):
   finally:list_paging._current.reset(token)
  def test_large_purchase_amount_and_long_party_escape_are_complete(self):
   render,row,_=samples()[0];html=render([row]);parsed=Markup(html)
-  self.assertIn(purchase.domain.money(100000000000000),parsed.cards[0]['aria-label'])
+  self.assertIn(purchase.rupiah(100000000000000),parsed.cards[0]['aria-label'])
   self.assertIn(NAME,parsed.cards[0]['aria-label']);self.assertIn('&lt;uji&gt;',html);self.assertNotIn('<uji>',html)
-  self.assertIn('Sisa '+purchase.domain.money(100000000000000-3000),html)
+  self.assertIn('Sisa '+purchase.rupiah(100000000000000-3000),html)
   self.assertIn('Faktur pemasok VENDOR-70',html);self.assertIn('Gudang pembelian',html)
  def test_transfer_quantity_and_route_are_not_invoice_price(self):
   render,row,_=samples()[2];html=render([row]);parsed=Markup(html)
@@ -153,7 +153,7 @@ class SecondaryRecords(unittest.TestCase):
   with patch.object(purchase,'session_for',return_value=active),patch.object(purchase.web,'_principal',return_value=nullcontext(Mock())),patch.object(purchase,'available',return_value=True),patch.object(purchase.utang_pemasok,'report',return_value=report),patch.object(purchase.web,'_stream_page',side_effect=lambda title,active,request,load,*a,**kw:load()):html=purchase.payable(request,tanggal='07-12-2026')
   parsed=Records(html);self.assertEqual(parsed.keys,['payable:biaya:'+str(source)+':1','payable:biaya:'+str(source)+':2'])
   self.assertEqual(parsed.labels,['Dokumen','Pemasok','Jatuh tempo','Sisa / akun']*2);self.assertEqual(parsed.links.count('/biaya/dokumen/'+str(source)),2)
-  self.assertIn('Belum ditentukan',html);self.assertIn(purchase.domain.money(8000),html);self.assertIn(purchase.domain.money(4000),html)
+  self.assertIn('Belum ditentukan',html);self.assertIn(purchase.rupiah(8000),html);self.assertIn(purchase.rupiah(4000),html)
  def test_receivables_keep_total_received_balance_and_age_separately(self):
   active=(UUID(int=90),UUID(int=91),'fixture');row=(IDENT,'FJ-70',UUID(int=5),'Pelanggan contoh',DAY,DAY,'Terbit',10000,3000,7000,4)
   from app import penjualan_barang_gate
@@ -191,10 +191,11 @@ class DetailRecordContracts(unittest.TestCase):
   self.assertEqual(parsed.links.count('/jurnal/'+str(inverse)),1)
  def test_payment_cards_key_receipt_ids_and_keep_existing_actions(self):
   from app import pembelian_bayar_tampilan as payments,nomor_jurnal
-  a,b,journal=UUID(int=61),UUID(int=62),UUID(int=63);invoice=dict(id=IDENT,pembalik=None,pengganti=None,total=10000)
+  a,b,journal=UUID(int=61),UUID(int=62),UUID(int=63);invoice=dict(id=IDENT,pemasok=UUID(int=64),nomor='PB-1',pembalik=None,pengganti=None,total=10000)
   history=[(ident,None,'bayar',DAY,2000,'1110','Kas',journal,'Ref',datetime(2026,12,7,tzinfo=timezone.utc))for ident in(a,b)]
   state=dict(paid=4000,remaining=6000,installed=True,history=history,more=False,has_history=True)
-  with patch.object(payments.domain,'state',return_value=state),patch.object(payments.gate,'writable',return_value=True),patch.object(nomor_jurnal,'labels',return_value={journal:'J-63'}):html=payments.section(Mock(),invoice)
+  with patch.object(payments.domain,'state',return_value=state),patch.object(payments.gate,'writable',return_value=True),patch.object(nomor_jurnal,'labels',return_value={journal:'J-63'}):status,summary,html=payments.parts(Mock(),invoice)
+  self.assertEqual(status,'Dibayar sebagian');self.assertIn('Sisa utang',summary);self.assertNotIn('Riwayat pembayaran',summary)
   self.assertIn('data-record-items',html)
   self.assertIn('data-row-key="payment:'+str(a)+'"',html);self.assertIn('data-row-key="payment:'+str(b)+'"',html)
   self.assertEqual(html.count('/pembelian/pembayaran/'+str(a)+'/hapus'),1);self.assertEqual(html.count('/pembelian/pembayaran/'+str(b)+'/hapus'),1)

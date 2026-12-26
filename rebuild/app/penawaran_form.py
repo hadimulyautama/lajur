@@ -1,13 +1,13 @@
 """Bounded native-form parsing; omitted paired item columns never shift rows."""
 import re
-from datetime import date
 from uuid import uuid4
 from . import penawaran as domain
+from .tampilan_tanggal import hari_ini
 CONTROL={'csrf','company','permintaan','revisi','status','fingerprint','aksi'}
 HEADER=domain.HEADER-{'item'}
 
 def initial(active,request,record=None):
-    raw=record['snapshot']['isian']if record else dict(pelanggan='',tanggal=date.today().isoformat(),jatuh_tempo='',termin='',referensi='',harga_termasuk_pajak=False,pesan='',item=[dict(id=str(uuid4()),produk='',produk_revisi='',deskripsi='',jumlah='1',satuan='',harga='',diskon_jenis='persen',diskon='0',versi_ppn='')])
+    raw=record['snapshot']['isian']if record else dict(pelanggan='',tanggal=hari_ini().isoformat(),jatuh_tempo='',termin='',referensi='',harga_termasuk_pajak=False,pesan='',item=[dict(id=str(uuid4()),produk='',produk_revisi='',deskripsi='',jumlah='1',satuan='',harga='',diskon_jenis='persen',diskon='0',versi_ppn='')])
     return dict(csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),revisi=str(record['revisi']if record else 0),status=record['status']if record else'draf',fingerprint='',aksi='simpan',raw=raw)
 
 def parse(data):

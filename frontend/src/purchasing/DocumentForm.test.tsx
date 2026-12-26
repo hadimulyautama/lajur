@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
 import {createMemoryRouter,RouterProvider} from 'react-router-dom';
 import {DocumentForm} from './DocumentForm';
+import type {Choice} from '../components/SearchSelect';
 import {pending,type Kind,type Schema,type Session,type Source,type Stored} from './api';
 const id=(n:number)=>'20000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const session:Session={api_version:'1',actor_id:id(1),company_id:id(2),company_name:'Perusahaan Contoh',csrf_token:'x'.repeat(48),today:'2027-01-13',capabilities:{read:true,write:true}};
@@ -28,11 +29,11 @@ beforeEach(()=>{
   throw new Error('Unexpected API path '+path);
  }));
 });
-function setup(kind:Kind='invoice',source?:Source,stored?:Stored,action?:'update'|'delete',initial?:Stored['input']){
+function setup(kind:Kind='invoice',source?:Source,stored?:Stored,action?:'update'|'delete',initial?:Stored['input'],defaultAccount?:Choice){
  source??={...receipt,kind:kind==='invoice'?'receipt':kind==='return'?'invoice':'return',source_on:kind==='invoice'?receipt.source_on:'2027-01-12'};
  const uncertain=vi.fn(),lost=vi.fn(),cancel=vi.fn(),applied=vi.fn();const user=userEvent.setup();
  const cache=new QueryClient({defaultOptions:{queries:{retry:false,gcTime:0},mutations:{retry:false}}});
- const router=createMemoryRouter([{path:'/new',element:<DocumentForm session={session} kind={kind} source={source} stored={stored} action={action} initial={initial}
+ const router=createMemoryRouter([{path:'/new',element:<DocumentForm session={session} kind={kind} source={source} stored={stored} action={action} initial={initial} defaultAccount={defaultAccount}
   loadAccounts={async()=>({items:[{value:kind==='invoice'?'2110':kind==='return'?'1190':'1101',label:'Akun Contoh'}],page:1,more:false})}
   onCancel={cancel} onUncertain={uncertain} onAccessLost={lost} onApplied={r=>{applied(r);void router.navigate('/done');}}/>},{path:'/done',element:<h1>Detail tersimpan</h1>},{path:'/previous',element:<h1>Daftar sebelumnya</h1>}],{initialEntries:['/previous','/new'],initialIndex:1});
  render(<QueryClientProvider client={cache}><RouterProvider router={router}/></QueryClientProvider>);
@@ -66,6 +67,14 @@ describe('Purchasing form contract — mocked HTTP, not PostgreSQL proof',()=>{
   expect(sent.path).toBe('/api/v1/purchasing/settlements/commands');expect(sent.body.fingerprint).toBe('e'.repeat(64));expect(sent.body.source.version_id).toBe(receipt.version_id);
   expect(sent.body.input).toMatchObject({kind:'invoice',invoice_on:'2027-01-13',items:[{order_item_id:id(7),quantity:'40'}]});
   expect(sent.body.input).not.toHaveProperty('price');expect(sent.body.input).not.toHaveProperty('ppn');expect(sent.headers['X-Lajur-Company']).toBe(session.company_id);expect(sent.headers['X-CSRF-Token']).toBe(session.csrf_token);expect(pending(session)).toBeNull();
+ });
+ it('starts from the mapped payable account and refuses an unreadable due date instead of dropping it',async()=>{
+  const{user}=setup('invoice',undefined,undefined,undefined,undefined,{value:'2100',label:'2100 · Utang Usaha'});
+  expect(screen.getByRole('combobox')).toHaveValue('2100 · Utang Usaha');expect(screen.getByRole('textbox',{name:'Tanggal faktur pemasok'})).toHaveValue('13-01-2027');
+  await user.type(screen.getByRole('textbox',{name:'Nomor faktur pemasok'}),'INV-1');const save=screen.getByRole('button',{name:'Simpan tagihan'}),due=screen.getByRole('textbox',{name:'Jatuh tempo (opsional)'});
+  await waitFor(()=>expect(save).toBeEnabled(),{timeout:2500});expect(calls.at(-1)!.body.input).toMatchObject({payable_account:'2100',due_on:null});
+  await user.type(due,'31-02-2027');await waitFor(()=>expect(save).toBeDisabled());expect(screen.getByRole('alert')).toHaveTextContent('Gunakan tanggal-bulan-tahun');
+  await user.clear(due);await user.type(due,'12-02-2027');await waitFor(()=>expect(save).toBeEnabled(),{timeout:2500});expect(calls.at(-1)!.body.input).toMatchObject({due_on:'2027-02-12'});
  });
  it('return is its own intent and never emits an implicit refund/payment',async()=>{
   const{user}=setup('return');await fill(user,'return');expect(screen.getByText('Kredit pemasok terpisah; kas dan utang asal tetap.')).toBeVisible();await user.click(screen.getByRole('button',{name:'Simpan retur'}));await screen.findByRole('heading',{name:'Detail tersimpan'});

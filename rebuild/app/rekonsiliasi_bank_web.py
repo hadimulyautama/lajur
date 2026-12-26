@@ -44,7 +44,9 @@ def csrf_guard(request,s,csrf,company):
     web._csrf(request,s,csrf);web._check_company(s,company)
 
 def response_context(request,s):
-    with principal(s):pass
+    # A fresh post-read/post-commit guard still revalidates identity and module
+    # metadata. It performs no write, so its own RR/RO snapshot may batch reads.
+    with principal(s,read_snapshot=True):pass
     if web._session(request)[:2]!=s[:2]:raise HTTPException(409,'Perusahaan telah berubah.')
 
 def error(account,s,request,fields,*,failure=None):

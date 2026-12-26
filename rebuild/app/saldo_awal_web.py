@@ -3,6 +3,7 @@ from . import daftar_transaksi_mobile as mobile
 from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
 from .list_paging import sql as list_sql,controls as list_controls
 import json
+from urllib.parse import urlencode
 from collections import defaultdict
 from uuid import UUID,uuid4
 import psycopg
@@ -12,6 +13,7 @@ from . import saldo_awal as domain,saldo_awal_gate as gate,persediaan_gate,web
 from .produk_web import browser_form,text,field,select,table,navigate
 from .persediaan_web import header
 from .saldo_awal_client import SCRIPT
+from .stock_filter_client import SCRIPT as STOCK_FILTER_SCRIPT
 from .persediaan_forms import json_data,checked_json,picker,response_page,cancel_control
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 
@@ -186,13 +188,16 @@ def new(request:Request):return form_page(request)
 
 
 @router.get(BASE+'/pilihan')
-def choices(request:Request,jenis:str,company:UUID,q:str='',selected:str='',page:int=1):
+def choices(request:Request,jenis:str,company:UUID,q:str='',selected:str='',page:int=1,scope:str=''):
     active=session_for(request);web._check_company(active,company)
     try:
+        if len(request.query_params.getlist('scope'))>1 or scope not in ('','inventory_history') or(scope and jenis not in ('barang','gudang')):
+            raise domain.IsianTidakValid('Lingkup pencarian tidak tersedia.')
         exact=domain.uuid(selected,'data') if selected and jenis!='ekuitas' else selected or None
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):raise HTTPException(503,'Pilihan belum siap.')
-            result=domain.choices(conn,jenis,q,exact,page,bounded=True)
+            result=domain.choices(conn,jenis,q,exact,page,bounded=True,include_archived=scope=='inventory_history')
+            if scope:result={**result,'scope':scope}
     except domain.IsianTidakValid as exc:return checked_json(request,active,dict(error=str(exc)),422)
     return checked_json(request,active,result)
 
@@ -354,6 +359,72 @@ def _stock_event_identity(snapshot, warehouse):
     return sku+' · '+name,unit,place
 
 
+
+def stock_filter_form(action,display_date,gudang='',barang='',qg='',qb='',options=None,loading=False):
+    options=options or {}
+    goods=options.get('barang',{}).get('items',[])
+    warehouses=options.get('gudang',{}).get('items',[])
+    # Preserve selected IDs in the non-querying shell; never claim all stock
+    # while a specific warehouse/product context is still loading.
+    if loading and barang:goods=[dict(value=barang,label='Barang terpilih')]
+    if loading and gudang:warehouses=[dict(value=gudang,label='Gudang terpilih')]
+    # The native control remains usable when JS is unavailable. The existing
+    # React bridge replaces this ONE control with one searchable field.
+    product='<div data-picker data-kind="barang" data-lajur-choice-hint="Cari nama atau SKU. Pilihan menyaring stok barang tersebut di semua halaman.">'+select('barang','Cari barang',([('', 'Semua barang')]if not(loading and barang)else[])+[(i['value'],i['label'])for i in goods],barang)+'</div>'
+    fields=product+select('gudang','Gudang',([('', 'Semua gudang')]if not(loading and gudang)else[])+[(i['value'],i['label'])for i in warehouses],gudang)
+    fields+=field('tanggal','Sampai tanggal (DD-MM-YYYY)',dict(tanggal=display_date),'maxlength="10" required')
+    form=('<form method="get" action="'+action+'" data-stock-filter data-ready="'+('0'if loading else'1')+'">'
+        +'<input type="hidden" name="page" value="1"><input type="hidden" name="per_page" value="'+str(list_size())+'">'
+        +'<input type="hidden" name="qg" value="'+text(qg)+'"><input type="hidden" name="qb" value="'+text(qb)+'">'
+        +'<fieldset style="border:0;padding:0;min-width:0"'+(' disabled'if loading else'')+'><div class="form-grid">'+fields+'</div><p><button>Tampilkan</button></p></fieldset></form>')
+    return '<div class="inventory"><section class="panel">'+form+(''if loading else STOCK_FILTER_SCRIPT)+'<p class="note">Filter barang berlaku untuk seluruh stok sampai tanggal ini. Barang dan gudang yang diarsipkan tetap termasuk dalam histori.</p></section></div>'
+
+
+def stock_rows(summary,display_date):
+    from .konversi_sumber import unit_cost
+    rows=[]
+    for warehouse_id,code,name,product_id,sku,label,unit,qty,value in summary[:list_size()]:
+        href='/persediaan/kartu-stok?'+urlencode(dict(gudang=warehouse_id,barang=product_id,tanggal=display_date))
+        per_unit=unit_cost(value,qty)
+        if per_unit=='Tidak tersedia pada catatan ini':per_unit='—'
+        cells=[text(sku)+' · '+text(label),text(code)+' · '+text(name),
+            text(domain.text_number(qty))+' '+text(unit),(text(per_unit)+' / '+text(unit)+'<small>Rata-rata nilai buku</small>',{'class':'money'}),
+            (domain.money(value),{'class':'money'}),'<a href="'+text(href)+'">Riwayat Mutasi</a>']
+        rows.append(mobile.record_row(cells,labels=('Barang / SKU','Gudang','Jumlah + satuan','HPP per satuan*','Nilai buku','Rincian'),
+            row_key='stock:'+str(warehouse_id)+':'+str(product_id)))
+    if not rows:rows=['<tr data-list-decoration="state"><td colspan="6">Belum ada mutasi sampai tanggal ini. Periksa filter; pembelian dan Saldo Awal tersedia pada jalur masing-masing.</td></tr>']
+    return table('Stok per barang dan gudang',('Barang / SKU','Gudang','Jumlah + satuan','HPP per satuan*','Nilai buku','Rincian'),''.join(rows)).replace('<table>','<table data-record-list data-list-primary>',1)
+
+
+@router.get('/persediaan/stok')
+def stock(request:Request,gudang:str='',barang:str='',tanggal:str='',page:int=1,qg:str='',qb:str=''):
+    active=session_for(request)
+    try:
+        warehouse=domain.uuid(gudang,'gudang')if gudang else None
+        product=domain.uuid(barang,'barang')if barang else None
+        cutoff=domain.day(tanggal)if tanggal else domain.today()
+        if not 1<=page<=100000 or len(qg)>160 or len(qb)>160:raise domain.IsianTidakValid('Filter stok tidak valid.')
+    except domain.IsianTidakValid as exc:raise HTTPException(422,str(exc))from None
+    display_date=tanggal_tampil(cutoff)
+    def filters(options=None,loading=False):
+        return stock_filter_form('/persediaan/stok',display_date,gudang,barang,qg,qb,options,loading)
+    def load():
+        with web._principal(active,read_snapshot=True)as conn:
+            if not available(conn):return waiting()
+            if warehouse and not conn.execute('SELECT 1 FROM lajur.gudang WHERE id=%s',(warehouse,)).fetchone():raise HTTPException(404,'Gudang tidak tersedia.')
+            if product and not conn.execute('SELECT 1 FROM lajur.profil_persediaan WHERE produk_id=%s',(product,)).fetchone():raise HTTPException(404,'Barang persediaan tidak tersedia.')
+            choices=dict(gudang=domain.choices(conn,'gudang',qg,warehouse,include_archived=True),barang=domain.choices(conn,'barang',qb,product,include_archived=True))
+            summary=domain.stock_summary(conn,cutoff,warehouse,product,page=page)
+        body=filters(choices)+'<div class="inventory stock-report"><section class="panel"><h2>Stok sampai '+display_date+'</h2>'
+        body+=stock_rows(summary,display_date)
+        body+=navigate('/persediaan/stok',page,len(summary)>list_size(),dict(gudang=gudang,barang=barang,tanggal=display_date,qg=qg,qb=qb))
+        body+='<p class="note">* HPP per satuan di sini adalah nilai buku dibagi jumlah stok, ditampilkan hingga enam desimal. Ini tidak mengganti penilaian HPP transaksi FIFO/Rata-rata bergerak yang berlaku. Stok nol/negatif tidak diberi HPP rekaan.</p>'
+        body+='<p>Rincian pergerakan, sumber dokumen, jurnal dan rekonsiliasi tetap tersedia di <a href="/persediaan/kartu-stok?'+text(urlencode(dict(gudang=gudang,barang=barang,tanggal=display_date)))+'">Riwayat Mutasi</a>.</p></section></div>'
+        return body
+    from .list_paging import STYLE as PAGING_STYLE
+    scaffold=filters(loading=True)+'<div class="inventory stock-report"><section class="panel">'+table('Stok per barang dan gudang',('Barang / SKU','Gudang','Jumlah + satuan','HPP per satuan*','Nilai buku','Rincian'),'').replace('<table>','<table data-record-list data-list-primary>',1)+'</section></div>'
+    return web._stream_page('Stok Persediaan',active,request,load,scaffold,fixed=header('stok')+STYLES+mobile.STYLE+PAGING_STYLE)
+
 @router.get('/persediaan/kartu-stok')
 def card(request:Request,gudang:str='',barang:str='',tanggal:str='',page:int=1,qg:str='',qb:str=''):
     active=session_for(request)
@@ -364,19 +435,8 @@ def card(request:Request,gudang:str='',barang:str='',tanggal:str='',page:int=1,q
     except domain.IsianTidakValid as exc:raise HTTPException(422,str(exc)) from None
     display_date=tanggal_tampil(cutoff)
     def filter_form(options=None,loading=False):
-        options=options or {}
-        fields=(field('qg','Cari nama atau kode gudang',dict(qg=qg),'type="search" maxlength="160"')
-            +field('qb','Cari nama atau SKU barang',dict(qb=qb),'type="search" maxlength="160"'))
-        for name,label,kind,value in (('gudang','Gudang','gudang',gudang),('barang','Barang','barang',barang)):
-            opts=options.get(kind,{}).get('items',[])
-            choices=[('','Semua '+label.lower()),*((i['value'],i['label']) for i in opts)]
-            if loading:choices=[(value,'Memuat pilihan '+label.lower()+'…')]
-            fields+=select(name,label,choices,value)
-        fields+=field('tanggal','Sampai tanggal (DD-MM-YYYY)',dict(tanggal=display_date),'maxlength="10" required')
-        return ('<div class="inventory"><section class="panel"><form method="get" action="/persediaan/kartu-stok"><fieldset style="border:0;padding:0;min-width:0"'
-            +(' disabled' if loading else '')+'><div class="form-grid">'+fields+'</div><p><button>Tampilkan kartu / cari pilihan</button></p></fieldset>'
-            '<p class="note">Pilihan mencakup master diarsipkan. Jika pilihan belum terlihat, isi nama/kode lalu cari; pilihan dan tanggal sebelumnya tetap.</p></form></section></div>')
-    scaffold='<div class="inventory stock-report"><section class="panel">'+table('Peristiwa sampai '+display_date,('Tanggal / dokumen','Barang / gudang','Perubahan jumlah','Perubahan nilai','Saldo jumlah','Saldo nilai'),'<tr data-list-decoration="state"><td colspan="6" role="status">Memuat peristiwa stok…</td></tr>').replace('<table>','<table data-record-list data-list-primary>',1)+'</section></div>'
+        return stock_filter_form('/persediaan/kartu-stok',display_date,gudang,barang,qg,qb,options,loading)
+    scaffold='<div class="inventory stock-report"><section class="panel">'+table('Peristiwa sampai '+display_date,('Tanggal / dokumen','Barang / gudang','Perubahan jumlah','Perubahan nilai','Saldo jumlah','Saldo nilai'),'').replace('<table>','<table data-record-list data-list-primary>',1)+'</section></div>'
     def load():
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):return waiting()
@@ -391,11 +451,11 @@ def card(request:Request,gudang:str='',barang:str='',tanggal:str='',page:int=1,q
         body=filter_form(choices)+'<div class="inventory stock-report"><section class="panel"><h2>Saldo sampai <span class="date">'+display_date+'</span></h2><p>Kuantitas dipisahkan per barang dan satuan dasar. Arsip master tetap termasuk dalam sejarah.</p>'+table('Saldo per gudang dan barang',('Gudang kini','Barang kini','Jumlah dasar','Nilai'),balance).replace('<table>','<table data-record-list data-list-primary>',1)
         body+=history_controls(summary,'saldo_page','Saldo barang–gudang per halaman')
         rows=''
-        labels=dict(penjualan_balik='Pembalik Penjualan · barang dipulihkan',retur_masuk='Retur Penjualan · barang diterima',retur_balik='Pembalik Retur · barang dikeluarkan',pengiriman_keluar='Pengiriman · barang diserahkan',pengiriman_balik='Pembalik Pengiriman · barang dipulihkan',konversi_balik_bahan='Pembalik Konversi · bahan dipulihkan',konversi_balik_hasil='Pembalik Konversi · hasil dikeluarkan',penjualan_keluar='Penjualan · barang keluar',konversi_bahan='Konversi · bahan terpakai',konversi_hasil='Konversi · hasil',pembelian_masuk='Penerimaan pembelian',pembelian_balik='Pembalik pembelian',awal='Saldo awal',balik='Pembalik koreksi',ganti='Pengganti saldo awal',transfer_keluar='Transfer keluar',transfer_masuk='Transfer masuk',transfer_balik_keluar='Penghapusan transfer · keluar',transfer_balik_masuk='Penghapusan transfer · masuk')
+        labels=dict(penerimaan_masuk='Penerimaan Barang · barang masuk',penerimaan_balik='Pembalik Penerimaan · barang dikeluarkan',retur_pembelian_posting='Retur Pembelian · barang keluar',retur_pembelian_balik='Pembalik Retur Pembelian · barang dipulihkan',penjualan_balik='Pembalik Penjualan · barang dipulihkan',retur_masuk='Retur Penjualan · barang diterima',retur_balik='Pembalik Retur · barang dikeluarkan',pengiriman_keluar='Pengiriman · barang diserahkan',pengiriman_balik='Pembalik Pengiriman · barang dipulihkan',konversi_balik_bahan='Pembalik Konversi · bahan dipulihkan',konversi_balik_hasil='Pembalik Konversi · hasil dikeluarkan',penjualan_keluar='Penjualan · barang keluar',konversi_bahan='Konversi · bahan terpakai',konversi_hasil='Konversi · hasil',pembelian_masuk='Penerimaan pembelian',pembelian_balik='Pembalik pembelian',awal='Saldo awal',balik='Pembalik koreksi',ganti='Pengganti saldo awal',transfer_keluar='Transfer keluar',transfer_masuk='Transfer masuk',transfer_balik_keluar='Penghapusan transfer · keluar',transfer_balik_masuk='Penghapusan transfer · masuk')
         for d,n,v,kind,doc,j,q,amount,bq,bv,s,g,event_key in events[:list_size()]:
-            event_base='/penjualan/pengiriman' if kind.startswith('pengiriman_') else '/penjualan/barang' if kind.startswith(('penjualan_','retur_')) else '/manufaktur/konversi' if kind.startswith('konversi_') else '/pembelian/tagihan' if kind.startswith('pembelian_') else '/persediaan/transfer' if kind.startswith('transfer_') else BASE
+            event_base='/pembelian/penerimaan' if kind.startswith('penerimaan_') else '/pembelian/penyelesaian/dokumen' if kind.startswith('retur_pembelian_') else '/penjualan/pengiriman' if kind.startswith('pengiriman_') else '/penjualan/barang' if kind.startswith(('penjualan_','retur_')) else '/manufaktur/konversi' if kind.startswith('konversi_') else '/pembelian/tagihan' if kind.startswith('pembelian_') else '/persediaan/transfer' if kind.startswith('transfer_') else BASE
             product_label,unit_label,warehouse_label=_stock_event_identity(s,g)
-            cells=['<a href="'+event_base+'/'+str(doc)+'">'+text(n)+' · v'+str(v)+'</a><small class="date">'+tanggal_tampil(d)+'</small><small>'+labels[kind]+'</small>',
+            cells=['<a href="'+event_base+'/'+str(doc)+'">'+text(n)+' · v'+str(v)+'</a><small class="date">'+tanggal_tampil(d)+'</small><small>'+text(labels.get(kind,'Peristiwa stok'))+'</small>',
                 text(product_label)+'<small>'+text(warehouse_label)+'</small>',text(domain.text_number(q))+' '+text(unit_label),
                 (domain.money(amount),{'class':'money'}),text(domain.text_number(bq))+' '+text(unit_label),(domain.money(bv),{'class':'money'})]
             rows+=mobile.record_row(cells,labels=('Tanggal / dokumen','Barang / gudang saat dicatat','Perubahan jumlah','Perubahan nilai','Saldo jumlah','Saldo nilai'),row_key='stock-event:'+str(event_key))
@@ -405,4 +465,4 @@ def card(request:Request,gudang:str='',barang:str='',tanggal:str='',page:int=1,q
         recon=''.join('<tr><td>'+text(c)+' · '+text(n)+'</td><td class="money">'+domain.money(s)+'</td><td class="money">'+domain.money(g)+'</td><td class="money'+(' diff' if d else '')+'">'+domain.money(d)+(' · Perlu diperiksa' if d else ' · Sesuai')+'</td></tr>' for c,n,s,g,d in list_window(controls,"kontrol_page")[:list_size()])
         if not recon:recon='<tr><td colspan="4">Belum ada akun persediaan pada profil atau histori.</td></tr>'
         return body+table('Nilai stok dan seluruh GL sampai '+display_date,('Akun','Nilai stok','Saldo GL','GL − stok'),recon)+history_controls(list_window(controls,'kontrol_page'),'kontrol_page','Akun rekonsiliasi per halaman')+'</section></div>'
-    return web._stream_page('Kartu stok',active,request,load,filter_form(loading=True)+scaffold,fixed=header('kartu-stok')+STYLES+mobile.STYLE+mobile.SCRIPT)
+    return web._stream_page('Riwayat Mutasi',active,request,load,filter_form(loading=True)+scaffold,fixed=header('kartu-stok')+STYLES+mobile.STYLE+mobile.SCRIPT)

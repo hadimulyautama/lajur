@@ -129,6 +129,9 @@ def choices(conn,values,q=''):
         FROM lajur.pajak p JOIN lajur.versi_pajak v ON (p.perusahaan_id,p.id)=(v.perusahaan_id,v.pajak_id)
         WHERE p.aktif AND p.arah='jual' AND v.perlakuan IN ('terutang','nol') AND v.metode IN ('umum','nilai_lain')
         ORDER BY (v.id=ANY(%s::uuid[])) DESC,p.kode,v.mulai DESC LIMIT 100""",(selected,)).fetchall()
+    if ppn_enabled():
+        from . import pajak_pasangan as pair
+        versions=pair.sale_captions(conn,versions,selected,values.get('tanggal',''))
     return customers,services,versions
 
 
@@ -140,7 +143,7 @@ def _item_markup(i,row,services,count,versions):
             + input_(f'item[{i}][harga]','Harga per satuan (Rp)',row.get('harga',''),'text',' inputmode="decimal" maxlength="16"')
             + (selection(f'item[{i}][mode_ppn]','Cara harga PPN',[('tanpa','Tanpa PPN'),('termasuk','Harga termasuk PPN'),
                          ('belum_termasuk','Harga belum termasuk PPN')],row.get('mode_ppn','tanpa'))
-               + selection(f'item[{i}][versi_ppn]','Versi PPN Jual',versions,row.get('versi_ppn','')) if ppn_enabled() else
+               + selection(f'item[{i}][versi_ppn]','PPN Penjualan',versions,row.get('versi_ppn','')) if ppn_enabled() else
                ('<p>PPN Jual sedang dijeda. Pengaturan pajak item ini tetap dipertahankan; simpan menunggu PPN aktif.</p>'
                 +hidden(f'item[{i}][mode_ppn]',row.get('mode_ppn','tanpa'))
                 +hidden(f'item[{i}][versi_ppn]',row.get('versi_ppn',''))
@@ -202,11 +205,26 @@ def list_html(rows=None):
            +''.join('<th scope="col">'+x+'</th>'for x in columns)+'</tr></thead><tbody>'+entries+'</tbody></table></div></section>'+mobile.SCRIPT)
 
 
+def _pemberitahuan_hapus(conn,request):
+    try:event=UUID(request.query_params.get('faktur_dihapus',''))
+    except ValueError:return ''
+    if not faktur_hapus_gate.installed(conn):return ''
+    rec=conn.execute("""SELECT h.asal_id,r.nomor FROM lajur.penghapusan_faktur_jasa h JOIN lajur.faktur_jasa r
+      ON(r.perusahaan_id,r.id)=(h.perusahaan_id,h.akar_id) WHERE h.id=%s""",(event,)).fetchone()
+    return '<section class="panel" role="status" data-tab-notice><strong>'+txt(rec[1])+' dihapus.</strong> <a href="/penjualan/'+str(rec[0])+'/hapus/riwayat">Lihat riwayat penghapusan</a></section>'if rec else ''
+
+
 @router.get(URL)
 def daftar(request: Request, q: str='', page: int=1):
     active=session(request)
     if len(q)>100 or '\x00' in q or not 1<=page<=100000:
         raise HTTPException(422,'Pencarian atau halaman tidak valid.')
+    from .sales_documents_web import shell
+    notice=''
+    if request.query_params.get('faktur_dihapus'):
+        with web._principal(active,read_snapshot=True)as conn:notice=_pemberitahuan_hapus(conn,request)
+    workspace=shell(request,active,'jasa',notice=notice)
+    if workspace is not None:return workspace
     fixed=(sales_view.header('jasa',action=(URL+'/baru','Tambah Faktur Jasa'),deleted=True)
            +f'<form class="sales-search" method="get" action="{URL}">'
            +input_('q','Cari nomor atau pelanggan',q,'search',' maxlength="100"')+'<button class="secondary">Cari</button></form>')
@@ -218,13 +236,7 @@ def daftar(request: Request, q: str='', page: int=1):
                 ON (c.perusahaan_id,c.id)=(f.perusahaan_id,f.pelanggan_id)
                 WHERE strpos(lower(f.nomor),lower(%s))>0 OR strpos(lower(coalesce(f.nama_pelanggan,c.nama)),lower(%s))>0
                 ORDER BY f.tanggal DESC,f.id LIMIT 101 OFFSET %s"""),(q,q,list_offset(page))).fetchall()
-            removed_notice=''
-            try:event=UUID(request.query_params.get('faktur_dihapus',''))
-            except ValueError:event=None
-            if event and faktur_hapus_gate.installed(conn):
-                rec=conn.execute("""SELECT h.asal_id,r.nomor FROM lajur.penghapusan_faktur_jasa h JOIN lajur.faktur_jasa r
-                  ON(r.perusahaan_id,r.id)=(h.perusahaan_id,h.akar_id) WHERE h.id=%s""",(event,)).fetchone()
-                if rec:removed_notice='<section class="panel" role="status"><strong>'+txt(rec[1])+' dihapus.</strong> <a href="/penjualan/'+str(rec[0])+'/hapus/riwayat">Lihat riwayat penghapusan</a></section>'
+            removed_notice=_pemberitahuan_hapus(conn,request)
         return removed_notice+list_html(rows)+navigate(URL,page,len(rows)>list_size(),{'q':q})
     return web._stream_page('Faktur Jasa',active,request,load,list_html(),fixed=fixed)
 

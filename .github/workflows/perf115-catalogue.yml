@@ -1,0 +1,47 @@
+name: Lajur — queued canonical-element worker delta
+on:
+  push:
+    branches: ['diag/perf115-catalogue']
+permissions:
+  contents: read
+concurrency:
+  group: lajur-perf115worker-worker
+  cancel-in-progress: false
+jobs:
+  worker-budget-native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/diag/perf115-catalogue' && github.repository == 'hadimulyautama/lajur' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 8
+          persist-credentials: false
+      - name: Build unchanged sealed schema76 fixture, not a deployment
+        env:
+          IMAGE: lajur-perf115worker:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime76 -t "$IMAGE" .
+      - name: Only new projection queue, layout fallback and cancellation delta; reuse HTTP run49710184838
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+          PERF115WORKER_IMAGE: lajur-perf115worker:${{ github.run_id }}-${{ github.run_attempt }}
+          PROFILE_OUT: ${{ runner.temp }}/lajur-perf115worker
+        run: python3 -B rebuild/qa/perf115/worker.py
+      - name: Verify owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/perf115/worker.py --cleanup
+      - name: Retain sanitized new regression evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: perf115worker-${{ github.sha }}
+          path: ${{ runner.temp }}/lajur-perf115worker
+          retention-days: 1
+          if-no-files-found: error
+      - name: Remove owned image tag
+        if: always()
+        env:
+          IMAGE: lajur-perf115worker:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi

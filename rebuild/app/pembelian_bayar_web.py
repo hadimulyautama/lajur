@@ -8,17 +8,19 @@ from . import pembelian_web as base
 from .produk_web import browser_form,text,field
 from .persediaan_forms import picker,json_data,checked_json,response_page,cancel_control
 from .persediaan_form_client import script
+from .tampilan_rupiah import rupiah,isian,JS as RUPIAH_JS
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 router=APIRouter();BASE='/pembelian/pembayaran'
-from .pembelian_bayar_tampilan import STYLE,summary_html,section
-SCRIPT=script(r"""
+from .pembelian_bayar_tampilan import STYLE,summary_html
+SCRIPT=script(RUPIAH_JS+r"""
  function render(data){
   const s=data.snapshot,deleting=form.dataset.mode==='hapus';
   impact.replaceChildren(node('h2',deleting?'Dampak hapus pembayaran':'Dampak pembayaran'));
-  impact.append(node('p','Sisa utang '+money(s.sisa_sebelum)+' → '+money(s.sisa_sesudah),{class:'impact-total'}));
-  impact.append(node('p','Rekening '+s.akun_kas.kode+' · '+s.akun_kas.nama+' '+(deleting?'bertambah ':'berkurang ')+money(s.jumlah)));
+  impact.append(node('p','Sisa utang '+rupiah(s.sisa_sebelum)+' → '+rupiah(s.sisa_sesudah),{class:'impact-total'}));
+  impact.append(node('p','Rekening '+s.akun_kas.kode+' · '+s.akun_kas.nama+' '+(deleting?'bertambah ':'berkurang ')+rupiah(s.jumlah)));
   impact.append(node('p','Stok dan nilai persediaan tetap. '+(deleting?'Jurnal pembayaran asal tetap tercatat; pembalik memakai tanggal pembayaran asal.':'Pencatatan ini tidak melakukan transfer uang melalui bank.')));
  }
+ form.querySelector('[data-fill]')?.addEventListener('click',event=>{const amount=form.elements.namedItem('jumlah');amount.value=event.currentTarget.dataset.fill;amount.dispatchEvent(new Event('input',{bubbles:true}));amount.focus();});
  initializeStockForm({statusURL:key=>'/pembelian/pembayaran/status/'+encodeURIComponent(key),lookupURL:'/pembelian/pembayaran/pilihan',message:'Isi rekening, tanggal dan jumlah untuk melihat dampak sebelum Simpan.',render});
 """)
 
@@ -39,7 +41,7 @@ def problem(exc):
 def impact(snap=None,mode='bayar'):
     if not snap:return '<p>Isi rekening, tanggal dan jumlah untuk melihat dampak sebelum Simpan.</p>'
     deleting=mode=='hapus'
-    return '<h2>'+('Dampak hapus pembayaran' if deleting else 'Dampak pembayaran')+'</h2><p class="impact-total">Sisa utang '+purchase.money(snap['sisa_sebelum'])+' → '+purchase.money(snap['sisa_sesudah'])+'</p><p>Rekening '+text(snap['akun_kas']['kode'])+' · '+text(snap['akun_kas']['nama'])+' '+('bertambah ' if deleting else 'berkurang ')+purchase.money(snap['jumlah'])+'</p><p>Stok dan nilai persediaan tetap. '+('Jurnal asal tetap tercatat; pembalik memakai tanggal pembayaran asal.' if deleting else 'Catat pembayaran yang sudah dilakukan; aplikasi tidak mengirim uang melalui bank.')+'</p>'
+    return '<h2>'+('Dampak hapus pembayaran' if deleting else 'Dampak pembayaran')+'</h2><p class="impact-total">Sisa utang '+rupiah(snap['sisa_sebelum'])+' → '+rupiah(snap['sisa_sesudah'])+'</p><p>Rekening '+text(snap['akun_kas']['kode'])+' · '+text(snap['akun_kas']['nama'])+' '+('bertambah ' if deleting else 'berkurang ')+rupiah(snap['jumlah'])+'</p><p>Stok dan nilai persediaan tetap. '+('Jurnal asal tetap tercatat; pembalik memakai tanggal pembayaran asal.' if deleting else 'Catat pembayaran yang sudah dilakukan; aplikasi tidak mengirim uang melalui bank.')+'</p>'
 
 def editor(ident,values,invoice=None,state=None,receipt=None,options=None,*,mode='bayar',loading=False,error='',snap=None,uncertain=False):
     deleting=mode=='hapus';state=state or {};options=options or {}
@@ -51,12 +53,14 @@ def editor(ident,values,invoice=None,state=None,receipt=None,options=None,*,mode
         if invoice['jenis']!='masuk' or invoice['pengganti'] or invoice['pembalik']:
             target=invoice['pengganti'] or invoice['asal'] or invoice['id']
             context+='<p>Tagihan ini merupakan histori yang sudah dikoreksi/dihapus; nilainya bukan sisa utang aktif. Isian dipertahankan tanpa menyimpan.</p><a href="'+text(domain.invoice_url(None,target))+'">Buka tagihan terkait</a>'
-        else:context+='<p>Sisa seluruh pembayaran tercatat: <strong>'+purchase.money(state.get('remaining',invoice['total']))+'</strong></p>'
+        else:context+='<p>Sisa utang: <strong>'+rupiah(state.get('remaining',invoice['total']))+'</strong></p>'
     controls=''
     if deleting and receipt:
-        controls='<p>Pembayaran '+tanggal_tampil(receipt['tanggal'])+' · '+text(receipt['snapshot']['akun_kas']['kode'])+' · '+text(receipt['snapshot']['akun_kas']['nama'])+' · <strong>'+purchase.money(receipt['jumlah'])+'</strong>.</p><p>Hanya pembayaran ini yang dihapus melalui jurnal pembalik pada tanggal asal. Pembayaran lain tetap.</p>'
+        controls='<p>Pembayaran '+tanggal_tampil(receipt['tanggal'])+' · '+text(receipt['snapshot']['akun_kas']['kode'])+' · '+text(receipt['snapshot']['akun_kas']['nama'])+' · <strong>'+rupiah(receipt['jumlah'])+'</strong>.</p><p>Hanya pembayaran ini yang dihapus melalui jurnal pembalik pada tanggal asal. Pembayaran lain tetap.</p>'
     elif not deleting:
-        controls='<div class="payment-fields">'+field('jumlah','Jumlah pembayaran (Rp)',values,'inputmode="decimal" maxlength="18" required autocomplete="off"')+picker('akun_kas','Rekening kas/bank','kas',options.get('kas',{}),values.get('akun_kas',''))+field('tanggal','Tanggal pembayaran (DD-MM-YYYY)',values,'maxlength="10" inputmode="numeric" placeholder="DD-MM-YYYY" required')+'</div>'
+        remaining=int(state.get('remaining') or 0) if invoice else 0
+        fill='<button type="button" class="secondary" data-fill="'+isian(remaining)+'">Isi sebesar sisa utang</button>' if remaining>0 else ''
+        controls='<div class="payment-fields"><div>'+field('jumlah','Jumlah pembayaran (Rp)',values,'inputmode="decimal" maxlength="18" required autocomplete="off"')+fill+'</div>'+picker('akun_kas','Rekening kas/bank','kas',options.get('kas',{}),values.get('akun_kas',''))+field('tanggal','Tanggal pembayaran (DD-MM-YYYY)',values,'maxlength="10" inputmode="numeric" placeholder="DD-MM-YYYY" required')+'</div>'
     controls+=field('referensi','Alasan hapus pembayaran (opsional)' if deleting else 'Referensi (opsional)',values,'maxlength="240"')
     alert='<div role="alert" class="error" tabindex="-1" id="payment-error">'+text(error)+'</div><script>document.getElementById("payment-error").focus()</script>' if error else ''
     paused='' if gate.writable() else '<p class="notice">Pencatatan pembayaran sedang dijeda; riwayat dan hasil penyimpanan tetap dapat dibaca.</p>'

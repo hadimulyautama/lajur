@@ -1,0 +1,930 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Lajur purchase documents",
+    "version": "1.1.0",
+    "description": "Daftar Penawaran, Pemesanan dan Pembelian Aset, baca-saja."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/v1/purchasing/documents/bootstrap": {
+      "get": {
+        "operationId": "purchaseDocumentsBootstrap",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bootstrap"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/documents": {
+      "get": {
+        "operationId": "purchaseDocumentsList",
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DocumentKind"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 160,
+              "default": ""
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "semua"
+                },
+                {
+                  "const": "perlu_diterima"
+                },
+                {
+                  "$ref": "#/components/schemas/DocumentStatus"
+                }
+              ],
+              "default": "semua"
+            },
+            "description": "perlu_diterima: hanya Pesanan belum_diterima atau diterima_sebagian."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                10,
+                20,
+                50,
+                100
+              ],
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/documents/assets": {
+      "get": {
+        "operationId": "assetPurchaseDocumentsList",
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AssetStage"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 160,
+              "default": ""
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "semua"
+                },
+                {
+                  "$ref": "#/components/schemas/AssetStatus"
+                }
+              ],
+              "default": "semua"
+            },
+            "description": "Hanya status milik tahap yang dipilih."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                10,
+                20,
+                50,
+                100
+              ],
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetDocumentPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/documents/payments": {
+      "get": {
+        "operationId": "purchasePayments",
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payments"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ditolak atau belum tersedia; tanpa diagnosis sensitif.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DocumentKind": {
+        "type": "string",
+        "enum": [
+          "penawaran",
+          "pesanan"
+        ]
+      },
+      "DocumentStatus": {
+        "type": "string",
+        "enum": [
+          "tercatat",
+          "disetujui",
+          "ditolak",
+          "dibatalkan",
+          "dihapus",
+          "dipesan",
+          "belum_diterima",
+          "diterima_sebagian",
+          "selesai"
+        ],
+        "description": "Penawaran: tercatat, disetujui, ditolak, dibatalkan, dihapus, dipesan. Pesanan: belum_diterima, diterima_sebagian, selesai (seluruh jumlah diterima), dibatalkan."
+      },
+      "Supplier": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "label"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "Document": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "number",
+          "revision",
+          "date",
+          "supplier",
+          "total_minor",
+          "tax_undetermined",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DocumentKind"
+          },
+          "number": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/Supplier"
+          },
+          "total_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "tax_undetermined": {
+            "type": "boolean",
+            "description": "PPN belum ditetapkan; total masih sementara."
+          },
+          "status": {
+            "$ref": "#/components/schemas/DocumentStatus"
+          }
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "per_page",
+          "more",
+          "total"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "enum": [
+              10,
+              20,
+              50,
+              100
+            ]
+          },
+          "more": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "DocumentPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "pagination"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "validation",
+              "unauthenticated",
+              "forbidden",
+              "not_found",
+              "conflict",
+              "period_closed",
+              "stock_dependency",
+              "insufficient_source",
+              "duplicate_request",
+              "expired_preview",
+              "unavailable",
+              "write_unknown"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "fields",
+          "request_id"
+        ]
+      },
+      "FieldError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ]
+      },
+      "Bootstrap": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "const": "1"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "company_name": {
+            "type": "string"
+          },
+          "csrf_token": {
+            "type": "string",
+            "minLength": 40,
+            "maxLength": 100
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "capabilities": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "read": {
+                "type": "boolean"
+              },
+              "write": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "read",
+              "write"
+            ]
+          }
+        },
+        "required": [
+          "api_version",
+          "actor_id",
+          "company_id",
+          "company_name",
+          "csrf_token",
+          "today",
+          "capabilities"
+        ]
+      },
+      "AssetStage": {
+        "type": "string",
+        "enum": [
+          "penawaran",
+          "pemesanan",
+          "penerimaan",
+          "tagihan"
+        ]
+      },
+      "AssetStatus": {
+        "type": "string",
+        "enum": [
+          "tercatat",
+          "disetujui",
+          "dipesan",
+          "ditolak",
+          "dibatalkan",
+          "dihapus",
+          "belum_diterima",
+          "diterima",
+          "penerimaan_dibatalkan",
+          "siap_ditagih",
+          "belum_dibayar",
+          "sebagian",
+          "lunas"
+        ]
+      },
+      "AssetDocument": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "number",
+          "date",
+          "supplier",
+          "amount_minor",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "penawaran",
+              "pesanan",
+              "pembelian"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/Supplier"
+          },
+          "amount_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Nilai tagihan bila sudah diakui; selain itu nilai dokumen."
+          },
+          "status": {
+            "$ref": "#/components/schemas/AssetStatus"
+          }
+        }
+      },
+      "AssetDocumentPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "pagination"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/AssetDocument"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "Payments": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "scope",
+          "kind",
+          "number",
+          "status",
+          "supplier",
+          "invoiced",
+          "advance_minor",
+          "allocated_minor",
+          "refunded_minor",
+          "advance_remaining_minor",
+          "gross_minor",
+          "paid_minor",
+          "payable_minor"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "goods_order",
+              "asset_purchase"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "penawaran",
+              "pesanan",
+              "pembelian"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/Supplier"
+          },
+          "invoiced": {
+            "type": "boolean"
+          },
+          "advance_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Nilai tagihan bila sudah diakui; selain itu nilai dokumen."
+          },
+          "allocated_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Nilai tagihan bila sudah diakui; selain itu nilai dokumen."
+          },
+          "refunded_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Nilai tagihan bila sudah diakui; selain itu nilai dokumen."
+          },
+          "advance_remaining_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Nilai tagihan bila sudah diakui; selain itu nilai dokumen."
+          },
+          "gross_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Nilai tagihan bila sudah diakui; selain itu nilai dokumen."
+          },
+          "paid_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Nilai tagihan bila sudah diakui; selain itu nilai dokumen."
+          },
+          "payable_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Nilai tagihan bila sudah diakui; selain itu nilai dokumen."
+          }
+        }
+      }
+    }
+  }
+}

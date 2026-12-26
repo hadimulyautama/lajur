@@ -1,0 +1,24 @@
+{
+  "status": "PASSED_PREFIX_REUSED_FROM_FAILED_RUN",
+  "run": 49063696834,
+  "job": 150920974101,
+  "head": "765a61083651a16de582e4ad1f5c287905c34c3e",
+  "run_conclusion": "failure",
+  "last_passed_marker": "old close replay cannot close again after reopen",
+  "failed_assertion": "stale revision cannot overwrite newer state",
+  "passed_prefix_labels": [
+    "legacy open state is read-only revision0",
+    "close atomically appends baseline and one transition",
+    "close preserves canonical ledger",
+    "same close replay returns original receipt once",
+    "history is paged and baseline observer is honest",
+    "canonical manual posting rejects locked date",
+    "cross company close is denied",
+    "private snapshot helper stays denied",
+    "reopen is linked and journal-free",
+    "old close replay cannot close again after reopen"
+  ],
+  "evidence": "Exact sequential check calls before logged failed assertion. Original failed status retained; not relabeled SUCCESS.",
+  "reuse_scope": "Success paths and explicit42501/permission denials unchanged by narrowing only the human-context exception handler. New P0003/role-wait paths are retested.",
+  "cleanup_verified": true
+}

@@ -13,7 +13,8 @@ pub struct PageInfo {
     pub page: u32,
     pub per_page: u32,
     pub more: bool,
-    pub total: u64,
+    /// Absent only where the source cannot count a filtered list cheaply.
+    pub total: Option<u64>,
 }
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
@@ -21,6 +22,13 @@ pub struct PageInfo {
 pub struct Page<T> {
     pub items: Vec<T>,
     pub pagination: PageInfo,
+}
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "channel", serde(deny_unknown_fields))]
+pub struct Snapshot<T> {
+    pub company_id: Id,
+    pub documents: Page<T>,
 }
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
@@ -50,6 +58,9 @@ pub struct OrderItem {
     pub received: String,
     pub recognized: String,
     pub remaining: String,
+    /// As agreed on the order, per source unit; it verifies no cost by itself.
+    pub order_price_minor: Option<String>,
+    pub tax_mode: Option<String>,
 }
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]

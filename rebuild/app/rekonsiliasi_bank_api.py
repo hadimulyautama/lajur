@@ -41,25 +41,38 @@ def review(conn,account,revision,allocations):
     if not context['aktif']:raise ValueError('Rekening nonaktif tidak dapat dicocokkan baru.')
     if type(revision)is not int or revision!=context['revisi']:raise ValueError('Bukti berubah. Muat ulang dan periksa pasangan.')
     if type(allocations)is not list or not 1<=len(allocations)<=50:raise ValueError('Pasangan tidak sah.')
-    result=[];totals={};capacity={};seen=set();total=0;dates=set()
+    # Validate the bounded selection before reading. Both sides, their used
+    # capacity and distinct dates are then resolved in set-based queries on
+    # this same authorized RR/RO snapshot. The locked writer still revalidates.
+    selected=[];seen=set();total=0
     for p in allocations:
         if type(p)is not dict or set(p)!={'baris_bank','jurnal','urutan','jumlah_minor'}or type(p['urutan'])is not int or not 1<=p['urutan']<=999 or type(p['jumlah_minor'])is not int or not 0<p['jumlah_minor']<=MAX_MINOR:raise ValueError('Alokasi tidak sah.')
         total+=p['jumlah_minor']
         if total>MAX_MINOR:raise ValueError('Total alokasi melebihi batas.')
         bank,journal=str(UUID(p['baris_bank'])),str(UUID(p['jurnal']));edge=(bank,journal,p['urutan'])
         if edge in seen:raise ValueError('Pasangan yang sama diisi berulang.')
-        seen.add(edge)
-        b=conn.execute('SELECT tanggal,referensi,deskripsi,jumlah_minor FROM lajur.kas_bank_baris_bank WHERE akun=%s AND id=%s AND NOT EXISTS(SELECT FROM lajur.kas_bank_bukti_peristiwa e WHERE(e.perusahaan_id,e.asal_id)=(kas_bank_baris_bank.perusahaan_id,kas_bank_baris_bank.id))',(account,bank)).fetchone()
-        j=conn.execute('SELECT j.tanggal,j.keterangan,b.debit-b.kredit FROM lajur.baris_jurnal b JOIN lajur.jurnal j ON(j.perusahaan_id,j.id)=(b.perusahaan_id,b.jurnal_id)WHERE b.akun=%s AND b.jurnal_id=%s AND b.urutan=%s',(account,journal,p['urutan'])).fetchone()
+        seen.add(edge);selected.append((bank,journal,p['urutan'],p))
+    bank_ids=list(dict.fromkeys(UUID(v[0])for v in selected))
+    journal_keys=list(dict.fromkeys((UUID(v[1]),v[2])for v in selected))
+    journal_ids=[v[0]for v in journal_keys];ordinals=[v[1]for v in journal_keys]
+    banks={str(r[0]):r[1:]for r in conn.execute('SELECT id,tanggal,referensi,deskripsi,jumlah_minor FROM lajur.kas_bank_baris_bank WHERE akun=%s AND id=ANY(%s::uuid[]) AND NOT EXISTS(SELECT FROM lajur.kas_bank_bukti_peristiwa e WHERE(e.perusahaan_id,e.asal_id)=(kas_bank_baris_bank.perusahaan_id,kas_bank_baris_bank.id))',(account,bank_ids)).fetchall()}
+    journals={(str(r[0]),r[1]):r[2:]for r in conn.execute('SELECT b.jurnal_id,b.urutan,j.tanggal,j.keterangan,b.debit-b.kredit FROM lajur.baris_jurnal b JOIN lajur.jurnal j ON(j.perusahaan_id,j.id)=(b.perusahaan_id,b.jurnal_id)JOIN unnest(%s::uuid[],%s::integer[])wanted(id,ordinal)ON(wanted.id,wanted.ordinal)=(b.jurnal_id,b.urutan)WHERE b.akun=%s',(journal_ids,ordinals,account)).fetchall()}
+    dates=set()
+    for bank,journal,ordinal,p in selected:
+        b=banks.get(bank);j=journals.get((journal,ordinal))
         if not b or not j or not b[3]or not j[2]or (b[3]>0)!=(j[2]>0):raise ValueError('Bukti tidak tersedia atau arah kedua sisi berbeda.')
-        for date in (b[0],j[0]):
-            if date not in dates:
-                if conn.execute('SELECT lajur.periode_jurnal_manual35(%s)',(date,)).fetchone()!=(True,):raise ValueError('Tanggal bukti atau jurnal tidak memiliki satu periode terbuka.')
-                dates.add(date)
-        for key,value,condition,args in [('b:'+bank,b[3],'x.baris_bank_id=%s',(bank,)),('j:'+journal+':'+str(p['urutan']),j[2],'(x.jurnal_id,x.urutan)=(%s,%s)',(journal,p['urutan']))]:
-            if key not in capacity:
-                used=conn.execute('SELECT COALESCE(sum(x.jumlah_minor),0)FROM lajur.kas_bank_alokasi x WHERE '+condition+' AND '+reader.ACTIVE,args).fetchone()[0]
-                capacity[key]=abs(int(value))-int(used)
+        dates.update((b[0],j[0]))
+    valid_dates=conn.execute('SELECT day,lajur.periode_jurnal_manual35(day)FROM unnest(%s::date[])day',(sorted(dates),)).fetchall()
+    if len(valid_dates)!=len(dates)or any(value is not True for day,value in valid_dates):raise ValueError('Tanggal bukti atau jurnal tidak memiliki satu periode terbuka.')
+    bank_used={str(ident):int(value)for ident,value in conn.execute('SELECT x.baris_bank_id,COALESCE(sum(x.jumlah_minor),0)FROM lajur.kas_bank_alokasi x WHERE x.baris_bank_id=ANY(%s::uuid[])AND '+reader.ACTIVE+' GROUP BY x.baris_bank_id',(bank_ids,)).fetchall()}
+    journal_used={(str(ident),ordinal):int(value)for ident,ordinal,value in conn.execute('SELECT x.jurnal_id,x.urutan,COALESCE(sum(x.jumlah_minor),0)FROM lajur.kas_bank_alokasi x JOIN unnest(%s::uuid[],%s::integer[])wanted(id,ordinal)ON(wanted.id,wanted.ordinal)=(x.jurnal_id,x.urutan)WHERE '+reader.ACTIVE+' GROUP BY x.jurnal_id,x.urutan',(journal_ids,ordinals)).fetchall()}
+    result=[];totals={};capacity={}
+    for bank,journal,ordinal,p in selected:
+        b=banks[bank];j=journals[(journal,ordinal)]
+        bkey='b:'+bank;jkey='j:'+journal+':'+str(ordinal)
+        capacity[bkey]=abs(int(b[3]))-bank_used.get(bank,0)
+        capacity[jkey]=abs(int(j[2]))-journal_used.get((journal,ordinal),0)
+        for key in(bkey,jkey):
             totals[key]=totals.get(key,0)+p['jumlah_minor']
             if totals[key]>capacity[key]:raise ValueError('Nominal melebihi sisa salah satu bukti.')
         result.append(dict(bank=b,jurnal=j,alokasi=p))

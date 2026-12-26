@@ -3040,6 +3040,30 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 240
+          },
+          "purchase_defaults": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MoneyPurchaseDefaults"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "purchase_defaults_issue": {
+            "oneOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "setup_required",
+                  "invalid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3286,6 +3310,32 @@
           {
             "$ref": "#/components/schemas/MoneyCancelled"
           }
+        ]
+      },
+      "MoneyPurchaseDefaults": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "company_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "advance_account": {
+            "$ref": "#/components/schemas/Choice"
+          },
+          "payable_account": {
+            "$ref": "#/components/schemas/Choice"
+          }
+        },
+        "required": [
+          "company_id",
+          "revision",
+          "advance_account",
+          "payable_account"
         ]
       }
     },

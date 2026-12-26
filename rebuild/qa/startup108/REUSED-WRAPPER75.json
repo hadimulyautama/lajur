@@ -1,0 +1,55 @@
+{
+  "beta_changed": false,
+  "checks": [
+    {
+      "name": "canonical74 fixture ready with two balanced journals",
+      "status": "PASS"
+    },
+    {
+      "name": "actual wrapper rejects unapproved candidate before migration",
+      "status": "PASS"
+    },
+    {
+      "name": "rejected activation preserved schema74 and journal facts",
+      "status": "PASS"
+    },
+    {
+      "name": "actual startup commits75 and verifies reader before private-TLS listener",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime TLS verify-full and tenant isolation work; admin TCP remains rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "actual startup preserves two canonical journals and balance",
+      "status": "PASS"
+    },
+    {
+      "name": "compatible verify-existing restart reads75 without a second migration",
+      "status": "PASS"
+    },
+    {
+      "name": "fresh runtime has no leftover readonly override prepared transaction or maintenance claim",
+      "status": "PASS"
+    }
+  ],
+  "elapsed_ms": 43154.19,
+  "full_ci": false,
+  "local_cleanup": true,
+  "platform_environment_simulated": true,
+  "scope": "actual pg-start socket migration then private-TLS boot; not Railway deployment",
+  "status": "VERIFIED_ACTUAL_STARTUP75_WRAPPER_DELTA",
+  "head": "667b29a2d6e220134cac330bbeffec350e886e40",
+  "run_id": 48996548733,
+  "job_id": 150703015328,
+  "cleanup": {
+    "local_namespace_removed": true,
+    "owned_container_and_attached_volumes_removed": true
+  },
+  "reused": {
+    "ownership_run": 48993505033,
+    "driver_run": 48995550765
+  },
+  "proof_limit": "Platform target IDs are simulated on one network-none owned fixture; no live Railway deployment/transaction verified."
+}

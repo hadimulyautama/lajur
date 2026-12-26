@@ -11,17 +11,19 @@ from app import persediaan_web as inventory,saldo_awal_web as stock,web
 from test_master_cards70 import Markup
 P=UUID(int=3);SESSION=(UUID(int=1),UUID(int=2),'synthetic')
 class Navigation(unittest.TestCase):
- def test_five_destinations_stay_available_with_one_current_page(self):
-  for current in ('gudang','barang','saldo-awal','transfer','kartu-stok'):
+ def test_operational_destinations_keep_one_current_and_reports_use_catalogue(self):
+  for current in ('gudang','barang','saldo-awal','transfer','stok'):
    dom=Markup(inventory.header(current))
    self.assertEqual(sum(t=='span'and a.get('aria-current')=='page'for t,a in dom.tags),1)
    destinations={a['href'] for t,a in dom.tags if t=='a'and a.get('href','').startswith('/persediaan/')}
-   self.assertEqual(destinations,{'/persediaan/'+slug for slug in ('gudang','barang','saldo-awal','transfer','kartu-stok') if slug!=current})
- def test_archived_profile_keeps_history_shortcut_outside_mobile_detail_anchor(self):
+   self.assertEqual(destinations,{'/persediaan/'+slug for slug in ('gudang','barang','saldo-awal','transfer','stok') if slug!=current})
+  report=Markup(inventory.header('kartu-stok'))
+  self.assertFalse(any(t=='nav'for t,a in report.tags))
+ def test_archived_profile_keeps_stock_shortcut_outside_mobile_detail_anchor(self):
   html=inventory.listing('barang','','semua',1,[(P,'QA','Beras <QA>','kg','1300','Persediaan','5100','HPP',False,False,False)])
   dom=Markup(html);links=[a for t,a in dom.tags if t=='button'and a.get('class')=='stock-shortcut']
   self.assertEqual(len(links),1);self.assertEqual(links[0]['aria-label'],'Lihat Stok: Beras <QA>')
-  self.assertTrue(any(t=='form'and a.get('method')=='get'and a.get('action')=='/persediaan/kartu-stok'for t,a in dom.tags))
+  self.assertTrue(any(t=='form'and a.get('method')=='get'and a.get('action')=='/persediaan/stok'for t,a in dom.tags))
   self.assertTrue(any(t=='input'and a.get('type')=='hidden'and a.get('name')=='barang'and a.get('value')==str(P)for t,a in dom.tags))
   self.assertEqual(dom.nested_controls,[])
   self.assertIn('data-mobile-actions="1"',html);self.assertIn('&lt;QA&gt;',html)
@@ -42,7 +44,7 @@ class Navigation(unittest.TestCase):
  def test_existing_admin_gate_denies_before_company_connection(self):
   identity=Mock();identity.__enter__=Mock(return_value=identity);identity.__exit__=Mock()
   identity.execute.return_value.fetchone.return_value=None
-  with patch.object(web.db,'identitas',return_value=identity),patch.object(web.db,'perusahaan')as connect:
+  with patch.object(web.identity_stream116,'lease',return_value=nullcontext(identity)),patch.object(web.db,'perusahaan')as connect:
    with self.assertRaises(HTTPException)as denied:web._principal(SESSION,read_snapshot=True)
    self.assertEqual(denied.exception.status_code,403);connect.assert_not_called()
    self.assertIn("m.peran='admin'",identity.execute.call_args.args[0])

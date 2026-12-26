@@ -182,6 +182,8 @@ def _book_summaries(conn,items):
         if item['acquisition_id']is None:item['capitalized']=False
 
     if _return_projection_available(conn):_returned_book_values(conn,items)
+    from . import aset_projection110
+    if aset_projection110.present(conn):aset_projection110.project(conn,items)
 
 
 def _return_projection_available(conn):

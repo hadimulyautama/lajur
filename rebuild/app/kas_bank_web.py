@@ -63,13 +63,22 @@ def _ringkasan(saldo=None, mutasi=None, *, reconciliation=False, statuses=None):
     entries=_tabel('Mutasi kas dan bank',('Tanggal','Jurnal','Kode akun','Masuk','Keluar','Rekonsiliasi'),movements).replace('<table>','<table data-record-list data-list-primary>',1)
     return(mobile.STYLE+'<p class="subtitle">Saldo buku mengikuti susunan kelompok akun 1100 saat ini. Mutasi berasal dari jurnal yang sudah diposting. Rincian Buku Besar dibuka dengan filter akun dan periode laporan yang dapat dipilih.</p>'
         +('<p role="note">Buka rekening untuk mencocokkan bukti rekening koran dengan mutasi buku. Pencocokan tidak membentuk jurnal; kas fisik tetap diperiksa terpisah. Status posting tidak membuktikan rekonsiliasi.</p>'if reconciliation else'<p role="note">Rekonsiliasi belum diverifikasi: belum ada bukti pasangan rekening koran atau pemeriksaan kas fisik pada halaman ini. Status posting tidak membuktikan rekonsiliasi.</p>')
+        +('<p><a class="action secondary" href="/pembelian/penyelesaian/uangsupplier">Pembayaran pemasok</a></p>'if os.environ.get('LAJUR_SUPPLIER_MONEY71_ENABLED')=='1'else'')
         +accounts+(history_controls(saldo,'saldo_page','Rekening per halaman')if saldo is not None else list_controls('/kas-bank',list_page('saldo_page'),False,label='Rekening per halaman',page_key='saldo_page',loading=True))+entries
         +(list_controls('/kas-bank',list_page(),len(mutasi)>list_size(),count=len(mutasi),label='Mutasi per halaman')if mutasi is not None else list_controls('/kas-bank',list_page(),False,label='Mutasi per halaman',loading=True))+mobile.SCRIPT)
 
 
 @router.get('/kas-bank')
+@router.get('/kas-bank/mutasi')
+@router.get('/kas-bank/pembayaran-pemasok')
 def kas_bank_page(request: Request):
     session = _session(request)
+    from . import cash_bank_web as lists
+    tab=next(key for key,page in lists.PAGES.items()if page[1]==request.url.path)
+    if not lists.available(tab):raise HTTPException(404, 'Tidak tersedia.')
+    response=lists.shell(request,session,tab)
+    if response is not None:return response
+    if tab!='rekening':return RedirectResponse('/kas-bank?native=1',status_code=303)
 
     def load():
         with web._principal(session, read_snapshot=True) as connection:

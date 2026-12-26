@@ -39,7 +39,22 @@ def _ref(request):
 
 
 
+def _pemberitahuan_hapus(conn,session,value):
+    try:deleted=UUID(value)
+    except(ValueError,AttributeError):return ''
+    if not removal.installed(conn):return ''
+    if not removal.ready(conn):raise RuntimeError('Metadata Hapus biaya tidak lengkap.')
+    found=conn.execute('SELECT 1 FROM lajur.penghapusan_biaya WHERE id=%s AND pengguna_id=%s',(deleted,session[0])).fetchone()
+    return '<p role="status" data-tab-notice>Biaya berhasil dihapus.</p>'if found else ''
+
+
 def daftar_dokumen(request, session, q='', page=1):
+    from .expenses_web import shell
+    notice=''
+    if request.query_params.get('dihapus'):
+        with web._principal(session,read_snapshot=True)as conn:notice=_pemberitahuan_hapus(conn,session,request.query_params['dihapus'])
+    workspace=shell(request,session,'biaya',notice=notice)
+    if workspace is not None:return workspace
     params=request.query_params
     status=params.get('status','semua');mulai=params.get('mulai','');sampai=params.get('sampai','')
     person=params.get('penerima','');order=params.get('urut','tanggal_desc');jenis=params.get('jenis','semua')
@@ -65,17 +80,12 @@ def daftar_dokumen(request, session, q='', page=1):
     def load():
         from .produk_web import navigate
         with web._principal(session,read_snapshot=True)as conn:
-            notice=''
-            try:deleted_id=UUID(params.get('dihapus',''))
-            except(ValueError,AttributeError):deleted_id=None
-            if deleted_id and removal.installed(conn):
-                if not removal.ready(conn):raise RuntimeError('Metadata Hapus biaya tidak lengkap.')
-                if conn.execute('SELECT 1 FROM lajur.penghapusan_biaya WHERE id=%s AND pengguna_id=%s',(deleted_id,session[0])).fetchone():notice='<p role="status">Biaya berhasil dihapus.</p>'
+            notice=_pemberitahuan_hapus(conn,session,params.get('dihapus',''))
             rows=daftar69.load(conn,q,status,page,mulai=mulai,sampai=sampai,penerima=person,urut=order,jenis=jenis)
             contacts=conn.execute("SELECT id::text,nama FROM lajur.kontak WHERE aktif OR id::text=%s ORDER BY(id::text=%s)DESC,lower(nama),id LIMIT 80",(person,person)).fetchall()
         return '<div class="biaya-surface">'+notice+filters(contacts)+table(rows)+navigate('/biaya',page,len(rows)>list_size(),query)+'</div>'
     fixed=(ui69.STYLES+ui69.tabs('biaya')+'<div class="biaya-surface"><div class="biaya-page-header"><p>Catat dan pantau pengeluaran perusahaan.</p><a class="action" href="'+URL+'/baru">'+ui69.icon('plus')+'Tambah Biaya</a></div>'
-       '<details class="biaya-history"><summary>Laporan dan riwayat</summary><div class="biaya-toolbar"><a href="'+URL+'/laporan">Saldo utang per item</a><a href="/biaya/riwayat-dihapus">Riwayat dihapus</a><a href="/biaya-terutang">Biaya format sebelumnya</a></div></details></div>')
+       '<details class="biaya-history"><summary>Riwayat</summary><div class="biaya-toolbar"><a href="/biaya/riwayat-dihapus">Riwayat dihapus</a><a href="/biaya-terutang">Biaya format sebelumnya</a></div></details></div>')
     return web._stream_page('Biaya',session,request,load,'<div class="biaya-surface">'+filters(loading=True)+table()+'</div>',fixed=fixed)
 
 
@@ -543,10 +553,10 @@ def _posted_detail(conn,row,ident):
           WHERE a.perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks())AND a.dokumen_akar_id=coalesce(
            (SELECT k.akar_id FROM lajur.koreksi_dokumen_biaya k WHERE k.perusahaan_id=a.perusahaan_id AND k.pengganti_id=%s),%s)''',(ident,ident)).fetchone()
         if link:origin='<p class="panel">'+ui69.badge('Berulang','info')+' Dibentuk oleh Sistem · kejadian '+str(link[1])+'. <a href="/biaya/berulang/'+str(link[0])+'">Buka jadwal asal</a></p>'
-    return origin+_posted(row,ident,_detail_items(conn,ident),history,numbers=numbers,**_version_data(conn,ident))
+    return _posted(row,ident,_detail_items(conn,ident),history,numbers=numbers,origin=origin,**_version_data(conn,ident))
 
 
-def _posted(row, ident, items, history, *, version=None, versions=(),numbers=None):
+def _posted(row, ident, items, history, *, version=None, versions=(),numbers=None,origin=''):
     numbers=numbers or {}
     deleted=bool(version and version.get('dihapus'))
     superseded=deleted or bool(version and version['pengganti'])
@@ -599,12 +609,12 @@ def _posted(row, ident, items, history, *, version=None, versions=(),numbers=Non
     if not superseded and removal.enabled():actions+='<a class="biaya-danger" href="'+URL+'/'+str(ident)+'/hapus">'+ui69.icon('trash')+'Hapus</a>'
     notice=_removed_markup(ident,version['dihapus'])if deleted else ('<p role="status">Ini versi sebelumnya. <a href="'+URL+'/'+str(version['terbaru'])+'">Buka versi terbaru</a>.</p>'if superseded else '')
     header='<div class="biaya-page-header"><div><h2>'+escape(number)+'</h2>'+ui69.badge(state,'danger'if deleted else 'neutral'if superseded else 'success'if remaining==0 else 'warning')+'</div><div class="biaya-toolbar" aria-label="Aksi biaya">'+actions+'</div></div>'
-    return (mobile.STYLE+dokumen_biaya_preview.STYLES+ui69.STYLES+ui69.tabs('biaya')+'<div class="biaya-surface">'+header+notice+blocked
+    return (mobile.STYLE+dokumen_biaya_preview.STYLES+ui69.STYLES+ui69.tabs('biaya')+'<div class="biaya-surface">'+header+notice+origin+blocked
         +'<p>Tanggal '+escape(tanggal_tampil(row[1]))+' · Referensi '+escape(row[2]or '—')+'</p>'
         +ui69.metrics(total,None if superseded else total-remaining,None if superseded else remaining)
         +'<section class="panel expense-review"><h2>Rincian biaya</h2><ol class="biaya-posted-items review-items">'+''.join(entries)+'</ol></section>'
         +timeline+_version_markup(version,versions)
-        +'<details class="panel biaya-history"><summary>Jurnal dan saldo sampai tanggal</summary><p><a href="/jurnal/'+str(row[5])+'">'+escape(numbers.get(row[5],'Lihat jurnal biaya'))+'</a> · <a href="'+URL+'/laporan">Laporan saldo utang</a></p><p>Sisa di atas memakai seluruh pembayaran dan pembatalan yang sudah tercatat. Laporan saldo utang tersedia untuk tanggal tertentu.</p></details></div>'+mobile.SCRIPT)
+        +'<details class="panel biaya-history"><summary>Jurnal dan saldo sampai tanggal</summary><p><a href="/jurnal/'+str(row[5])+'">'+escape(numbers.get(row[5],'Lihat jurnal biaya'))+'</a></p><p>Sisa di atas memakai seluruh pembayaran dan pembatalan yang sudah tercatat. Saldo per tanggal tersedia di halaman Laporan.</p></details></div>'+mobile.SCRIPT)
 
 
 

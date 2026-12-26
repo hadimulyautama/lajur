@@ -15,7 +15,7 @@ async def browser_checks(manifest,out,origin,log):
   browser=await pw.chromium.launch(**options)
   browser_version=browser.version
   try:
-   for width in (1366,390):
+   for width in (1366,360,390):
     for theme in ('light','dark'):
      context=await browser.new_context(viewport=dict(width=width,height=900),service_workers='block')
      await context.add_init_script('localStorage.setItem("lajur.theme.v1",'+json.dumps(theme)+')')
@@ -38,12 +38,14 @@ async def browser_checks(manifest,out,origin,log):
         const extract=label=>{const nav=document.querySelector('#main-content nav[aria-label="'+label+'"]');if(!nav)return null;return[...nav.querySelectorAll(':scope > a,:scope > [aria-current="page"],li > a,li > [aria-current="page"]')].map(e=>({label:[...e.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim(),tag:e.tagName,href:e.getAttribute('href'),current:e.getAttribute('aria-current')==='page'}));};
         return{types:extract('Jenis Tagihan'),reports:extract('Laporan Penjualan')};
        }""")
-       expected_type={'service-list':'Faktur Jasa','service-list-empty':'Faktur Jasa','service-list-failed':'Faktur Jasa','goods-list':'Faktur Barang','goods-detail':'Faktur Barang','goods-form':'Faktur Barang','receivables':None,'service-deleted-list':None}
+       expected_type={'service-list':'Faktur Jasa','service-list-empty':'Faktur Jasa','service-list-failed':'Faktur Jasa','goods-list':'Faktur Barang','goods-detail':'Faktur Barang','goods-form':'Faktur Barang','service-deleted-list':None}
        if name in expected_type:
-        need(page_choices['types']is not None and page_choices['reports']is not None,'Invoice-type/report navigation missing '+name)
+        need(page_choices['types']is not None,'Invoice-type navigation missing '+name)
+       need(page_choices['reports']is None,'General report navigation must be centralized '+name)
+       if name in ('receivables','report-catalog'):need(page_choices['types']is None,'Operational invoice tabs must not appear on a report '+name)
        if page_choices['types']is not None or page_choices['reports']is not None:
         metrics['sales_page_choices']=page_choices
-        families=[('types',[('Faktur Jasa','/penjualan'),('Faktur Barang','/penjualan/barang')],expected_type.get(name)),('reports',[('Umur Piutang','/penjualan/piutang')],'Umur Piutang'if name=='receivables'else None)]
+        families=[('types',[('Faktur Jasa','/penjualan'),('Faktur Barang','/penjualan/barang')],expected_type.get(name))]
         for family,destinations,expected_current in families:
          choices=page_choices[family]
          need(choices is not None and len(choices)==len(destinations),'Incorrect semantic navigation grouping '+name+': '+family)
@@ -54,6 +56,22 @@ async def browser_checks(manifest,out,origin,log):
           if choice['current']:need(choice['tag']=='SPAN'and choice['href']is None,'Active sales destination must be a non-link label '+name)
           else:need(choice['tag']=='A'and choice['href']==href,'Inactive sales destination must link to its actual page '+name+': '+label)
           if name in expected_type:need(choice['current']==(label==expected_current),'Incorrect active sales destination '+name+': '+label)
+       if name=='purchase-operational':
+        nav=page.locator('#main-content [data-purchase-navigation]')
+        need(await nav.count()==1,'Purchasing operational navigation missing')
+        need(not await nav.locator('a[href="/pembelian/utang"]').count(),'Supplier report remains duplicated inside procurement')
+        for stage,href,label in spec['expected_purchase_stages']:
+         a=nav.locator('a[data-purchase-stage="'+stage+'"]')
+         need(await a.count()==1 and await a.is_visible(),'Operational stage missing '+stage)
+         need(await a.get_attribute('href')==href and(await a.inner_text()).strip()==label,'Operational destination changed '+stage)
+         need((await a.get_attribute('aria-current')=='page')==(stage=='tagihan'),'Incorrect current stage')
+         await a.focus();need(await a.evaluate('(e)=>e===document.activeElement'),'Stage keyboard focus lost')
+         need((await a.bounding_box())['height']>=44,'Stage tap target below44px')
+       if name=='supplier-debt-report':
+        need(not await page.locator('#main-content [data-purchase-navigation]').count(),'Report still shows procurement navigation')
+       if name=='report-purchase-filtered':
+        need(await page.locator('#main-content a[href="/pembelian/utang"]').count()==1,'Laporan lost supplier debt destination')
+        need(await page.locator('#main-content input[name=q]').input_value()=='utang','Catalogue filter value changed')
        if name=='service-list':
         th=await page.locator('#main-content th:visible').all_text_contents()
         need('Status pembukuan'in th,'Bookkeeping status label lost')
@@ -163,19 +181,34 @@ async def browser_checks(manifest,out,origin,log):
       await page.wait_for_url(origin+'/penjualan')
       await page.locator('#main-content nav[aria-label="Jenis Tagihan"] a[href="/penjualan/barang"]').click()
       await page.wait_for_url(origin+'/penjualan/barang')
-      need(await page.locator('#page-back').is_visible(),'Canonical Goods navigation did not expose Back')
-      await page.locator('#page-back').click();await page.wait_for_url(origin+'/penjualan')
+      need(not await page.locator('#page-back').is_visible(),'A root invoice list must not invent a Back destination')
+      await page.locator('#main-content nav[aria-label="Jenis Tagihan"] a[href="/penjualan"]').click();await page.wait_for_url(origin+'/penjualan')
       await page.locator('#main-content nav[aria-label="Jenis Tagihan"] a[href="/penjualan/barang"]').click()
       await page.wait_for_url(origin+'/penjualan/barang')
       await page.get_by_role('link',name='Tambah Faktur Barang',exact=True).click();await page.wait_for_url(origin+'/penjualan/barang/baru')
+      need(await page.locator('#page-back').is_visible(),'Nested Goods form must expose its real parent Back')
+      await page.locator('#page-back').focus();await page.keyboard.press('Enter');await page.wait_for_url(origin+'/penjualan/barang')
+      await page.get_by_role('link',name='Tambah Faktur Barang',exact=True).click();await page.wait_for_url(origin+'/penjualan/barang/baru')
       await page.locator('#main-content a[data-stock-cancel]:visible').click();await page.wait_for_url(origin+'/penjualan/barang')
-      # Receivables is a report; both invoice types remain actual links there.
-      for destination in ('/penjualan','/penjualan/barang'):
-       await page.goto(origin+'/penjualan/piutang')
-       link=page.locator('#main-content nav[aria-label="Jenis Tagihan"] a[href="'+destination+'"]')
-       await link.focus();await page.keyboard.press('Enter')
-       await page.wait_for_url(origin+destination)
-      checks.append(dict(case='page-navigation-add-cancel',width=width,theme=theme,status='PASS_PRESENTATION_ONLY',list_to_form_clicks=2,canonical_steps=['Jasa','Barang','Faktur Jasa sibling Enter','Jasa','Barang','Kembali visible','Jasa','Barang','Tambah','Batal','Piutang report','Jasa Enter','Piutang report','Barang Enter']))
+      # General reports start in Laporan; report pages have no invoice tabs.
+      await page.goto(origin+'/laporan')
+      link=page.locator('#main-content a[href="/penjualan/piutang"]')
+      await link.focus();await page.keyboard.press('Enter')
+      await page.wait_for_url(origin+'/penjualan/piutang')
+      need(not await page.locator('#main-content nav[aria-label="Jenis Tagihan"]').count(),'Report still renders operational invoice tabs')
+      need(not await page.locator('#main-content nav[aria-label="Laporan Penjualan"]').count(),'Duplicate report navigation remains')
+      await page.locator('#page-back').click();await page.wait_for_url(origin+'/laporan')
+      checks.append(dict(case='page-navigation-add-cancel',width=width,theme=theme,status='PASS_PRESENTATION_ONLY',list_to_form_clicks=2,canonical_steps=['Jasa','Barang','Faktur Jasa sibling Enter','Jasa','Barang','Kembali visible','Jasa','Barang','Tambah','Batal','Laporan catalogue','Piutang Pelanggan Enter','Kembali to Laporan']))
+      # Actual catalogue return context, with an unchanged report URL.
+      filtered='/laporan?q=utang&kategori=Pembelian'
+      await page.goto(origin+filtered)
+      link=page.locator('#main-content a[href="/pembelian/utang"]')
+      await link.focus();await page.keyboard.press('Enter');await page.wait_for_url(origin+'/pembelian/utang')
+      need(not await page.locator('#main-content [data-purchase-navigation]').count(),'Supplier report retained operational tabs')
+      await page.locator('#page-back').wait_for(state='visible')
+      await page.locator('#page-back').focus();await page.keyboard.press('Enter');await page.wait_for_url(origin+filtered)
+      need(await page.locator('#main-content input[name=q]').input_value()=='utang','Supplier report Back lost filter')
+      checks.append(dict(case='supplier-report-catalogue-filtered-back',width=width,theme=theme,status='PASS_PRESENTATION_ONLY'))
       # Controlled fixture409 only: verifies native form submission/error presentation, not accounting validation.
       await page.goto(origin+'/penjualan/'+str(SID))
       await page.locator('.sales-payment summary').click()
@@ -213,7 +246,8 @@ def main():
    self.send_response(spec['status']if status is None else status);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
   def do_GET(self):
    path=urlsplit(self.path).path
-   name=next((n for n,s in manifest['cases'].items()if s['path']==path),None)
+   name=next((n for n,s in manifest['cases'].items()if s['path']==self.path),None)
+   if name is None:name=next((n for n,s in manifest['cases'].items()if s['path']==path),None)
    if path.startswith('/cases/'):name=path.split('/')[-1].removesuffix('.html')
    log.append(dict(method='GET',path=path))
    if name not in manifest['cases']:self.send_error(404);return
@@ -228,6 +262,9 @@ def main():
  server=ThreadingHTTPServer(('127.0.0.1',0),Handler);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
  try:
   report=asyncio.run(browser_checks(manifest,out,'http://127.0.0.1:'+str(server.server_port),log))
+  from compiled_delta import verify as verify_compiled_ui
+  compiled=asyncio.run(verify_compiled_ui(a.repo,out))
+  report['compiled_ui_delta']=dict(status=compiled['status'],checks=len(compiled['checks']),evidence='compiled-ui/REPORT.json')
   report['fixture_manifest_sha']=hashlib.sha256((out/'FIXTURES.json').read_bytes()).hexdigest()
   (out/'REPORT.json').write_text(json.dumps(report,indent=2));print(json.dumps(dict(status=report['status'],checks=len(report['checks']),browser=report['browser_version'])))
  except BaseException:

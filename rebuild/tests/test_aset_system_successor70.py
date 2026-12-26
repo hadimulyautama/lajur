@@ -6,6 +6,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from app import aset_gate62 as gate,advances_startup70 as advances,supplier_money_startup71 as money
 class SystemSuccessor(unittest.TestCase):
  def setUp(self):
+  # These cases represent legacy69/70 and stub contract selection. Explicitly
+  # absent74 is part of that fixture; assertions about69/70 seals stay intact.
+  modern=patch.object(gate.financial,'present',return_value=False);modern.start();self.addCleanup(modern.stop)
   absent=patch.object(money,'present',return_value=False);self.money_absent=absent.start();self.addCleanup(absent.stop)
  def test_70_catalogue_is_used_instead_of_static_69_after_ready(self):
   c=object()

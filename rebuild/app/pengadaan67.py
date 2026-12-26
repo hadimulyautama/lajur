@@ -5,10 +5,14 @@ resolution, purpose immutability and write-time locking. This module never posts
 """
 from copy import deepcopy
 from datetime import date as Date
+from decimal import Decimal
+import os
 import re
 from uuid import UUID, uuid4
+from psycopg.types.json import Jsonb
 from . import pembelian_dokumen as documents
 from .isian_tanggal import parse as parse_day
+from .tampilan_tanggal import hari_ini,tanggal_tampil
 
 Invalid = documents.Invalid
 BASE = '/pembelian'
@@ -20,6 +24,7 @@ HEADER = documents.HEADER - {'item'} | {'tujuan'}
 ITEM = documents.ITEM | {'produk_revisi', 'mode_pajak', 'pajak_id', 'versi_pajak'}
 TAX_MODES = ('belum_ditetapkan', 'tanpa_pajak', 'belum_termasuk', 'termasuk')
 STATES = {**documents.STATES, 'dipesan': 'Pemesanan sudah dibuat'}
+ORDER_STATES = ('belum_diterima', 'diterima_sebagian', 'selesai', 'dibatalkan')
 CONVERSION_LIMIT = documents.CONVERSION_LIMIT
 PURPOSE = "EXISTS(SELECT FROM lajur.versi_dokumen_pembelian65 purpose WHERE(purpose.perusahaan_id,purpose.dokumen_id,purpose.revisi)=(d.perusahaan_id,d.id,1)AND purpose.snapshot->>'tujuan'='stok')"
 
@@ -34,7 +39,7 @@ def initial(company, csrf, kind='penawaran', record=None):
     if kind not in KINDS:
         raise Invalid('jenis', 'Jenis dokumen tidak tersedia.')
     raw = deepcopy(record['snapshot']['isian']) if record else dict(
-        tujuan='stok', pemasok='', tanggal=Date.today().isoformat(), berlaku_sampai='',
+        tujuan='stok', pemasok='', tanggal=hari_ini().isoformat(), berlaku_sampai='',
         nomor_pemasok='', termin='', referensi='', pesan='', item=[blank_item()])
     raw['tujuan'] = 'stok'
     return dict(csrf=csrf, company=str(company), permintaan=str(uuid4()), event=str(uuid4()),
@@ -218,7 +223,7 @@ def edit_rows(values, *, record=None):
 
 def duplicate_values(record):
     raw = deepcopy(record['snapshot']['isian'])
-    raw.update(tujuan='stok', tanggal=Date.today().isoformat(), berlaku_sampai='', nomor_pemasok='')
+    raw.update(tujuan='stok', tanggal=hari_ini().isoformat(), berlaku_sampai='', nomor_pemasok='')
     for row in raw['item']:
         row['id'] = str(uuid4())
     return raw
@@ -309,6 +314,16 @@ def history(conn, doc, *, page=1, size=20):
     return documents.history(conn, doc, page=page, size=size)
 
 
+def received(conn, company, doc):
+    """Whether goods of this order arrived; the receipt reader stays the owner."""
+    if os.getenv('LAJUR_RECEIVING_ENABLED') != '1':
+        return False
+    command = dict(company_id=str(company), id=str(doc), order_id=None, q='', page=1,
+                   per_page=20, kind=None, selected=None)
+    row = conn.execute("SELECT lajur.baca_penerimaan_barang68('order',%s)", (Jsonb(command),)).fetchone()[0]
+    return any(Decimal(str(item['received'])) > 0 for item in row['items'])
+
+
 def _payload(values, raw=None):
     raw = deepcopy(values['raw'] if raw is None else raw)
     result = conversion_input(raw) if values.get('sumber') else normalize_input(raw)
@@ -355,7 +370,7 @@ def choices(conn, kind, *, q='', page=1, selected='', date=None):
         return {**result, 'items':result['items'][:20]}
     if kind=='produk':
         return _products(conn, q, page, selected)
-    return _taxes(conn, q, page, selected, _day(date or Date.today().isoformat()))
+    return _taxes(conn, q, page, selected, _day(date or hari_ini().isoformat()))
 
 
 def _products(conn, q, page, selected):
@@ -416,6 +431,61 @@ def _taxes(conn, q, page, selected, day):
         if exact:
             chosen = [exact]+chosen[:19]
     return dict(items=_tax_items(chosen),more=len(rows)>20,page=page)
+
+
+LAST_ORDER = '''SELECT DISTINCT ON(i->'isian'->>'produk')
+  i->'isian'->>'produk',i->'isian'->>'satuan',i->'isian'->>'harga',i->'isian'->>'mode_pajak',
+  i->'isian'->>'pajak_id',d.nomor,v.tanggal,v.waktu
+ FROM lajur.dokumen_pembelian65 d
+ JOIN LATERAL(SELECT x.* FROM lajur.versi_dokumen_pembelian65 x
+  WHERE(x.perusahaan_id,x.dokumen_id)=(d.perusahaan_id,d.id) ORDER BY x.revisi DESC LIMIT 1)v ON true
+ CROSS JOIN LATERAL jsonb_array_elements(v.snapshot->'item')i
+ WHERE d.jenis='pesanan' AND v.status='disetujui' AND v.pemasok_id=%s
+  AND v.snapshot->>'tujuan'='stok' AND i->'isian'->>'produk'=ANY(%s::text[])
+ ORDER BY i->'isian'->>'produk',v.tanggal DESC,v.waktu DESC'''
+LAST_DIRECT = '''SELECT DISTINCT ON(i.produk_id)
+  i.produk_id::text,i.satuan_input,trim_scale(round(i.nilai/(i.jumlah_input*100),2))::text,NULL::text,
+  NULL::text,p.nomor,p.tanggal,p.waktu
+ FROM lajur.pembelian_barang_stok p
+ JOIN lajur.item_pembelian_barang_stok i ON(i.perusahaan_id,i.dokumen_id)=(p.perusahaan_id,p.id)
+ WHERE p.jenis='masuk' AND p.pemasok_id=%s AND i.produk_id=ANY(%s::uuid[])
+  AND NOT EXISTS(SELECT FROM lajur.pembelian_barang_stok b
+   WHERE(b.perusahaan_id,b.asal_id)=(p.perusahaan_id,p.id) AND b.jenis='balik')
+ ORDER BY i.produk_id,p.tanggal DESC,p.waktu DESC'''
+
+
+def last_terms(conn, supplier, products, date=None):
+    """Latest agreed price, unit and PPN per product from one supplier.
+
+    A suggestion for an editable field: nothing is stored or posted, and the
+    writer still validates product, unit and tax on the document date.
+    """
+    if not supplier:
+        return {}
+    supplier = UUID(documents.ident(supplier, 'pemasok'))
+    products = list(dict.fromkeys(documents.ident(value, 'produk') for value in products))
+    if len(products)>documents.MAX_ITEMS:
+        raise Invalid('produk', 'Maksimal 40 produk.')
+    latest = {}
+    for query, keys in ((LAST_ORDER, products), (LAST_DIRECT, [UUID(x) for x in products])):
+        for row in conn.execute(query, (supplier, keys)).fetchall():
+            if row[2] and (row[0] not in latest or row[6:8]>latest[row[0]][6:8]):
+                latest[row[0]] = row
+    taxes = {}
+    tids = sorted({row[4] for row in latest.values() if row[4]})
+    if tids:
+        # The rate in force on the new date, never the version of the old order.
+        day = _day(date or hari_ini().isoformat())
+        projection, valid = _tax_query()
+        rows = conn.execute(projection+' WHERE'+valid+' AND p.id=ANY(%s::uuid[])', (day,day,[UUID(x) for x in tids])).fetchall()
+        taxes = {item['value']:item for item in _tax_items(rows)}
+    result = {}
+    for pid, unit, price, mode, tax, number, day, _ in latest.values():
+        taxed = mode in ('termasuk','belum_termasuk')
+        usable = mode=='tanpa_pajak' or taxed and tax in taxes
+        result[pid] = dict(unit=unit, price=price, mode=mode if usable else '',
+            tax=taxes[tax] if taxed and usable else None, number=number, date=tanggal_tampil(day))
+    return result
 
 
 def options(conn, values):

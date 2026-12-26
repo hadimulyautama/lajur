@@ -321,6 +321,10 @@ export interface components {
             received: components["schemas"]["Quantity"];
             recognized: components["schemas"]["Quantity"];
             remaining: components["schemas"]["Quantity"];
+            /** @description Harga Pesanan per satuan pesanan; belum merupakan biaya terverifikasi. */
+            order_price_minor: components["schemas"]["Minor"] | null;
+            /** @enum {string|null} */
+            tax_mode: "belum_ditetapkan" | "tanpa_pajak" | "belum_termasuk" | "termasuk" | null;
         };
         Order: {
             summary: components["schemas"]["OrderSummary"];

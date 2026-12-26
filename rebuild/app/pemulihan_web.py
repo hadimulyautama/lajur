@@ -3,6 +3,7 @@ from html import escape
 import re
 from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
 from fastapi.responses import HTMLResponse
+from .pwa import HEAD
 
 HEADERS={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'}
 
@@ -25,7 +26,7 @@ def wants_html(request):
 
 def page(title,message,actions,*,status=200,headers=None):
     return HTMLResponse('<!doctype html><html lang="id"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Lajur</title>'
+        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Lajur</title>'+HEAD+
         '<style>*{box-sizing:border-box}body{margin:0;background:#f4f6f2;color:#183a2e;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}'
         'header{max-width:1080px;margin:auto;padding:26px 22px;font-size:23px;font-weight:750}'
         'main{max-width:620px;margin:7vh auto;padding:0 20px 50px}.card{background:#fff;border:1px solid #dce6de;border-radius:20px;padding:32px}'
@@ -57,7 +58,13 @@ def recovery(request,status,*,company_changed=False,headers=None):
             422:('Periksa isian formulir','Ada isian yang belum lengkap atau tidak sesuai. Buka kembali formulir dan periksa status dokumen sebelum mengirim ulang.')
         }.get(status,('Permintaan belum selesai','Periksa kembali status dokumen sebelum mencoba lagi.'))
         actions='<a class="primary" href="/draf">Buka daftar</a><a href="/login">Halaman masuk</a>'
-        if getattr(request,'scope',{}).get('path')=='/login':
+        path=str(getattr(request,'scope',{}).get('path',''))
+        goods=re.fullmatch(r'(/pembelian/dokumen/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/(?:ubah|duplikat|pesan|aksi/[a-z]+)',path)
+        if goods and request.method=='GET':
+            actions='<a class="primary" href="'+goods[1]+'">Buka dokumen</a><a href="/pembelian">Buka Pembelian</a>'
+        elif path.startswith('/pembelian/'):
+            actions='<a class="primary" href="/pembelian">Buka Pembelian</a>'
+        if path=='/login':
             actions='<a class="primary" href="/login">Buka formulir masuk</a>'
     return page(title,message,actions,status=status,headers=headers)
 

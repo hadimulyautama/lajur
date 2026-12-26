@@ -9,8 +9,10 @@ from uuid import UUID,uuid4
 import re
 from psycopg.types.json import Jsonb
 from . import pembelian_dokumen as documents
+from . import purchase_form_defaults225 as account_defaults,purchase_defaults224 as default_errors
 from .isian_tanggal import parse as parse_day
 from .jurnal import nilai_minor
+from .tampilan_tanggal import hari_ini
 
 BASE='/pembelian-aset'
 DETAIL=BASE+'/dokumen/'
@@ -97,6 +99,22 @@ def listing(conn,stage,*,q='',status='semua',page=1,size=20):
     return dict(items=[dict(zip(names,row))for row in rows[:size]],more=len(rows)>size)
 
 
+def payment_status(balance):
+    """The bill list's own reading of one balance; no new calculation."""
+    if not balance['akui_aktif']:return ''
+    return STAGE_STATUSES['tagihan']['lunas'if int(balance['utang'])==0 else'sebagian'if int(balance['bayar'])+int(balance['alokasi'])>0 else'belum_dibayar']
+
+
+def source_names(conn,record):
+    """Names of the accounts and assets a booked bill already points at. Read only."""
+    snapshots=[x[8]for x in record['events']if x[1]=='akui'];units=[u for s in snapshots for u in s.get('basis_unit',[])]
+    codes={str(x[k])for s in snapshots for k,rows in(('akun_aset',s.get('data',{}).get('item',[])),('akun_aset',s.get('basis_unit',[])),('akun_pajak',s.get('item_pajak',[])))for x in rows if x.get(k)}
+    names=dict(conn.execute('SELECT kode,nama FROM lajur.rekening WHERE kode=ANY(%s)',(sorted(codes),)).fetchall())if codes else{}
+    assets={str(r[0]):r[1:]for r in conn.execute('''SELECT i.unit_id,a.id,a.nomor,a.nama FROM lajur.identitas_unit_pembelian65 i
+     JOIN lajur.aset_register a ON(a.perusahaan_id,a.id)=(i.perusahaan_id,i.aset_id)WHERE i.dokumen_id=%s AND i.unit_id=ANY(%s::uuid[])''',(record['id'],[str(u['unit'])for u in units])).fetchall()}if units else{}
+    return dict(akun=names,aset=assets)
+
+
 def accounts(conn):
     from .kas_bank import KELOMPOK
     rows=conn.execute(KELOMPOK+'''SELECT r.kode,r.nama,r.kategori,r.saldo_normal,r.kode IN(SELECT kode FROM kas),
@@ -115,8 +133,7 @@ def accounts(conn):
 
 def duplicate_values(record):
     raw=deepcopy(record['snapshot']['isian'])
-    from datetime import date
-    raw.update(tanggal=date.today().isoformat(),berlaku_sampai='',nomor_pemasok='')
+    raw.update(tanggal=hari_ini().isoformat(),berlaku_sampai='',nomor_pemasok='')
     for row in raw['item']:row['id']=str(uuid4())
     return raw
 
@@ -173,6 +190,7 @@ def finance_data(values,action):
 
 
 def preview(conn,ident,values,action,payload):
+    account_defaults.validate_asset_preview(conn,values['company'],action,payload,document=ident)
     check_tax_gate(conn,payload)
     return conn.execute("SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex')FROM(SELECT lajur.pratinjau_keuangan_pembelian65(%s,%s,%s,%s,%s)s)x",(ident,UUID(values['event']),action,Jsonb(payload),UUID(values['asal'])if values['asal']else None)).fetchone()
 
@@ -228,7 +246,7 @@ def resolve_fingerprint(conn,ident,actor,values,action,payload,*,refresh=False):
     try:
         # The savepoint must roll back a failed SQL preview before reading a receipt.
         with conn.transaction():snapshot,fingerprint=preview(conn,ident,values,action,payload)
-    except psycopg.Error:
+    except(psycopg.Error,default_errors.DefaultAccountError):
         known=known_fingerprint(conn,ident,actor,values,action,payload)
         if known is None:raise
         return None,known

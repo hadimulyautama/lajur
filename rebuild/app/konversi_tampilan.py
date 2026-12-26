@@ -23,7 +23,7 @@ POLICY_CONSEQUENCE='Saldo saat aktivasi menjadi saldo biaya peralihan finansial,
 
 def header(tab='konversi'):
     links=[('pengaturan',domain.SETTINGS,'Pengaturan Metode Biaya')]
-    return STYLE+'<div class="inventory">'+halaman('Halaman Konversi',links,tab)+'</div>'
+    return STYLE+'<div class="inventory">'+halaman('Halaman Konversi',links,tab,show_title=False)+'</div>'
 
 
 def method_label(value):return {'FIFO':'FIFO','AVERAGE':'Rata-rata bergerak'}.get(value,value)
@@ -147,7 +147,7 @@ def settings_editor(ident,values,*,loading=False,error='',snap=None,current=None
 
 def detail(row):
     s=row['snapshot'];journal=row.get('jurnal')
-    return '<div class="inventory conversion"><section class="panel"><h2>'+text(row['nomor'])+'</h2><dl><dt>Tanggal</dt><dd>'+text(tanggal_tampil(row['tanggal']))+'</dd><dt>Formula</dt><dd>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+' · versi '+text(s['formula']['revisi'])+'</dd><dt>Gudang</dt><dd>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'</dd><dt>Referensi</dt><dd>'+text(row['referensi'] or '—')+'</dd></dl><p><a href="'+BASE+'/'+text(row['id'])+'/sumber">Telusuri biaya bahan</a></p>'+impact(s,posted=True,conversion_id=row['id'])+('<p><a href="/jurnal/'+str(journal)+'">Buka jurnal</a></p>' if journal else '<p>Tidak ada jurnal karena nilai bersih antar akun nol.</p>')+'<p><a href="/persediaan/kartu-stok">Buka Kartu Stok</a></p><p>Dicatat '+text(waktu_tampil(row['waktu']))+'. Sumber biaya dan versi formula dipertahankan. Ubah/Hapus konversi belum tersedia pada tahap ini.</p></section></div>'
+    return '<div class="inventory conversion"><section class="panel"><h2>'+text(row['nomor'])+'</h2><dl><dt>Tanggal</dt><dd>'+text(tanggal_tampil(row['tanggal']))+'</dd><dt>Formula</dt><dd>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+' · versi '+text(s['formula']['revisi'])+'</dd><dt>Gudang</dt><dd>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'</dd><dt>Referensi</dt><dd>'+text(row['referensi'] or '—')+'</dd></dl><p><a href="'+BASE+'/'+text(row['id'])+'/sumber">Telusuri biaya bahan</a></p>'+impact(s,posted=True,conversion_id=row['id'])+('<p><a href="/jurnal/'+str(journal)+'">Buka jurnal</a></p>' if journal else '<p>Tidak ada jurnal karena nilai bersih antar akun nol.</p>')+'<p>Dicatat '+text(waktu_tampil(row['waktu']))+'. Sumber biaya dan versi formula dipertahankan. Ubah/Hapus konversi belum tersedia pada tahap ini.</p></section></div>'
 
 
 def blocked_submission(values,options,recipe,error):

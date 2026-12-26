@@ -45,7 +45,12 @@ dto!(Preview {fingerprint:String,amount_minor:String,advance_before_minor:String
 dto!(Summary {document_id:Id,event_id:Id,revision:u32,number:String,kind:Kind,status:Status,date:String,amount_minor:String,remaining_minor:String,reference:String,order_id:Id,order_number:String,invoice_id:Option<Id>,invoice_number:Option<String>,detail_path:String});
 dto!(Actions {update:Availability,delete:Availability});
 dto!(Detail {summary:Summary,command:Command,actions:Actions});
-dto!(Order {source:SourceRef,number:String,supplier:Choice,date:String,advance_remaining_minor:String,payable_remaining_minor:String,detail_path:String});
+dto!(PurchaseDefaults {company_id:Id,revision:u32,advance_account:Choice,payable_account:Choice});
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+#[cfg_attr(feature="channel",serde(rename_all="snake_case"))]
+pub enum DefaultIssue {SetupRequired,Invalid}
+dto!(Order {source:SourceRef,number:String,supplier:Choice,date:String,advance_remaining_minor:String,payable_remaining_minor:String,detail_path:String,purchase_defaults:Option<PurchaseDefaults>,purchase_defaults_issue:Option<DefaultIssue>});
 dto!(History {event_id:Id,revision:u32,action:Action,recorded_at:String,actor_label:String,reason:String,journal_ids:Vec<Id>});
 dto!(Invoice {document_id:Id,event_id:Id,revision:u32,number:String,date:String,order_id:Id,order_version_id:Id,order_revision:u32,supplier_id:Id,gross_minor:String,paid_minor:String,allocated_minor:String,remaining_minor:String,allocation_history:String,payment_history:String,payable_account:String});
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]

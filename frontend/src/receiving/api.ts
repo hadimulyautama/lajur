@@ -59,3 +59,5 @@ export function returnPath(value:unknown,fallback='/'){
  try{const u=new URL(value,'https://return.invalid');if(u.origin==='https://return.invalid'&&['/','/orders'].includes(u.pathname)&&[...u.searchParams.keys()].every(x=>['q','page','per_page'].includes(x)))return u.pathname+u.search;}catch{/* invalid state */}
  return fallback;
 }
+/** Quantities as people here write them; the API keeps a point. */
+export const amount=(value:string)=>value.replace('.',',');

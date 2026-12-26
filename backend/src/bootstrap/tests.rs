@@ -217,3 +217,52 @@ async fn sales_return_http_rejects_client_money_and_actor_without_database_use()
         value.as_object_mut().unwrap().remove(key);
     }
 }
+
+#[tokio::test]
+async fn purchase_documents_route_is_signed_read_only_and_fails_closed() {
+    let app = application();
+    let path = "/api/v1/purchasing/documents?kind=penawaran&status=semua&per_page=20";
+    app.get(path).await.assert_status(403);
+    let reply = app.get(path).header("authorization", signed("GET", path, b"")).await;
+    reply.assert_status(503);
+    assert!(reply.json()["message"].as_str().unwrap().starts_with("Daftar Penawaran"));
+    for expenses in ["documents?status=belum", "schedules?status=aktif", "prepaid", "payees"] {
+        let path = format!("/api/v1/expenses/{expenses}");
+        app.get(&path).await.assert_status(403);
+        let reply = app.get(&path).header("authorization", signed("GET", &path, b"")).await;
+        reply.assert_status(503);
+        assert!(reply.json()["message"].as_str().unwrap().starts_with("Daftar Biaya"));
+    }
+    for cash in ["accounts", "movements?q=kas"] {
+        let path = format!("/api/v1/cash-bank/{cash}");
+        app.get(&path).await.assert_status(403);
+        let reply = app.get(&path).header("authorization", signed("GET", &path, b"")).await;
+        reply.assert_status(503);
+        assert!(reply.json()["message"].as_str().unwrap().starts_with("Data Kas & Bank"));
+    }
+    let register = "/api/v1/assets/register?status=siap";
+    app.get(register).await.assert_status(403);
+    let reply = app.get(register).header("authorization", signed("GET", register, b"")).await;
+    reply.assert_status(503);
+    assert!(reply.json()["message"].as_str().unwrap().starts_with("Daftar Aset Tetap"));
+    let sales = "/api/v1/sales/documents?stage=barang&status=lunas";
+    app.get(sales).await.assert_status(403);
+    let reply = app.get(sales).header("authorization", signed("GET", sales, b"")).await;
+    reply.assert_status(503);
+    assert!(reply.json()["message"].as_str().unwrap().starts_with("Daftar Penjualan"));
+    let payments = "/api/v1/purchasing/documents/payments?id=11111111-1111-4111-8111-111111111111";
+    app.get(payments).await.assert_status(403);
+    let reply = app.get(payments).header("authorization", signed("GET", payments, b"")).await;
+    reply.assert_status(503);
+    assert!(reply.json()["message"].as_str().unwrap().starts_with("Ringkasan pembayaran"));
+    let assets = "/api/v1/purchasing/documents/assets?stage=tagihan&status=lunas";
+    app.get(assets).await.assert_status(403);
+    let reply = app.get(assets).header("authorization", signed("GET", assets, b"")).await;
+    reply.assert_status(503);
+    assert!(reply.json()["message"].as_str().unwrap().starts_with("Daftar Pembelian Aset"));
+    for query in ["kind=pembelian", "kind=penawaran&per_page=15", "kind=penawaran&company_id=x"] {
+        let path = format!("/api/v1/purchasing/documents?{query}");
+        let reply = app.get(&path).header("authorization", signed("GET", &path, b"")).await;
+        reply.assert_status(422);
+    }
+}

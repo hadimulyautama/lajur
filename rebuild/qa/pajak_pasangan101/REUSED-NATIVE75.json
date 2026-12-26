@@ -1,0 +1,145 @@
+{
+  "scope": "native bridge calibration, not a hosted seal",
+  "status": "VERIFIED_PPN75_STARTUP_SYSTEM_RUST_RESTORE_DELTA",
+  "checks": [
+    {
+      "name": "atomic75 installer initial",
+      "status": "PASS"
+    },
+    {
+      "name": "atomic75 installer idempotent replay",
+      "status": "PASS"
+    },
+    {
+      "name": "async worker validates same frozen75 seal",
+      "status": "PASS"
+    },
+    {
+      "name": "correct canonical join distinguishes input and output tax",
+      "status": "PASS"
+    },
+    {
+      "name": "tenantB sees no paired metadata of A",
+      "status": "PASS"
+    },
+    {
+      "name": "no new pair write privilege for lajur_pilot_identity",
+      "status": "PASS"
+    },
+    {
+      "name": "no new pair write privilege for lajur_sistem_319d2043608e4a1b8f35fe090f5b555b",
+      "status": "PASS"
+    },
+    {
+      "name": "no new pair write privilege for lajur_sistem_5b2310af2e434f2f9a872ace698d3c08",
+      "status": "PASS"
+    },
+    {
+      "name": "pair configuration leaves all canonical facts unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "released enable path reads real paired metadata without fixture mode",
+      "status": "PASS"
+    },
+    {
+      "name": "native unsigned request rejected on successor75",
+      "status": "PASS"
+    },
+    {
+      "name": "native actual Rust reads successor for lajur_pilot_a",
+      "status": "PASS"
+    },
+    {
+      "name": "native actual Rust reads successor for lajur_pilot_b",
+      "status": "PASS"
+    },
+    {
+      "name": "System genuinely posts with creator inactive under75",
+      "status": "PASS"
+    },
+    {
+      "name": "one genuine prepaid success and balanced canonical journal",
+      "status": "PASS"
+    },
+    {
+      "name": "System retry cannot post twice",
+      "status": "PASS"
+    },
+    {
+      "name": "compatible rollback keeps schema and System gate healthy",
+      "status": "PASS"
+    },
+    {
+      "name": "restored final75 System seal matches without binding edits",
+      "status": "PASS"
+    },
+    {
+      "name": "restored canonical facts exactly match pre-backup",
+      "status": "PASS"
+    },
+    {
+      "name": "native unsigned request rejected on successor75",
+      "status": "PASS"
+    },
+    {
+      "name": "restored native Rust reader survives compatible rollback",
+      "status": "PASS"
+    }
+  ],
+  "full_ci": false,
+  "beta_writes": false,
+  "fixture_tls_profile": {
+    "distinct_ca_and_server_leaf": true,
+    "leaf_ca": false,
+    "hostname_verified": true,
+    "tls_verification_disabled": false,
+    "production_changed": false,
+    "cause_reference": 48945829809
+  },
+  "head": "38d1e4d0feecee63dbe7c964af490475e4bc6c61",
+  "source": {
+    "version": "0075_ppn_pasangan",
+    "contract_sha256": "8c13fc2bf552e9daf54c79d2bd7653fe604ea1a73db35cfcd1c03f3043686442",
+    "rendered_sha256": "eaefa3bd623b76640e86bd5dce574635cb5e62817e27f77897b63a99bd780871",
+    "convention": "ppn-template-sha256-v1",
+    "registry_body_md5": "53b0829694e3c6af85f6e033916a14c6"
+  },
+  "atomic_installer_sha256": "04fafe45b12b86edf57c9c4f08219d1daa4aa21e3b587b3e126eb93428a68141",
+  "reused": {
+    "run": 48979292780,
+    "whole_run": "FAILED",
+    "passed_identical_subset": 14,
+    "old_13_marker_calibration_checks_rerun": false,
+    "canonical_atomic_replay_rerun": false,
+    "native_startup_passed_subset": 2,
+    "native_startup_run": 48980183154
+  },
+  "scope_correction": "Global registry checks belong to official identity preflight; never grant or directly invoke them as a System company role. The actual runner tests System dispatch below.",
+  "native_responses": [
+    {
+      "role": "lajur_pilot_a",
+      "status": 200,
+      "code": null,
+      "message": null,
+      "has_snapshot": true
+    },
+    {
+      "role": "lajur_pilot_b",
+      "status": 200,
+      "code": null,
+      "message": null,
+      "has_snapshot": true
+    }
+  ],
+  "restore": {
+    "dump_sha256": "b9868ae7874f0e4f3b671837ce16d52f2d9953b6788d4452b978b81f058cb94b",
+    "separate_database_same_cluster": true,
+    "cross_cluster_oid_rebind_proven": false
+  },
+  "cleanup": {
+    "owned_service_removed": true,
+    "private_tls_removed": true,
+    "no_beta_connection": true
+  }
+}

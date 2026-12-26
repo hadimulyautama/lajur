@@ -17,7 +17,7 @@ class Reads:
  def execute(self,query,params=None):
   q=str(query)
   if not q.lstrip().upper().startswith(('SELECT','WITH')):raise AssertionError('Fixture permits reads only')
-  if q.startswith('SELECT c.nama,u.email'):return Cursor([('Perusahaan Contoh','operator@contoh.invalid')])
+  if q.startswith('SELECT c.nama,u.email'):return Cursor([('Perusahaan Contoh','operator@contoh.invalid',1)])
   if q.startswith('SELECT count(*) FROM lajur.keanggotaan'):return Cursor([(1,)])
   if 'FROM lajur.faktur_barang_stok ORDER BY'in q:return Cursor(self.goods)
   if 'FROM lajur.penghapusan_faktur_jasa h'in q:return Cursor([(HIST,'FJ-2026-0003',datetime.datetime(2026,12,5,5,tzinfo=datetime.timezone.utc),'Salah pencatatan contoh')])
@@ -53,6 +53,7 @@ def generate(repo,out):
  assert (repo/'rebuild/app/web.py').is_file(),'--repo must be a Lajur checkout'
  sys.path.insert(0,str(repo/'rebuild'))
  from app import web,db,faktur_jasa_web as service,faktur_jasa,penjualan_barang_web as goodsweb,penjualan_barang_tampilan as goodsview,penjualan_barang_read as goodsread,penjualan_barang_gate as goodsgate
+ from app import report_catalog_web,pembelian_navigasi67 as purchase_nav
  from app import faktur_koreksi,faktur_koreksi_gate,faktur_hapus_gate,faktur_hapus_web as deleted,penerimaan_koreksi_web as receipts
  import psycopg
  flags={name for f in(repo/'rebuild/app').glob('*.py')for name in __import__('re').findall(r'LAJUR_[A-Z_]+_ENABLED',f.read_text())}
@@ -77,6 +78,22 @@ def generate(repo,out):
   for target,value in [(db.__name__+'.identitas',lambda:conn),(web.__name__+'._principal',lambda *a,**k:conn),(web.__name__+'._session',lambda *a:ACTIVE),(service.__name__+'.session',lambda *a:ACTIVE),(goodsweb.__name__+'.session_for',lambda *a:ACTIVE),(goodsweb.__name__+'.available',lambda *a:True),(goodsgate.__name__+'.installed',lambda *a:True),(goodsgate.__name__+'.ready',lambda *a:True),(faktur_koreksi_gate.__name__+'.relation',lambda *a:'lajur.faktur_jasa'),(faktur_hapus_gate.__name__+'.installed',lambda *a:False),(faktur_koreksi.__name__+'.history',lambda *a:[]),(receipts.__name__+'.history',lambda *a:'<p>Belum ada penerimaan aktif.</p>'),('psycopg.connect',blocked)]:
    stack.enter_context(patch(target,value))
   async def build():
+   request('/laporan')
+   items=[dict(id=i,title=t,category=c,description=d,href=h)for i,t,c,d,h,f in report_catalog_web.DESCRIPTORS if i=='piutang']
+   await put('report-catalog',web._page('Laporan',report_catalog_web.content(ACTIVE,items,'','Semua'),ACTIVE),'/laporan')
+
+   # Presentation-only purchasing delta; actual registry, no data reader/writer.
+   with patch.dict(os.environ,{'LAJUR_ASET_TETAP_ENABLED':'1','LAJUR_POSTING_ENABLED':'1','LAJUR_RECEIVING_ENABLED':'1','LAJUR_PURCHASING69_ENABLED':'1','LAJUR_SUPPLIER_MONEY71_ENABLED':'1'}):
+    request('/pembelian/penyelesaian/tagihan')
+    await put('purchase-operational',web._page('Pembelian',purchase_nav.nav('tagihan')+'<section class="panel"><h2>Tagihan sintetis</h2></section>',ACTIVE),'/pembelian/penyelesaian/tagihan')
+    outputs['purchase-operational']['expected_purchase_stages']=list(purchase_nav.destinations())
+    request('/pembelian/utang')
+    await put('supplier-debt-report',web._page('Utang Pemasok',purchase_nav.nav('utang')+'<section class="panel"><p>Ringkasan sintetis; bukan bukti perhitungan laporan.</p></section>',ACTIVE),'/pembelian/utang')
+    request('/laporan?q=utang&kategori=Pembelian')
+    supplier_items=[dict(id=i,title=t,category=c,description=d,href=h)for i,t,c,d,h,f in report_catalog_web.DESCRIPTORS if i=='utang']
+    assert len(supplier_items)==1 and supplier_items[0]['href']=='/pembelian/utang'
+    await put('report-purchase-filtered',web._page('Laporan',report_catalog_web.content(ACTIVE,supplier_items,'utang','Pembelian'),ACTIVE),'/laporan?q=utang&kategori=Pembelian')
+
    await put('service-list',service.daftar(request('/penjualan')),'/penjualan')
    await put('goods-list',goodsweb.listing(request('/penjualan/barang')),'/penjualan/barang')
    with patch.object(faktur_hapus_gate,'installed',return_value=True),patch.object(faktur_hapus_gate,'ready',return_value=True):

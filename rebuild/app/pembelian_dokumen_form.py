@@ -1,8 +1,8 @@
 """Bounded form envelope for new supplier goods; no persistence side effects."""
 import re,json
-from datetime import date
 from uuid import uuid4
 from . import pembelian_dokumen as domain
+from .tampilan_tanggal import hari_ini
 CONTROL=frozenset(('csrf','company','permintaan','event','revisi','jenis','aksi','alasan'))
 HEADER=domain.HEADER-{'item'}
 
@@ -14,7 +14,7 @@ def blank_item():
 
 def initial(company,csrf,kind='penawaran',record=None):
     if kind not in tuple(domain.BASES):raise domain.Invalid('jenis','Jenis dokumen tidak tersedia.')
-    raw=record['snapshot']['isian']if record else dict(pemasok='',tanggal=date.today().isoformat(),berlaku_sampai='',nomor_pemasok='',termin='',referensi='',pesan='',item=[blank_item()])
+    raw=record['snapshot']['isian']if record else dict(pemasok='',tanggal=hari_ini().isoformat(),berlaku_sampai='',nomor_pemasok='',termin='',referensi='',pesan='',item=[blank_item()])
     return dict(csrf=csrf,company=str(company),permintaan=str(uuid4()),event=str(uuid4()),
                 revisi=str(record['revisi']if record else 0),jenis=kind,aksi='simpan',alasan='',raw=raw)
 

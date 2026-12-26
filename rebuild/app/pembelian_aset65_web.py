@@ -1,13 +1,16 @@
 """One asset-purchasing workspace using the shared procurement entry points."""
 from copy import deepcopy
-from datetime import date
 from decimal import Decimal
 from uuid import UUID,uuid4
 import psycopg
 from fastapi import APIRouter,Depends,HTTPException,Request
 from fastapi.responses import RedirectResponse,JSONResponse
+from .biaya_dimuka_penanggung import labels
 from . import web,aset_gate62 as gate,aset_startup65 as spec,aset_startup66 as tax_spec,aset_ui_web as ui
 from . import pembelian_aset65 as domain,pembelian_aset65_ui as view
+from . import purchase_form_defaults225 as account_defaults,purchase_defaults224 as default_errors
+from . import purchasing_lifecycle226 as lifecycle,frontend_assets
+import os
 from . import pembelian_dokumen as documents,pembelian_dokumen_form as form,pembelian_dokumen_ui as editor
 from urllib.parse import parse_qsl
 from starlette.datastructures import FormData
@@ -15,6 +18,7 @@ from .list_paging import size,page as list_page,controls
 from .isian_tanggal import parse as parse_day
 from .jurnal import JurnalTidakValid
 from psycopg.types.json import Jsonb
+from .tampilan_tanggal import hari_ini
 
 router=APIRouter()
 
@@ -68,23 +72,66 @@ def response(body,active,code=200):
 
 def redirected(ident,stage='tagihan'):return RedirectResponse(domain.DETAIL+str(ident)+'?tab='+stage,303)
 
+def receipt77_available():
+    # Both gates matter: the legacy asset feature can outlive the React bundle.
+    return os.environ.get('LAJUR_PURCHASING69_ENABLED')=='1'and bool(frontend_assets.purchasing_markup())
 
-def commercial_form(request,active,ident,values,record,*,error='',field='',uncertain=False,code=200,notice=''):
-    suppliers=dict(items=[],more=False)
-    if not uncertain:
+
+def receipt77_eligible(c,record):
+    if not receipt77_available():return False
+    # The mapping table is intentionally not SELECT-granted to app actors.
+    # Its canonical read-only classifier exposes only this scoped version's bool.
+    try:
+        with c.transaction():
+            row=c.execute('SELECT lajur.serah_terima_aset_baru77(%s,%s)',(record['id'],record['versi'])).fetchone()
+    except psycopg.Error:
+        return False  # Missing reader, stale version or unavailable read: legacy detail remains usable.
+    if row is None or type(row[0])is not bool:return False
+    record['receipt_improvement']=not row[0]
+    return row[0]
+
+
+def receipt_success_path(ident,*,eligible=False):
+    if eligible and receipt77_available():return '/pembelian/penyelesaian/baru/asset_receipt/'+str(ident)
+    return domain.DETAIL+str(ident)+'?tab=penerimaan'
+
+
+
+def commercial_form(request,active,ident,values,record,*,error='',field='',uncertain=False,code=200,notice='',suppliers=None,copied=None):
+    if suppliers is None and not uncertain:
         with web._principal(active,read_snapshot=True)as c:
             verify(c);suppliers=ui.lookup_choices(c,'pemasok',selected=values['raw']['pemasok'])
-    elif values['raw']['pemasok']:suppliers['items']=[dict(value=values['raw']['pemasok'],label='Pemasok semula — periksa hasil permintaan')]
-    stage='penawaran'if values['jenis']=='penawaran'else'pemesanan'
-    return response(view.nav(stage,ident if record else None)+('<p class="asset-note">'+view.h(notice)+'</p>'if notice else'')+editor.editor(ident,values,suppliers,record,error=error,field=field,uncertain=uncertain),active,code)
+    elif suppliers is None:
+        suppliers=dict(items=[],more=False)
+        if values['raw']['pemasok']:suppliers['items']=[dict(value=values['raw']['pemasok'],label='Pemasok semula — periksa hasil permintaan')]
+    stage=lifecycle.commercial_stage(values['jenis'])
+    pending=lifecycle.direct_asset_pending_notice()if values['jenis']=='pembelian'and record is None else''
+    from .header_navigasi import page_context
+    # Redrawing an unsaved form must not invent a detail for its future UUID.
+    context=domain.DETAIL+str(ident)+'/ubah'if record else domain.DETAIL+str(copied)+'/duplikat'if copied else domain.BASE+'/baru'
+    with page_context(context,'tab='+stage):return response(view.nav(stage,ident if record else None)+pending+('<p class="asset-note">'+view.h(notice)+'</p>'if notice else'')+editor.editor(ident,values,suppliers,record,error=error,field=field,uncertain=uncertain),active,code)
+
+
+def _listing_actions(tab):
+    # Each tab starts only its own document; a receipt starts from its order.
+    start={'penawaran':('penawaran','Tambah Penawaran'),'pemesanan':('pesanan','Tambah Pemesanan'),'tagihan':('pembelian','Pembelian Langsung')}.get(tab)
+    body='<div class="purchase-actions">'+view.link(domain.BASE+'/baru?jenis='+start[0],start[1])+'</div>'if start else''
+    older={'penawaran':('/penawaran-aset','Penawaran terdahulu'),'tagihan':(domain.BASE+'/riwayat','Pembelian Aset terdahulu')}.get(tab)
+    if older:body+='<details><summary>Riwayat dokumen sebelum pembaruan</summary><p>Dokumen lama tetap tercatat pada sumber asal; tidak disalin atau dihitung dua kali.</p>'+view.link(*older,secondary=True)+'</details>'
+    return body
 
 
 @router.get(domain.BASE)
-def listing(request:Request,tab:str='penawaran',q:str='',status:str='semua'):
+def listing(request:Request,tab:str='penawaran',q:str='',status:str='semua',native:str=''):
     active=active_session(request)
     if tab not in dict(domain.STAGES):raise HTTPException(422,'Tahap Pembelian tidak tersedia.')
+    if native!='1':
+        from .purchase_documents_web import shell
+        page=shell(tab,active,asset=True)
+        if page is not None:return page
+    # Without the compiled workspace, or on request, the native list still works.
     number=list_page();count=size();headers=('Nomor','Pemasok','Tanggal','Nilai Tagihan / dokumen'if tab=='tagihan'else'Nilai dokumen','Status')
-    fixed=view.STYLE+'<div class="purchase-workflow">'+view.nav(tab)+'<div class="purchase-actions">'+view.link(domain.BASE+'/baru?jenis=penawaran','Tambah Penawaran')+view.link(domain.BASE+'/baru?jenis=pembelian','Pembelian Langsung',secondary=True)+view.link(domain.BASE+'/baru?jenis=pesanan','Pemesanan Langsung',secondary=True)+'</div><details><summary>Riwayat dokumen sebelum pembaruan</summary><p>Dokumen lama tetap tercatat pada sumber asal; tidak disalin atau dihitung dua kali.</p>'+view.link(domain.BASE+'/riwayat','Pembelian Aset terdahulu',secondary=True)+view.link('/penawaran-aset','Penawaran terdahulu',secondary=True)+'</details><form method="get">'+view.hidden('tab',tab)+'<label>Cari nomor, pemasok atau barang<input name="q"maxlength="160"value="'+view.h(q)+'"></label><label>Status<select name="status">'+''.join('<option value="'+view.h(k)+'"'+(' selected'if k==status else'')+'>'+view.h(v)+'</option>'for k,v in [('semua','Semua status'),*domain.STAGE_STATUSES[tab].items()])+'</select></label><button>Terapkan</button></form></div>'
+    fixed=view.STYLE+'<div class="purchase-workflow">'+view.nav(tab)+_listing_actions(tab)+'<form method="get">'+view.hidden('tab',tab)+'<label>Cari nomor, pemasok atau barang<input name="q"maxlength="160"value="'+view.h(q)+'"></label><label>Status<select name="status">'+''.join('<option value="'+view.h(k)+'"'+(' selected'if k==status else'')+'>'+view.h(v)+'</option>'for k,v in [('semua','Semua status'),*domain.STAGE_STATUSES[tab].items()])+'</select></label><button>Terapkan</button></form></div>'
     def load():
         with web._principal(active,read_snapshot=True)as c:
             verify(c);data=domain.listing(c,tab,q=q,status=status,page=number,size=count)
@@ -120,11 +167,13 @@ def detail(request:Request,ident:UUID,tab:str='tagihan'):
     with web._principal(active,read_snapshot=True)as c:
         verify(c)
         source=c.execute('SELECT d.jenis,s.pesanan_id FROM lajur.dokumen_pembelian65 d LEFT JOIN lajur.asal_pesanan_pembelian65 s ON(s.perusahaan_id,s.penawaran_id)=(d.perusahaan_id,d.id)WHERE d.id=%s AND '+documents.ASSET_PURPOSE,(ident,)).fetchone()
-    if source is None:raise HTTPException(404,'Dokumen Pembelian Aset tidak ditemukan.')
-    if tab!='penawaran'and source[1]:return redirected(source[1],tab)
+        if source is None:raise HTTPException(404,'Dokumen Pembelian Aset tidak ditemukan.')
+        if tab!='penawaran'and source[1]:return redirected(source[1],tab)
+        record=read_record(c,ident);ppn_ready=domain.tax_ready(c);receipt77_ready=receipt77_eligible(c,record)
+        if tab=='tagihan':record['sumber']=domain.source_names(c,record)
     def load():
-        with web._principal(active,read_snapshot=True)as c:verify(c);record=read_record(c,ident);ppn_ready=domain.tax_ready(c)
-        return '<div class="purchase-workflow">'+view.detail(record,tab,writable=gate.writable(),ppn_ready=ppn_ready,include_nav=False)+'</div>'
+        record['nama_pelaku']=labels(active[1],{row[3]for row in record['versions']})
+        return '<div class="purchase-workflow">'+view.detail(record,tab,writable=gate.writable(),ppn_ready=ppn_ready,include_nav=False,receipt77_ready=receipt77_ready)+'</div>'
     fixed=view.STYLE+'<div class="purchase-workflow">'+view.nav(tab,ident)+'</div>'
     return web._stream_page('Pembelian Aset',active,request,load,'<p role="status">Memuat dokumen…</p>',fixed=fixed)
 
@@ -132,17 +181,21 @@ def detail(request:Request,ident:UUID,tab:str='tagihan'):
 @router.get(domain.DETAIL+'{ident}/ubah')
 def edit(request:Request,ident:UUID):
     active=active_session(request)
-    with web._principal(active,read_snapshot=True)as c:verify(c);record=read_record(c,ident)
-    values=form.initial(active[1],request.cookies.get('lajur_csrf',''),record['jenis'],record=record)
-    return commercial_form(request,active,ident,values,record)
+    with web._principal(active,read_snapshot=True)as c:
+        verify(c);record=read_record(c,ident)
+        values=form.initial(active[1],request.cookies.get('lajur_csrf',''),record['jenis'],record=record)
+        suppliers=ui.lookup_choices(c,'pemasok',selected=values['raw']['pemasok'])
+    return commercial_form(request,active,ident,values,record,suppliers=suppliers)
 
 
 @router.get(domain.DETAIL+'{ident}/duplikat')
 def duplicate(request:Request,ident:UUID):
     active=active_session(request)
-    with web._principal(active,read_snapshot=True)as c:verify(c);record=read_record(c,ident)
-    values=form.initial(active[1],request.cookies.get('lajur_csrf',''),record['jenis']);values['raw']=domain.duplicate_values(record)
-    return commercial_form(request,active,uuid4(),values,None,notice='Dokumen baru dari '+record['nomor']+'. Nomor baru diberikan saat Simpan; pembayaran dan jurnal sumber tidak disalin. Dokumen asal tetap utuh.')
+    with web._principal(active,read_snapshot=True)as c:
+        verify(c);record=read_record(c,ident)
+        values=form.initial(active[1],request.cookies.get('lajur_csrf',''),record['jenis']);values['raw']=domain.duplicate_values(record)
+        suppliers=ui.lookup_choices(c,'pemasok',selected=values['raw']['pemasok'])
+    return commercial_form(request,active,uuid4(),values,None,suppliers=suppliers,copied=ident,notice='Dokumen baru dari '+record['nomor']+'. Nomor baru diberikan saat Simpan; pembayaran dan jurnal sumber tidak disalin. Dokumen asal tetap utuh.')
 
 
 @router.post(domain.BASE+'/{ident}/simpan')
@@ -162,38 +215,49 @@ def save_document(request:Request,ident:UUID,data=Depends(submitted_form)):
     except psycopg.Error as exc:
         uncertain=isinstance(exc,psycopg.OperationalError)
         return commercial_form(request,active,ident,values,record,error='Hasil belum pasti; periksa permintaan yang sama.'if uncertain else'Dokumen ditahan; periksa versi, pemasok dan isian. Tidak ada perubahan sebagian.',uncertain=uncertain,code=503 if uncertain else 409)
-    return redirected(ident,'penawaran'if values['jenis']=='penawaran'else'pemesanan')
+    return redirected(ident,lifecycle.commercial_stage(values['jenis']))
 
 
 def financial_values(request,active,record,action,source=''):
     values=dict(csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),event=str(uuid4()),asal=source,fingerprint='',items=[])
     values.update({k:''for k in domain.FINANCE_FIELDS[action]})
-    if 'tanggal'in values:values['tanggal']=ui.day(date.today())
+    if 'tanggal'in values:values['tanggal']=ui.day(hari_ini())
     if action=='akui':
-        values['konfirmasi_ppn']='';values['tanggal_tagihan']=ui.day(date.today());values['penerimaan']=record['receipt']['id']if record['receipt']else''
+        values['konfirmasi_ppn']='';values['tanggal_tagihan']=ui.day(hari_ini());values['penerimaan']=record['receipt']['id']if record['receipt']else''
         values['items']=[dict(id=x['id'],harga=x['harga'],akun_aset='',mode_pajak='tanpa_pajak',pajak_id='',kredit_ppn='')for x in record['snapshot']['isian']['item']]
     return values
 
 
-def finance_form(request,active,record,action,values,*,error='',snapshot=None,uncertain=False,code=200):
+def finance_options(c,record,action,values,*,initial=False):
+    """Read form options on the same verified snapshot as its source document."""
+    options=domain.accounts(c);options['ppn_ready']=domain.tax_ready(c);options['taxes']=domain.tax_choices(c)if options['ppn_ready']else dict(items=[],more=False)
+    options['dp_sumber']=domain.dp_choices(c,record['id'],selected=values.get('dp_sumber',''))if action=='alokasi'else dict(items=[],more=False,page=1)
+    if action=='balik'and values.get('asal'):
+        try:record['reversal_source']=domain.reversal_source(c,record['id'],UUID(values['asal']))
+        except(documents.Invalid,ValueError):pass
+    return account_defaults.asset_options(c,action,values,options,initial=initial,document=record['id'])
+
+
+def finance_form(request,active,record,action,values,*,error='',snapshot=None,uncertain=False,code=200,options=None):
     if uncertain:
         options={key:[]for key in('aset','dp','utang','kas')};options['ppn_ready']=any(x.get('mode_pajak','tanpa_pajak')!='tanpa_pajak'for x in values.get('items',[]));options['taxes']=dict(items=[],more=False);options['dp_sumber']=dict(items=[dict(value=values['dp_sumber'],label='Sumber DP semula')]if values.get('dp_sumber')else[],more=False,page=1)
-    else:
+    elif options is None:
         with web._principal(active,read_snapshot=True)as c:
-            verify(c);options=domain.accounts(c);options['ppn_ready']=domain.tax_ready(c);options['taxes']=domain.tax_choices(c)if options['ppn_ready']else dict(items=[],more=False)
-            options['dp_sumber']=domain.dp_choices(c,record['id'],selected=values.get('dp_sumber',''))if action=='alokasi'else dict(items=[],more=False,page=1)
-            if action=='balik'and values.get('asal'):
-                try:record['reversal_source']=domain.reversal_source(c,record['id'],UUID(values['asal']))
-                except(documents.Invalid,ValueError):pass
+            verify(c);options=finance_options(c,record,action,values)
+    if options.get('defaults_error')and not uncertain:
+        if not error:error=options['defaults_error']
+        if code==200:code=options['defaults_status']
     return response(view.finance_form(record,action,values,options,error=error,snapshot=snapshot,uncertain=uncertain),active,code)
-
 
 @router.get(domain.DETAIL+'{ident}/keuangan/{action}')
 def financial_form(request:Request,ident:UUID,action:str,asal:str=''):
     active=active_session(request)
     if action not in domain.FINANCE_FIELDS:raise HTTPException(404,'Tindakan tidak tersedia.')
-    with web._principal(active,read_snapshot=True)as c:verify(c);record=read_record(c,ident)
-    return finance_form(request,active,record,action,financial_values(request,active,record,action,asal))
+    with web._principal(active,read_snapshot=True)as c:
+        verify(c);record=read_record(c,ident)
+        values=financial_values(request,active,record,action,asal)
+        options=finance_options(c,record,action,values,initial=True)
+    return finance_form(request,active,record,action,values,options=options)
 
 
 @router.post(domain.DETAIL+'{ident}/keuangan/{action}')
@@ -222,6 +286,7 @@ def save_finance(request:Request,ident:UUID,action:str,data=Depends(submitted_fo
                 return finance_form(request,active,record,action,values,snapshot=snap)
             snap,values['fingerprint']=domain.resolve_fingerprint(c,ident,active[0],values,action,payload)
             domain.store(c,ident,values,action,payload)
+    except default_errors.DefaultAccountError as exc:return finance_form(request,active,record,action,values,error=str(exc),snapshot=snap,code=exc.status)
     except(documents.Invalid,ValueError,JurnalTidakValid)as exc:return finance_form(request,active,record,action,values,error=str(exc),snapshot=snap,code=422)
     except psycopg.Error as exc:
         uncertain=isinstance(exc,psycopg.OperationalError)
@@ -259,8 +324,8 @@ def receipt_values(request,active,record):
             if len(items)+count>200:raise HTTPException(422,'Rincian melebihi 200 unit. Penerimaan ini belum didukung; jumlah tidak diubah otomatis.')
             items.extend(dict(id=str(uuid4()),item=row['id'],jumlah='1'if quantity==quantity.to_integral_value()and 1<=quantity<=200 else'',serial='',lokasi='')for _ in range(count))
     return dict(csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),event=str(uuid4()),asal='',fingerprint='',
-      tindakan_penerimaan='ubah'if receipt and receipt['status']=='diterima'else'catat',revisi_dokumen=str(record['revisi']),revisi_penerimaan=str(receipt['revisi']if receipt else 0),tanggal=ui.day(receipt['tanggal']if receipt else date.today()),
-      tanggal_penguasaan=ui.day(receipt['tanggal_penguasaan']if receipt else date.today()),nomor_bukti=receipt['nomor_bukti']if receipt else'',referensi=receipt['referensi']if receipt else'',
+      tindakan_penerimaan='ubah'if receipt and receipt['status']=='diterima'else'catat',revisi_dokumen=str(record['revisi']),revisi_penerimaan=str(receipt['revisi']if receipt else 0),tanggal=ui.day(receipt['tanggal']if receipt else hari_ini()),
+      tanggal_penguasaan=ui.day(receipt['tanggal_penguasaan']if receipt else hari_ini()),nomor_bukti=receipt['nomor_bukti']if receipt else'',referensi=receipt['referensi']if receipt else'',
       penguasaan='',items=items)
 
 
@@ -294,12 +359,12 @@ def save_receipt(request:Request,ident:UUID,data=Depends(submitted_form)):
             values['aksi']='simpan'
             return response(view.receipt_form(record,values),active)
         payload=domain.receipt_data(values)
-        with web._principal(active)as c:verify(c);domain.receipt_store(c,ident,record,values,payload)
+        with web._principal(active)as c:verify(c);domain.receipt_store(c,ident,record,values,payload);receipt77_ready=receipt77_eligible(c,record)
     except(documents.Invalid,ValueError)as exc:return response(view.receipt_form(record,values,error=str(exc)),active,422)
     except psycopg.Error as exc:
         uncertain=isinstance(exc,psycopg.OperationalError)
         return response(view.receipt_form(record,values,error='Hasil belum pasti; periksa permintaan yang sama.'if uncertain else'Penerimaan ditahan. Periksa versi dokumen, tanggal, bukti dan jumlah unit. Isian tetap.',uncertain=uncertain),active,503 if uncertain else 409)
-    return redirected(ident,'penerimaan')
+    return RedirectResponse(receipt_success_path(ident,eligible=receipt77_ready),303)
 
 
 
@@ -312,7 +377,7 @@ def receipt_delete_response(request,active,record,values=None,*,error='',uncerta
     if uncertain:body+=ui.recovery(domain.BASE+'/status/'+v['permintaan'])
     body+=ui.form_open(domain.DETAIL+str(record['id'])+'/penerimaan/hapus',uncertain)
     for key in domain.CONTROL+('tindakan_penerimaan','revisi_dokumen','revisi_penerimaan'):body+=view.hidden(key,v.get(key,''))
-    body+='<fieldset'+(' disabled'if uncertain else'')+'>'+view.field('alasan','Alasan penghapusan',v['alasan'],limit=240)+'</fieldset><div class="purchase-actions"><button>'+('Kirim ulang permintaan yang sama'if uncertain else'Hapus Penerimaan')+'</button>'+view.link(domain.DETAIL+str(record['id'])+'?tab=penerimaan','Batal',secondary=True)+'</div>'
+    body+='<fieldset'+(' disabled'if uncertain else'')+'>'+view.field('alasan','Alasan penghapusan',v['alasan'],limit=240)+'</fieldset><div class="purchase-actions"><button>'+('Kirim ulang permintaan yang sama'if uncertain else'Hapus Penerimaan')+'</button>'+view.cancel(domain.DETAIL+str(record['id'])+'?tab=penerimaan')+'</div>'
     if uncertain:body+=view.hidden('alasan',v['alasan'])
     return response(body+'</form></section>',active,code)
 
@@ -342,13 +407,13 @@ def delete_receipt(request:Request,ident:UUID,data=Depends(submitted_form)):
 
 
 def order_response(request,active,record,values=None,*,error='',uncertain=False,code=200):
-    v=dict(values)if values is not None else dict(csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),event=str(uuid4()),pesanan=str(uuid4()),sumber=str(record['versi']),tanggal=ui.day(date.today()),referensi='')
+    v=dict(values)if values is not None else dict(csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),event=str(uuid4()),pesanan=str(uuid4()),sumber=str(record['versi']),tanggal=ui.day(hari_ini()),referensi='')
     body=view.nav('pemesanan',record['id'])+'<section class="panel"><h2>Pemesanan dari '+view.h(record['nomor'])+'</h2>'+view.goods(record)+'<p>'+view.h(documents.CONVERSION_LIMIT)+'</p>'
     if error:body+='<p role="alert">'+view.h(error)+'</p>'
     if uncertain:body+=ui.recovery(domain.BASE+'/status/'+v['permintaan'])
     body+=ui.form_open(domain.DETAIL+str(record['id'])+'/pesan',uncertain)
     for key in('csrf','company','permintaan','event','pesanan','sumber'):body+=view.hidden(key,v[key])
-    body+='<fieldset'+(' disabled'if uncertain else'')+'>'+view.field('tanggal','Tanggal Pemesanan',v['tanggal'],attrs='placeholder="DD-MM-YYYY"')+view.field('referensi','Referensi (opsional)',v['referensi'],required=False)+'</fieldset><div class="purchase-actions"><button>'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan Pemesanan')+'</button>'+view.link(domain.DETAIL+str(record['id'])+'?tab=penawaran','Batal',secondary=True)+'</div>'
+    body+='<fieldset'+(' disabled'if uncertain else'')+'>'+view.field('tanggal','Tanggal Pemesanan',v['tanggal'],attrs='placeholder="DD-MM-YYYY"')+view.field('referensi','Referensi (opsional)',v['referensi'],required=False)+'</fieldset><div class="purchase-actions"><button>'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan Pemesanan')+'</button>'+view.cancel(domain.DETAIL+str(record['id'])+'?tab=penawaran')+'</div>'
     if uncertain:
         for key in('tanggal','referensi'):body+=view.hidden(key,v[key])
     return response(body+'</form></section>',active,code)
@@ -387,7 +452,7 @@ def action_response(request,active,record,action,values=None,*,error='',uncertai
     if uncertain:body+=ui.recovery(domain.BASE+'/status/'+v['permintaan'])
     body+=ui.form_open(domain.DETAIL+str(record['id'])+'/tindakan/'+action,uncertain)
     for key in('csrf','company','permintaan','event','revisi'):body+=view.hidden(key,v[key])
-    body+='<fieldset'+(' disabled'if uncertain else'')+'>'+view.field('alasan','Alasan / catatan',v['alasan'],required=action!='setujui',limit=500)+'</fieldset><div class="purchase-actions"><button>'+('Kirim ulang permintaan yang sama'if uncertain else view.h(action.capitalize()))+'</button>'+view.link(domain.DETAIL+str(record['id'])+'?tab='+('penawaran'if record['jenis']=='penawaran'else'pemesanan'),'Batal',secondary=True)+'</div>'
+    body+='<fieldset'+(' disabled'if uncertain else'')+'>'+view.field('alasan','Alasan / catatan',v['alasan'],required=action!='setujui',limit=500)+'</fieldset><div class="purchase-actions"><button>'+('Kirim ulang permintaan yang sama'if uncertain else view.h(action.capitalize()))+'</button>'+view.cancel(domain.DETAIL+str(record['id'])+'?tab='+('penawaran'if record['jenis']=='penawaran'else'pemesanan'))+'</div>'
     if uncertain:body+=view.hidden('alasan',v['alasan'])
     return response(body+'</form></section>',active,code)
 
@@ -427,8 +492,10 @@ def preview_finance(request:Request,ident:UUID,action:str,data=Depends(submitted
     try:
         values=domain.finance_envelope(data,action)
         payload=domain.finance_data(values,action)
-        with web._principal(active,read_snapshot=True)as c:verify(c);snapshot,fp=domain.preview(c,ident,values,action,payload)
+        with web._principal(active,read_snapshot=True)as c:verify(c);snapshot,fp=domain.resolve_fingerprint(c,ident,active[0],values,action,payload,refresh=True)
+        if snapshot is None:return JSONResponse(dict(error='Permintaan ini sudah tercatat. Periksa detail Pembelian; tidak ada pencatatan baru.'),409,headers={'Cache-Control':'no-store'})
         return JSONResponse(dict(snapshot=snapshot,fingerprint=fp),headers={'Cache-Control':'no-store'})
+    except default_errors.DefaultAccountError as exc:return JSONResponse(dict(error=str(exc),code=exc.code),exc.status,headers={'Cache-Control':'no-store'})
     except(documents.Invalid,ValueError,JurnalTidakValid):return JSONResponse(dict(error='Periksa tanggal, nominal dan kelengkapan isian.'),422,headers={'Cache-Control':'no-store'})
     except psycopg.Error:return JSONResponse(dict(error='Dampak belum tersedia. Periksa sumber, saldo, akun dan periode.'),409,headers={'Cache-Control':'no-store'})
 

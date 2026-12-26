@@ -60,8 +60,9 @@ class PreviewBoundary(TestCase):
             (False,False,None)):
             with self.subTest(preview=preview_mode,read=read_mode):
                 conn=Mock();conn.execute.return_value.fetchone.return_value=ACTIVE[:2]
-                with patch.object(web.db,'identitas',return_value=identity),patch.object(web.db,'perusahaan',return_value=conn) as opener:
-                    self.assertIs(web._principal(ACTIVE,read_snapshot=read_mode,preview_snapshot=preview_mode),conn)
+                with patch.object(web.identity_stream116,'lease',return_value=identity),patch.object(web.db,'perusahaan',return_value=conn) as opener:
+                    result=web._principal(ACTIVE,read_snapshot=read_mode,preview_snapshot=preview_mode)
+                    self.assertIs(result.connection if read_mode else result,conn)
                 opener.assert_called_once_with('lajur_pilot_a')
                 calls=conn.execute.call_args_list
                 if first: self.assertEqual(calls[0],call(first))

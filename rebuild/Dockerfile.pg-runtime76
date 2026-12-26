@@ -1,0 +1,33 @@
+# Candidate76 image; original75 image/config remains reproducible and unchanged.
+FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf AS python_deps
+ENV PIP_NO_CACHE_DIR=1
+COPY rebuild/requirements.txt /requirements.txt
+RUN pip install --no-cache-dir -r /requirements.txt
+FROM python_deps AS approved75
+COPY rebuild/tools/ /src/rebuild/tools/
+COPY rebuild/app/ /src/rebuild/app/
+COPY rebuild/migrations/ /src/rebuild/migrations/
+COPY backend/migrations/ /src/backend/migrations/
+COPY docs/qa/direct_return74/PIN-INTEGRATED74-FINAL.json /src/docs/qa/direct_return74/PIN-INTEGRATED74-FINAL.json
+COPY docs/qa/paket-pemasok-lot71/LOT72-PINS-SEALED.json /src/docs/qa/paket-pemasok-lot71/LOT72-PINS-SEALED.json
+COPY docs/qa/payment_correction73/PIN-SEALED.json /src/docs/qa/payment_correction73/PIN-SEALED.json
+RUN cd /src && PYTHONPATH=/src/rebuild:/src/rebuild/tools python -B rebuild/tools/build_startup75_artifact.py --out /approved75
+# Compiler inputs only. No QA seed/database/runtime fixture enters final image.
+COPY rebuild/contracts/next110_source_reference.json /src/rebuild/contracts/next110_source_reference.json
+COPY rebuild/qa/next108/ASSET-SOURCE-PIN.json /src/rebuild/qa/next108/ASSET-SOURCE-PIN.json
+COPY rebuild/qa/aset_tetap/adjustment108/native/ /src/rebuild/qa/aset_tetap/adjustment108/native/
+COPY backend/src/persistence/dao/closing_preview.sql /src/backend/src/persistence/dao/closing_preview.sql
+RUN cd /src && PYTHONPATH=/src/rebuild:/src/rebuild/tools python -B rebuild/tools/next110_ap_bundle.py --out /approved76 \
+ && echo '9f5d68776b70e919ea81e1b7768fe833ff7199ba7823884ceb20efdb2bb02c02  /approved76/manifest.json' | sha256sum -c - \
+ && echo '42d1043fa39698e26617510be370a468ef731d6740f53eac65e2e619899dbf5c  /approved76/approved76.psql' | sha256sum -c -
+
+FROM --platform=linux/amd64 postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
+COPY --from=python_deps /usr/local/ /usr/local/
+COPY rebuild/app/ /app/app/
+COPY rebuild/migrations/ /app/migrations/
+COPY rebuild/tools/maintenance_core.py /app/app/migration_ownership_core.py
+COPY --from=approved75 /approved75/ /app/approved75/
+COPY --from=approved75 /approved76/ /app/approved76/
+COPY rebuild/pg-start76.sh /usr/local/bin/lajur-pg-start
+RUN chmod 755 /usr/local/bin/lajur-pg-start && sh -n /usr/local/bin/lajur-pg-start
+ENTRYPOINT ["/usr/local/bin/lajur-pg-start"]

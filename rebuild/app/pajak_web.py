@@ -10,9 +10,10 @@ from fastapi.responses import RedirectResponse
 from starlette.datastructures import FormData
 
 from . import pajak, web, pajak_tampilan as view
+from . import pajak_pasangan as pair, pajak_pasangan_tampilan as pair_view
 from . import daftar_transaksi_mobile as mobile
 from .produk_web import master_table
-from .produk_web import field, navigate, select, table, text
+from .produk_web import field, navigate, select, table, text, _browser_form
 
 
 def require_enabled():
@@ -132,20 +133,26 @@ def daftar(request: Request, q: str = '', arah: str = '', status: str = 'aktif',
 
     def load():
         with web._principal(session, read_snapshot=True) as conn:
+            paired = pair.family(conn) if pair.ready(conn) else None
+            exclude = "NOT EXISTS(SELECT FROM lajur.pajak_pasangan x WHERE x.perusahaan_id=p.perusahaan_id AND p.id IN(x.beli_id,x.jual_id)) AND " if paired else ""
             records = conn.execute("""SELECT p.id,p.kode,p.nama,p.arah,p.aktif,v.mulai,v.perlakuan,v.metode,v.tarif,v.pembilang,v.penyebut,v.akun,v.sampai,coalesce(r.nama,'')
                 FROM lajur.pajak p JOIN LATERAL (
                     SELECT mulai,perlakuan,metode,tarif,pembilang,penyebut,akun,sampai FROM lajur.versi_pajak v
                     WHERE (v.perusahaan_id,v.pajak_id)=(p.perusahaan_id,p.id) ORDER BY mulai DESC LIMIT 1
                 ) v ON true
                 LEFT JOIN lajur.rekening r ON (r.perusahaan_id,r.kode)=(p.perusahaan_id,v.akun)
-                WHERE (%s='semua' OR p.aktif=%s) AND (%s='' OR p.arah=%s)
+                WHERE """ + exclude + """(%s='semua' OR p.aktif=%s) AND (%s='' OR p.arah=%s)
                   AND (strpos(lower(p.kode),lower(%s))>0 OR strpos(lower(p.nama),lower(%s))>0)
                 ORDER BY lower(p.nama),p.id LIMIT %s OFFSET %s""",
                 (status, status == 'aktif', arah, arah, q, q, list_size() + 1, list_offset(page))).fetchall()
-        return listing(q, arah, status, page, records)
+        legacy = listing(q, arah, status, page, records)
+        if not paired:return legacy
+        active = paired['beli_aktif'] and paired['jual_aktif']
+        shown = (status=='semua' or active==(status=='aktif')) and (not q or q.casefold() in (paired['nama']+' '+paired['kode']).casefold())
+        return (pair_view.card(paired) if shown else '')+'<details><summary>Aturan lain dan pengaturan lanjutan</summary>'+legacy+'</details>'
 
     return web._stream_page('Katalog PPN', session, request, load, listing(q, arah, status, page),
-                            fixed=filters(q, arah, status))
+                            fixed=filters(q, arah, status), keep_scaffold_on_error=True)
 
 
 def account_choices(conn, direction=''):
@@ -218,9 +225,67 @@ def version_editor(session, csrf, ident, version_id, revision, values, *, accoun
               '<a href="/pajak">Batal</a></div></form></div>'+view.SCRIPT)
 
 
+async def paired_browser_form(request: Request):
+    return await _browser_form(request, 24)
+
+
+def paired_page(request, session, values=None, *, error='', status=200):
+    with web._principal(session, read_snapshot=True) as conn:
+        if not pair.ready(conn):raise HTTPException(503, 'PPN standar belum terpasang. Gunakan pengaturan lanjutan yang tersedia.')
+        model=pair.family(conn);accounts=pair.account_choices(conn)
+    values=values or pair_view.initial(model)
+    content=pair_view.form(session,request.cookies.get('lajur_csrf',''),values,model=model,accounts=accounts,error=error)
+    response=web._page('PPN standar',content,session);response.status_code=status;return response
+
+
+def paired_stream(request,session,*,show_history=False):
+    from . import pajak_pasangan_startup as contract
+    if not contract.fixture_enabled():raise HTTPException(503,'PPN standar belum diaktifkan pada kontrak rilis ini.')
+    csrf=request.cookies.get('lajur_csrf','')
+    def load():
+        with web._principal(session,read_snapshot=True)as conn:
+            if not pair.ready(conn):raise HTTPException(503,'PPN standar belum terpasang.')
+            model=pair.family(conn);accounts=pair.account_choices(conn)
+        return (pair_view.history(model,session,csrf)if show_history and model else'')+pair_view.form(session,csrf,pair_view.initial(model),model=model,accounts=accounts)
+    # The same field structure exists before any account/catalogue query.
+    scaffold=pair_view.form(session,csrf,pair_view.initial(),loading=True)
+    return web._stream_page('PPN standar',session,request,load,scaffold)
+
+
+@router.get('/pajak/standar')
+def paired_detail(request: Request):
+    return paired_stream(request,session_for(request),show_history=True)
+
+
+@router.post('/pajak/{ident}/pasangan')
+def paired_save(request: Request,ident: UUID,data=Depends(paired_browser_form)):
+    session=authorize(request,data)
+    values={key:data.get(key,'') for key in pair.FIELDS};values.update(id=str(ident),revisi=data.get('revisi',''))
+    try:
+        params=pair.command(ident,data)
+        with web._principal(session)as conn:
+            if not pair.ready(conn):raise HTTPException(503,'PPN standar belum terpasang.')
+            pair.save(conn,params)
+    except pajak.IsianTidakValid as exc:return paired_page(request,session,values,error=str(exc),status=422)
+    except psycopg.errors.InsufficientPrivilege:raise HTTPException(403,'Akses ditolak.')from None
+    except (psycopg.errors.UniqueViolation,psycopg.errors.TooManyRows,psycopg.errors.ExclusionViolation):
+        return paired_page(request,session,values,error='Identitas, revisi, atau masa berlaku berubah. Periksa pengaturan terbaru; tidak ada pasangan tersimpan sebagian.',status=409)
+    except (psycopg.errors.InvalidParameterValue,psycopg.errors.CheckViolation,psycopg.errors.ForeignKeyViolation,psycopg.errors.NoDataFound):
+        return paired_page(request,session,values,error='Periksa akun aktif perusahaan, rujukan dan masa berlaku kedua arah. Tidak ada perubahan sebagian.',status=422)
+    except psycopg.OperationalError:
+        # Keep the submitted IDs and values; an unknown acknowledgement is not rollback.
+        accounts=dict(beli=[(values['akun_masukan'],'Pilihan terkirim; diverifikasi ulang saat Simpan')],jual=[(values['akun_keluaran'],'Pilihan terkirim; diverifikasi ulang saat Simpan')])
+        body=pair_view.form(session,request.cookies.get('lajur_csrf',''),values,accounts=accounts,error='Hasil Simpan belum pasti. Kirim ulang isian dan identitas yang sama; jangan membuat pasangan baru.')
+        response=web._page('Periksa Simpan PPN standar',body,session);response.status_code=503;return response
+    return RedirectResponse('/pajak/standar',status_code=303)
+
+
 @router.get('/pajak/baru')
 def baru(request: Request):
     session = session_for(request)
+    from . import pajak_pasangan_startup as contract
+    if request.query_params.get('lanjutan')!='1'and contract.fixture_enabled():
+        return paired_stream(request,session)
     csrf = request.cookies.get('lajur_csrf', '')
     ident, version_id = uuid4(), uuid4()
     args = session, csrf, ident, version_id, 0, {}
@@ -271,6 +336,10 @@ def history(session, csrf, ident, revision, values, active, page, rows=None):
 @router.get('/pajak/{ident}')
 def detail(request: Request, ident: UUID, page: int = 1):
     session = session_for(request)
+    from . import pajak_pasangan_startup as contract
+    if contract.fixture_enabled():
+        with web._principal(session,read_snapshot=True)as conn:
+            if pair.ready(conn) and pair.linked(conn,ident):return RedirectResponse('/pajak/standar',status_code=303)
     if not 1 <= page <= 100000:
         raise HTTPException(422, 'Halaman tidak valid.')
     csrf = request.cookies.get('lajur_csrf', '')
@@ -323,6 +392,8 @@ def retained_form(session, data, ident, version_id, revision, values, message, s
 @router.post('/pajak/{ident}/versi')
 def tambah_versi(request: Request, ident: UUID, data=Depends(browser_form)):
     session = authorize(request, data)
+    with web._principal(session,read_snapshot=True)as conn:
+        if pair.ready(conn) and pair.linked(conn,ident):raise HTTPException(409,'Gunakan satu Simpan pada pengaturan PPN standar agar kedua arah tetap sinkron.')
     revision = revision_from(data)
     try:
         version_id = UUID(data.get('versi_id', ''))
@@ -358,7 +429,10 @@ def ubah_status(request: Request, ident: UUID, data=Depends(browser_form)):
         raise HTTPException(422, 'Status aturan tidak valid.')
     try:
         with web._principal(session) as conn:
-            conn.execute('SELECT lajur.status_pajak(%s,%s,%s)', (ident, revision, data['aktif'] == '1'))
+            paired=pair.family(conn)if pair.ready(conn)and pair.linked(conn,ident)else None
+            ids=(paired['beli_id'],paired['jual_id'])if paired else(ident,)
+            if paired and not paired['synchronized']:raise psycopg.errors.TooManyRows('Pair revision changed')
+            for root in ids:conn.execute('SELECT lajur.status_pajak(%s,%s,%s)', (root, revision, data['aktif'] == '1'))
     except psycopg.errors.NoDataFound:
         raise HTTPException(404, 'Aturan tidak tersedia.') from None
     except (psycopg.errors.InvalidParameterValue, psycopg.errors.TooManyRows) as exc:

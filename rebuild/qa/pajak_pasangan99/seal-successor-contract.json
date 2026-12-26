@@ -1,0 +1,37 @@
+{
+  "status": "PRIVATE_SUCCESSOR_DESIGN_NOT_SEALED",
+  "base_commit": "a5a0a8aa99dfa8fa9d10b0a9c28534124decdee2",
+  "review": "01a269ce-5e65-7556-baf9-6f81b5f4d755",
+  "migration_number": null,
+  "registry_marker": null,
+  "hosted_enabled": false,
+  "schema_payload_sha256": "7e454498852583e8429c052f7eccbd07b3df622e6d8e6e94c2f68ce40bf2b0c5",
+  "old_registry74_sha": "71f8d9ca93e8342b93edfa37a6495a0daa0c8c4342048846c54d7e67d58db206",
+  "system_query_sha256": "8d9fd00593e006f10ac1b71a6304401e895d2d052f5bb3d26f92698c3bc4658f",
+  "system_before": "1c04cca64b7d23489f222731cf4ac2ff02f3ad4b3ec37d71c9bd789d9d07b436",
+  "system_draft_after": "61bb9c076ddd924f53b2c4fe0e95e640a7d6858353344dc4d7241913197060fe",
+  "draft_checks": 71,
+  "required_handoff_from_integrator": [
+    "reserved successor number and closed ordered migration map on chosen integration SHA",
+    "official System41 schema0074 synthetic fixture/provisioning receipt using the unchanged administrative guard",
+    "approved seal composition/source-hash convention for new registry plus legacy74 bridge without circular dependency",
+    "trusted native browser gate outside rejected relay design"
+  ],
+  "release_blockers": [
+    "No successor registry DDL/marker or final seal exists",
+    "No official System41 runtime receipt",
+    "No Rust HTTP/database compatibility receipt on successor",
+    "No backup/restore and compatibility rollback receipt",
+    "Native browser final, baseline streaming disposition and representative benchmark unresolved"
+  ],
+  "forbidden": [
+    "constant success/hash bridge",
+    "startup weak mode",
+    "accepting observed metadata as expected at runtime",
+    "legacy login/role relaxation",
+    "raw SQL provisioning around official socket guard",
+    "unknown migration marker or broad count >=71",
+    "dropping paired versions/rewriting historical tax or journals",
+    "restore backup over newer production transactions"
+  ]
+}

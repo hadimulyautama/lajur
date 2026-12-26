@@ -43,12 +43,12 @@ class Presentation(unittest.TestCase):
     def test_totals_keep_inventory_vat_and_payable_separate(self):
         self.assertEqual(tax.totals(snapshot()),dict(persediaan=127200000,dasar=125000000,ppn=13200000,masukan=11000000,utang=138200000))
         html=tax.summary(snapshot())
-        for value in ('Rp 1.272.000','Rp 1.250.000','Rp 132.000','Rp 110.000','Rp 1.382.000'):self.assertIn(value,html)
+        for value in ('Rp1.272.000,00','Rp1.250.000,00','Rp132.000,00','Rp110.000,00','Rp1.382.000,00'):self.assertIn(value,html)
 
     def test_unit_named_dasar_is_not_a_money_field(self):
         html=ui.impact(snapshot())
         self.assertIn('100 kg',html);self.assertIn('10 pack',html)
-        self.assertIn('nilai persediaan Rp 1.272.000 dan utang Rp 1.382.000',html)
+        self.assertIn('nilai persediaan Rp1.272.000,00 dan utang Rp1.382.000,00',html)
         self.assertNotIn('persediaan dan utang sebesar',html)
 
     def test_legacy_snapshot_still_renders_without_inventing_tax(self):
@@ -64,8 +64,8 @@ class Presentation(unittest.TestCase):
     def test_historical_tax_values_not_recalculated(self):
         i=snapshot()['item'][1];i['data_pajak']['tarif']='99'
         html=tax.item_snapshot(i)
-        self.assertIn('PPN: Rp 22.000',html);self.assertIn('Nilai diisi: Rp 222.000',html)
-        self.assertIn('Neto: Rp 200.000',html);self.assertIn('tarif tersimpan 99%',html)
+        self.assertIn('PPN: Rp22.000,00',html);self.assertIn('Nilai diisi: Rp222.000,00',html)
+        self.assertIn('Neto: Rp200.000,00',html);self.assertIn('tarif tersimpan 99%',html)
         self.assertIn('01-01-2026',html)
 
     def test_stored_references_are_escaped(self):
@@ -97,7 +97,7 @@ class Presentation(unittest.TestCase):
             html=ui.editor(uuid4(),values,dict(ppn_siap=True,pajak=dict(items=[])),loading=True)
         self.assertIn('data-loading="1"',html);self.assertIn('fieldset disabled',html)
         self.assertIn('tanggal barang diterima dan tanggal faktur harus sama',html)
-        self.assertIn('Referensi / bukti PPN',html);self.assertNotIn('Rp 0',html)
+        self.assertIn('Referensi / bukti PPN',html);self.assertNotIn('Rp0,00',html)
 
     def test_uncertain_save_preserves_tax_controls_outside_disabled_fieldset(self):
         row=dict(produk='A',satuan='kg',jumlah='10',nilai='222000',mode_pajak='termasuk',pajak_id=str(uuid4()),kredit_ppn='persediaan')
@@ -111,9 +111,9 @@ class CorrectionAndConflict(unittest.TestCase):
     def test_same_payable_treatment_change_shows_all_three_deltas(self):
         root=correction_case();html=ui.impact(root,'ubah')
         expected={
-            'persediaan':('Sumber<strong>Rp 1.000.000','Pengganti<strong>Rp 1.110.000','Selisih +Rp 110.000'),
-            'masukan':('Sumber<strong>Rp 110.000','Pengganti<strong>Rp 0','Selisih −Rp 110.000'),
-            'utang':('Sumber<strong>Rp 1.110.000','Pengganti<strong>Rp 1.110.000','Selisih Rp 0 (tidak berubah)')}
+            'persediaan':('Sumber<strong>Rp1.000.000,00','Pengganti<strong>Rp1.110.000,00','Selisih +Rp110.000,00'),
+            'masukan':('Sumber<strong>Rp110.000,00','Pengganti<strong>Rp0,00','Selisih −Rp110.000,00'),
+            'utang':('Sumber<strong>Rp1.110.000,00','Pengganti<strong>Rp1.110.000,00','Selisih Rp0,00 (tidak berubah)')}
         for key,phrases in expected.items():
             section=re.search('<section data-correction-metric="'+key+'">(.*?)</section>',html).group(1)
             for phrase in phrases:self.assertIn(phrase,section)
@@ -123,7 +123,7 @@ class CorrectionAndConflict(unittest.TestCase):
         for s in(root['inverse'],root['pengganti']):
             s.pop('kontrak_ppn');s['item'][0].pop('data_pajak')
         self.assertEqual(tax.correction_summary(root['inverse'],root['pengganti']),'')
-        self.assertIn('Utang sumber Rp 1.110.000 → pengganti Rp 1.110.000',ui.impact(root,'ubah'))
+        self.assertIn('Utang sumber Rp1.110.000,00 → pengganti Rp1.110.000,00',ui.impact(root,'ubah'))
 
     def test_nowait_conflict_is_a_definite_no_write_409(self):
         code,message=ui.problem(psycopg.errors.LockNotAvailable('synthetic lock'))

@@ -1,3 +1,4 @@
+import {PageTitle} from '../components/PageTitle';
 import {useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import {QueryClient,QueryClientProvider,useQuery} from '@tanstack/react-query';
@@ -18,7 +19,7 @@ export function SalesReturnsBootstrap({companyHint,headingInShell=false}:{compan
   if(!validSession(value)||value.company_id!==captured.current)throw new Error('Akses atau perusahaan berubah. Buka kembali halaman pada perusahaan yang benar.');return value;
  }});
  const error=changed||!uuid(captured.current)?new Error('Perusahaan halaman berubah atau tidak sah. Buka kembali halaman.'):q.error;
- return <div className="receiving-app">{!headingInShell&&<header><h1>Retur Penjualan</h1></header>}{error?<section className="receiving-error" role="alert"><p>{error instanceof Error?error.message:'Akses belum dapat dimuat.'}</p>{!changed&&<button type="button" className="btn btn-outline-secondary" onClick={()=>void q.refetch()}>Coba lagi</button>}</section>:q.data?<SalesReturnsApplication session={q.data}/>:<p role="status">Memuat akses dan riwayat Retur…</p>}</div>;
+ return <div className="receiving-app">{!headingInShell&&<PageTitle>Retur Penjualan</PageTitle>}{error?<section className="receiving-error" role="alert"><p>{error instanceof Error?error.message:'Akses belum dapat dimuat.'}</p>{!changed&&<button type="button" className="btn btn-outline-secondary" onClick={()=>void q.refetch()}>Coba lagi</button>}</section>:q.data?<SalesReturnsApplication session={q.data}/>:<p role="status">Memuat akses dan riwayat Retur…</p>}</div>;
 }
 const node=document.getElementById('lajur-sales-returns');
 if(node){

@@ -1,0 +1,186 @@
+{
+  "after_sha256": "da132761b24382131b4a1dca22b9763e73cc8aea8e9c63e6360e77ce6f173f24",
+  "baseline75_and_successor76": {
+    "candidate": "c73b06fc7775fdfd6dadb28522bc133e23a0b8a4",
+    "job": 151147432502,
+    "result": {
+      "base_core_sha256": "6b62cd67f339a9b2463d57e7df4033cd540bdb78c97dc36b9b53fc95de486e04",
+      "beta_changed": false,
+      "checks": [
+        {
+          "name": "staff_A intact75 startup preserves original ready and System contract before successor install",
+          "status": "PASS"
+        },
+        {
+          "name": "staff_B intact75 startup preserves original ready and System contract before successor install",
+          "status": "PASS"
+        },
+        {
+          "name": "identity intact75 startup preserves original ready and System contract before successor install",
+          "status": "PASS"
+        },
+        {
+          "name": "frozen startup source and combined metadata query accept exact installed76",
+          "status": "PASS"
+        },
+        {
+          "name": "staff_A can validate combined startup and curated registry without raw registry or private RPC access",
+          "status": "PASS"
+        },
+        {
+          "name": "staff_B can validate combined startup and curated registry without raw registry or private RPC access",
+          "status": "PASS"
+        },
+        {
+          "name": "identity can validate combined startup and curated registry without raw registry or private RPC access",
+          "status": "PASS"
+        },
+        {
+          "name": "System_A can validate combined startup and curated registry without raw registry or private RPC access",
+          "status": "PASS"
+        },
+        {
+          "name": "System_B can validate combined startup and curated registry without raw registry or private RPC access",
+          "status": "PASS"
+        },
+        {
+          "name": "actual async staff preflight and System registry validate the same frozen successor",
+          "status": "PASS"
+        },
+        {
+          "name": "new startup and feature readers refuse wrong76 marker",
+          "status": "PASS"
+        },
+        {
+          "name": "restored marker revalidates source without changing canonical facts",
+          "status": "PASS"
+        },
+        {
+          "name": "all metadata-only principal checks preserve canonical records and System authority",
+          "status": "PASS"
+        },
+        {
+          "name": "all principal and asynchronous fixture connections released",
+          "status": "PASS"
+        }
+      ],
+      "full_ci": false,
+      "index_ready": true,
+      "limits": [
+        "Not mounted into existing startup selection or final immutable installer",
+        "Not Rust HTTP, normal-recovery-forward image or full Reports oracle"
+      ],
+      "module": "0076_laporan_periode_aset",
+      "reference_sha256": "77378a18806bc1331627507fea804e642d0f25b8ced85b2e4c128e91babb3d5f",
+      "registry_sha256": "c292fa0ece2dc0d593ad3df25fba728e57874787b2736984e554094a9fa2ae2a",
+      "registry_sql_sha256": "85973cdd8825be6f340db7a7aa9efff3c226ebaf28e554c6e4de0633a95709cb",
+      "release_ready": false,
+      "status": "VERIFIED_NATIVE_COMPILED_CANDIDATE_READINESS_NOT_MOUNTED_OR_RELEASED"
+    },
+    "run": 49135260021
+  },
+  "before_sha256": "a4e12925c1ddef2572cbe837142203053d9581a778473ea572f0faf083b37f45",
+  "beta_changed": false,
+  "canonical_writer_changed": false,
+  "changed_functions": [
+    "async_ready",
+    "expected_system_catalogue",
+    "feature_ready",
+    "ready"
+  ],
+  "disabled_no_query": {
+    "candidate": "0101c4d435e5f103f627cb4e2f737c689676d202",
+    "local_delta_checks": 6,
+    "official_targeted_units_job": 151141675857,
+    "official_targeted_units_status": "success",
+    "passed": true
+  },
+  "full_ci": false,
+  "installed76_consumers_worker": {
+    "candidate": "0101c4d435e5f103f627cb4e2f737c689676d202",
+    "job": 151141675908,
+    "result": {
+      "artifact": {
+        "manifest_sha256": "9a6f436b003f157093f65206e10a6dd56c694a32dd71017ba1b249c96b86aeaa",
+        "source_checks": 74,
+        "sql_sha256": "f0c1fedaa6599f5975a86e9b404427c10e30771015adad9aa14505018a8c841b",
+        "target_checks": 75
+      },
+      "beta_changed": false,
+      "checks": [
+        {
+          "name": "immutable candidate manifest and SQL match exact compiled operator pins",
+          "status": "PASS"
+        },
+        {
+          "name": "existing physical owner protocol installs combined76 once and verifies all source target and historical facts",
+          "status": "PASS"
+        },
+        {
+          "name": "same operation replay verifies target without invoking SQL again",
+          "status": "PASS"
+        },
+        {
+          "name": "two concurrent local operators safely hold or verify without SQL replay and release ownership",
+          "status": "PASS"
+        },
+        {
+          "name": "clean retry after competing operators verifies target without SQL",
+          "status": "PASS"
+        },
+        {
+          "name": "candidate startup validates state left by real psql installer",
+          "status": "PASS"
+        },
+        {
+          "name": "existing asset readiness and System catalogue consumers select verified76 through legacy75 bridge",
+          "status": "PASS"
+        },
+        {
+          "name": "tampered artifact rejected before any database operation",
+          "status": "PASS"
+        },
+        {
+          "name": "closed target registry and canonical facts remain intact after replay and negative cases",
+          "status": "PASS"
+        },
+        {
+          "name": "all owned installer and replay connections released",
+          "status": "PASS"
+        },
+        {
+          "name": "actual shared worker scans two company System roles with full identity preflight and no posting on empty due queue",
+          "status": "PASS"
+        }
+      ],
+      "full_ci": false,
+      "limits": [
+        "Not wired into real database startup or Railway activation",
+        "Not normal recovery forward images, RustHTTP or full Reports oracle"
+      ],
+      "operator_sha256": "4b0666947e786afe49add857b7ec9b09c86d1ecc0234dffb4425826bad3a3ad7",
+      "release_ready": false,
+      "status": "VERIFIED_NATIVE_IMMUTABLE_OPERATOR76_NOT_ACTIVATED",
+      "worker_scan": {
+        "committed": 0,
+        "conflicts": 0,
+        "eligible_roles": 2,
+        "errors": 0,
+        "failed": 0,
+        "health_errors": 0,
+        "health_updates": 2,
+        "metadata_ms": 1876.014,
+        "phase": "complete",
+        "scanned_roles": 2,
+        "selected": 0,
+        "timed_out": false
+      }
+    },
+    "run": 49133443814
+  },
+  "private_grants_added": false,
+  "scope": "Reuse only unchanged old business SQL, DDL, ACL, reader assertions under their original historical receipts plus this explicit startup delta; not full76 Reports/TLS/HTTP/rollback",
+  "source_path": "rebuild/app/pajak_pasangan_startup.py",
+  "status": "VERIFIED_STARTUP_SELECTOR_DELTA_NOT_NEW_BUSINESS_PROOF",
+  "version": 1
+}

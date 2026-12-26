@@ -1,16 +1,16 @@
 """Strict shipment transport: immutable order source and explicit handover."""
 from copy import deepcopy
-from datetime import date
 import re
 from uuid import uuid4
 from . import pengiriman as domain
+from .tampilan_tanggal import hari_ini
 CONTROL={'csrf','company','permintaan','revisi','order_revisi','pesanan','fingerprint','aksi'}
 HEADER=domain.FIELDS
 
 def initial(active,request,order,record=None,*,item=''):
     raw=deepcopy(record.get('snapshot',{}).get('isian',{}))if record else{}
     if not raw:
-        raw=dict(tanggal=date.today().isoformat(),jatuh_tempo='',gudang='',item=str(item or''),jumlah='',akun_belum_tagih='',akun_pendapatan='',referensi='',serah_terima='')
+        raw=dict(tanggal=hari_ini().isoformat(),jatuh_tempo='',gudang='',item=str(item or''),jumlah='',akun_belum_tagih='',akun_pendapatan='',referensi='',serah_terima='')
     return dict(csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),
         revisi=str(record['revisi']if record else 0),order_revisi=str(order['revisi']),pesanan=str(order['id']),
         fingerprint='',aksi='simpan',raw=raw)

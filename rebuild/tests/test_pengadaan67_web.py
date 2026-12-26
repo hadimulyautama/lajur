@@ -103,9 +103,20 @@ class ProcurementRoutes(unittest.TestCase):
         with patch.object(domain,'request_status',return_value=self.ident):response=route.status(self.request,uuid4())
         self.assertIn((domain.DETAIL+str(self.ident)).encode(),response.body);self.store.assert_not_called()
     def test_listing_provides_fixed_filter_and_skeleton_before_data_loader(self):
+        self.request.query_params=QueryParams('tab=penawaran&q=Gabah')
         with patch.object(route.web,'_stream_page',side_effect=lambda title,active,request,load,skeleton,**kw:dict(load=load,skeleton=skeleton,**kw)),patch.object(domain,'listing')as listing:
-            result=route.listing(self.request,tab='penawaran',q='Gabah');listing.assert_not_called()
+            result=route.listing(self.request,tab='penawaran',q='Gabah',native='1');listing.assert_not_called()
         self.assertIn('name="q"',result['fixed']);self.assertIn('Memuat daftar',result['skeleton']);self.assertEqual(self.contexts,[])
+    def test_root_without_selected_company_is_controlled_before_rendering(self):
+        choices=[dict(id='inventory',read=True,href='/pembelian?tab=penawaran',label='Barang Persediaan',description='Fixture')]
+        with patch.object(route.web,'_session',return_value=(self.active[0],None)),patch('app.purchase_entry221.options',return_value=choices):
+            with self.assertRaises(HTTPException)as exc:route.listing(self.request)
+        self.assertEqual(exc.exception.status_code,403);self.assertEqual(exc.exception.detail,'Perusahaan tidak tersedia.')
+        self.store.assert_not_called();self.assertEqual(self.contexts,[])
+    def test_root_opens_first_available_category_instead_of_cards(self):
+        for choices in([dict(id='inventory',read=True,href='/pembelian?tab=penawaran'),dict(id='fixed_asset',read=True,href='/pembelian-aset')],[dict(id='fixed_asset',read=True,href='/pembelian-aset')]):
+            with patch.object(route.web,'_session',return_value=(uuid4(),uuid4())),patch('app.purchase_entry221.options',return_value=choices):response=route.listing(self.request)
+            self.assertEqual(response.status_code,303);self.assertEqual(response.headers['location'],choices[0]['href'])
     def test_goods_scoped_missing_document_returns404(self):
         self.get.return_value=None
         with self.assertRaises(HTTPException)as exc:route.detail(self.request,self.ident)

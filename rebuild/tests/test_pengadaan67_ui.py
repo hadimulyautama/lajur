@@ -1,5 +1,5 @@
 """Pure rendering/ASGI-form contracts; no database, browser or posting."""
-import unittest,sys
+import unittest,sys,re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'tests')]
@@ -15,7 +15,7 @@ from app import pengadaan67 as domain,pengadaan67_ui as ui,pembelian_navigasi67 
 class Fields(HTMLParser):
     """Successful text/select fields, excluding disabled recovery copies/buttons."""
     def __init__(self,body):
-        super().__init__();self.disabled=[];self.values=[];self.selection=None;self.area=None;self.buttons=[];self.forms=[];self.feed(body)
+        super().__init__();self.disabled=[];self.values=[];self.selection=None;self.area=None;self.buttons=[];self.forms=[];self.feed(re.sub('<template.*?</template>','',body,flags=re.S))  # A browser never submits template content.
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if tag=='form':self.forms.append(a)
@@ -92,6 +92,13 @@ class ProcurementUI(unittest.TestCase):
         self.assertEqual(domain.normalize_input(parsed['raw']),domain.normalize_input(values['raw']));self.assertEqual(len(parsed['raw']['item']),40)
         self.assertEqual(fields.forms[0]['action'],'/pembelian/dokumen/'+str(ident)+'/simpan')
         self.assertEqual(len(fields.values),len(dict(fields.values)))
+    def test_blank_row_is_the_server_row_and_only_offered_where_rows_may_change(self):
+        values,options=fixture();blank=lambda body:re.findall('<template data-commercial-blank>(.*?)</template>',body,re.S)
+        body=ui.editor(uuid4(),values,options);row,=blank(body);filled=Fields(body.replace('</form>',row.replace(ui.BLANK,'1')+'</form>',1))
+        parsed=domain.parse(filled.submit())['raw']['item'];self.assertEqual(len(parsed),2);self.assertEqual({k:v for k,v in parsed[1].items()if k!='id'},{k:v for k,v in domain.blank_item().items()if k!='id'})
+        self.assertEqual(blank(ui.editor(uuid4(),values,options,uncertain=True)),[])
+        order,choices=fixture(kind='pesanan');source=record(order);source['snapshot']['asal_penawaran']=dict(id=str(uuid4()),versi=str(uuid4()),revisi=1)
+        self.assertEqual(blank(ui.editor(source['id'],order,choices,source)),[])
     def test_unknown_tax_and_explicit_no_tax_remain_distinct(self):
         for mode in('belum_ditetapkan','tanpa_pajak','belum_termasuk','termasuk'):
             with self.subTest(mode=mode):
@@ -120,6 +127,19 @@ class ProcurementUI(unittest.TestCase):
         for uncertain in(False,True):
             with self.subTest(uncertain=uncertain):
                 fields=Fields(ui.conversion(source,uuid4(),values,uncertain=uncertain));parsed=domain.parse(fields.submit());self.assertEqual(parsed,values);self.assertFalse(any(k.startswith('item.')for k,v in fields.values))
+    def test_conversion_shows_the_source_and_keeps_its_reference(self):
+        original,_=fixture(mode='belum_termasuk');original['raw'].update(termin='30 hari');source=record(original);values=domain.initial(uuid4(),'csrf','pesanan');values.update(sumber=str(source['versi']))
+        for day,late in(('2026-12-31',False),('2027-01-01',True)):
+            values['raw']=dict(tujuan='stok',tanggal=day,referensi=source['snapshot']['isian']['referensi'])
+            body=ui.conversion(source,uuid4(),values);parsed=domain.parse(Fields(body).submit())
+            self.assertEqual(parsed['raw']['referensi'],'Referensi <contoh>');self.assertEqual('Masa berlaku Penawaran sudah lewat'in body,late)
+            for text in('Pemasok contoh','Rp560.000','Berlaku sampai 31-12-2026','30 hari'):self.assertIn(text,body)
+            self.assertIn('<a data-nav-cancel class="action secondary" href="/pembelian/dokumen/'+str(source['id'])+'">Batal',body)
+    def test_ordered_quote_reads_the_same_in_list_and_detail(self):
+        values,_=fixture();r=record(values);r.update(status='disetujui');self.assertIn('Buat Pemesanan',ui.detail(r))
+        r['pesanan']=uuid4();body=ui.detail(r);self.assertIn('· '+ui.STATES['dipesan'],body);self.assertNotIn('Buat Pemesanan',body)
+    def test_redrawn_form_marks_the_row_to_continue_with(self):
+        values,options=fixture(2);self.assertIn('data-row-index="1" data-focus-row>',ui.editor(uuid4(),values,options,focus_row=1));self.assertNotIn('data-focus-row>',ui.editor(uuid4(),values,options))
     def test_action_has_one_reason_and_exact_control_envelope(self):
         values,options=fixture();r=record(values);values['alasan']='Salah penawaran'
         for name in('setujui','tolak','hapus','batal'):
@@ -131,13 +151,21 @@ class ProcurementUI(unittest.TestCase):
         for value in('Catat DP','Catat Penerimaan','Daftarkan Aset','name="akun_','/keuangan/'):self.assertNotIn(value,body)
     def test_detail_unknown_tax_is_not_presented_as_zero_or_final(self):
         values,options=fixture();body=ui.detail(record(values))
-        self.assertIn('Estimasi PPN belum ditetapkan',body);self.assertIn('Total sementara',body);self.assertIn('belum merupakan jumlah tagihan final',body)
+        self.assertIn('PPN belum ditetapkan',body);self.assertIn('Total sementara',body);self.assertIn('total ini belum final',body)
+    def test_the_form_keeps_optional_fields_folded_until_they_are_used(self):
+        values,options=fixture();raw=values['raw'];raw.update(nomor_pemasok='',termin='',referensi='',pesan='',berlaku_sampai='')
+        folded=ui.editor(uuid4(),values,options);self.assertIn('data-optional-details><summary>',folded)
+        for name in('nomor_pemasok','termin','referensi','pesan'):self.assertIn('name="'+name+'"',folded)
+        raw['termin']='30 hari';self.assertIn('data-optional-details open><summary>',ui.editor(uuid4(),values,options))
+    def test_row_subtotal_never_guesses(self):
+        self.assertEqual(ui.subtotal(dict(jumlah='1,5',harga='1000')),ui.money(150000))
+        for row in({},dict(jumlah='',harga='1'),dict(jumlah='x',harga='1'),dict(jumlah='0',harga='1'),dict(jumlah='NaN',harga='1')):self.assertEqual(ui.subtotal(row),'—')
     def test_order_link_replaces_conversion_when_source_is_used(self):
         values,options=fixture();r=record(values);r.update(status='disetujui',pesanan=uuid4());body=ui.detail(r)
         self.assertIn('Buka Pemesanan',body);self.assertNotIn('Buat Pemesanan',body);self.assertNotIn('>Ubah<',body);self.assertNotIn('>Hapus<',body)
-    def test_shared_navigation_keeps_existing_invoice_and_payables_pages(self):
+    def test_shared_navigation_keeps_invoice_and_moves_payables_to_catalogue(self):
         flags={'LAJUR_RECEIVING_ENABLED':'0','LAJUR_PURCHASING69_ENABLED':'0','LAJUR_SUPPLIER_MONEY71_ENABLED':'0'}
-        targets={'penawaran':'/pembelian?tab=penawaran','pemesanan':'/pembelian?tab=pemesanan','tagihan':'/pembelian/tagihan','utang':'/pembelian/utang'}
+        targets={'penawaran':'/pembelian?tab=penawaran','pemesanan':'/pembelian?tab=pemesanan','tagihan':'/pembelian/tagihan'}
         with patch('app.aset_gate62.enabled',return_value=True),patch.dict(navigation.os.environ,flags):
             for stage,target in targets.items():
                 with self.subTest(stage=stage):
@@ -148,8 +176,22 @@ class ProcurementUI(unittest.TestCase):
                     self.assertEqual(len(purchase),1)
                     tag,current=purchase[0]['current'][0]
                     self.assertEqual(tag,'a');self.assertEqual(current['data-purchase-stage'],stage);self.assertEqual(current['href'],target)
-                    self.assertIn('Penawaran',body);self.assertIn('Pemesanan',body);self.assertIn('Tagihan',body);self.assertIn('Utang Pemasok',body)
-            self.assertIn('href="/pembelian/tagihan"',navigation.nav('penawaran'));self.assertIn('href="/pembelian/utang"',navigation.nav('penawaran'))
+                    self.assertIn('Penawaran',body);self.assertIn('Pemesanan',body);self.assertIn('Tagihan',body);self.assertNotIn('Utang Pemasok',body)
+            self.assertIn('href="/pembelian/tagihan"',navigation.nav('penawaran'));self.assertNotIn('href="/pembelian/utang"',navigation.nav('penawaran'))
+            self.assertEqual(navigation.nav('utang'),'')
+        from app.report_catalog_web import DESCRIPTORS
+        self.assertEqual(next(row[4]for row in DESCRIPTORS if row[0]=='utang'),'/pembelian/utang')
+
+
+    def test_lists_only_offer_their_own_document(self):
+        for writable in (True,False):
+            with patch('app.pembelian_gate.writable',return_value=writable):
+                for kind,other in (('penawaran','pesanan'),('pesanan','penawaran')):
+                    with self.subTest(kind=kind,writable=writable):
+                        body=ui.listing_actions(kind)
+                        self.assertEqual(body.count('<a '),1)
+                        self.assertIn('/pembelian/baru?jenis='+kind,body);self.assertNotIn('jenis='+other,body)
+                        self.assertNotIn('/pembelian/tagihan/baru',body)
 
 
 if __name__=='__main__':unittest.main()

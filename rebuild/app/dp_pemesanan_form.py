@@ -1,16 +1,16 @@
 """Strict native form transport for one company's customer advance."""
 from copy import deepcopy
-from datetime import date
 import re
 from uuid import uuid4
 from . import dp_pemesanan as domain
+from .tampilan_tanggal import hari_ini
 CONTROL={'csrf','company','permintaan','revisi','order_revisi','fingerprint','aksi'}
 HEADER=domain.FIELDS
 
 def initial(active,request,order,record=None):
     raw=deepcopy(record.get('snapshot',{}).get('isian',{})) if record else {}
     if not raw:
-        raw=dict(tanggal=date.today().isoformat(),rekening='',akun_uang_muka='',jumlah='',referensi='')
+        raw=dict(tanggal=hari_ini().isoformat(),rekening='',akun_uang_muka='',jumlah='',referensi='')
         if record:
             raw.update(tanggal=str(record.get('tanggal','')),jumlah=domain.amount_input(record['jumlah_minor']),referensi=record.get('referensi',''))
     return dict(csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),

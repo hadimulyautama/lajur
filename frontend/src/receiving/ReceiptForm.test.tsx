@@ -7,7 +7,7 @@ import {ReceiptForm} from './ReceiptForm';
 import {COMMANDS,quantity,isZero,priceMinor,rupiah,returnPath,pending,type Schema,type Session} from './api';
 const uuid=(n:number)=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const session:Session={api_version:'1',actor_id:uuid(1),company_id:uuid(2),company_name:'Perusahaan contoh',csrf_token:'a'.repeat(48),today:'2026-12-08',capabilities:{read:true,write:true}};
-const order:Schema['Order']={summary:{id:uuid(3),revision:1,number:'PO-2026-1',date:'2026-12-01',supplier:{value:uuid(4),label:'Pemasok contoh'},status:'disetujui',can_receive:true,hold_reason:null},items:[{id:uuid(5),product_id:uuid(6),label:'Gabah',source_unit:'karung',base_unit:'kg',ratio_source:'1',ratio_base:'25',ordered:'100',received:'0',recognized:'0',remaining:'100'}]};
+const order:Schema['Order']={summary:{id:uuid(3),revision:1,number:'PO-2026-1',date:'2026-12-01',supplier:{value:uuid(4),label:'Pemasok contoh'},status:'disetujui',can_receive:true,hold_reason:null},items:[{id:uuid(5),product_id:uuid(6),label:'Gabah',source_unit:'karung',base_unit:'kg',ratio_source:'1',ratio_base:'25',ordered:'100',received:'0',recognized:'0',remaining:'100',order_price_minor:'25000000',tax_mode:'tanpa_pajak'}]};
 type Call={path:string;body:Schema['Command']|null;headers:Record<string,string>};
 let calls:Call[]=[];let mode='ok';let resolveOld:((v:Response)=>void)|undefined;
 const preview:Schema['Preview']={fingerprint:'f'.repeat(64),items:[{order_item_id:uuid(5),product_id:uuid(6),label:'Gabah',source_unit:'karung',base_unit:'kg',quantity:'60',base_quantity:'1500',remaining_after:'40',recognized_before:'0',value_minor:null}],total_minor:null,journal:[],message:'Hanya tiba fisik; belum ada stok buku atau jurnal.'};
@@ -69,6 +69,9 @@ describe('Penerimaan one-save contract',()=>{
   mode='unknown';const{user,uncertain}=setup();await fill(user);await user.click(screen.getByRole('button',{name:'Simpan Penerimaan'}));
   await waitFor(()=>expect(uncertain).toHaveBeenCalledTimes(1));expect(pending(session)?.request_id).toBe(calls.find(x=>x.path.endsWith(COMMANDS))?.body?.request_id);
   expect(screen.getByRole('button',{name:'Simpan Penerimaan'})).toBeDisabled();expect(screen.getByRole('button',{name:'Batal'})).toBeDisabled();expect(calls.filter(x=>x.path.endsWith(COMMANDS))).toHaveLength(1);
+ });
+ it('suggests the order price only when no tax has to be judged',async()=>{
+  const first=setup();await fill(first.user);await first.user.click(screen.getByRole('checkbox',{name:/Sekaligus catat/}));expect(screen.getByLabelText(/Biaya persediaan/)).toHaveValue('250000,00');
  });
  it('cancelled navigation does not write a receipt or create a pending request',async()=>{
   const{user}=setup();await fill(user);await user.click(screen.getByRole('button',{name:'Batal'}));

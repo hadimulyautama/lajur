@@ -1,0 +1,51 @@
+name: Lajur — combined successor principal readiness delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/successor-readiness-next110-native.yml'
+      - 'rebuild/qa/next108/native_successor_readiness110.py'
+      - 'rebuild/tools/next110_successor_source.py'
+      - 'rebuild/tools/next110_ap_bundle.py'
+      - 'rebuild/tools/ap_improvement_successor110.py'
+      - 'rebuild/tools/ap_improvement_read_bridge110.py'
+      - 'rebuild/tools/month_preview_successor110.py'
+      - 'rebuild/tools/month_preview_bridge110.py'
+      - 'rebuild/tools/next110_month_bundle.py'
+      - 'backend/migrations/0071_supplier_money_readers.sql'
+      - 'backend/migrations/pending_month_preview_guard110.sql'
+      - 'rebuild/contracts/next110_source_reference.json'
+      - 'backend/migrations/pending_asset_contract_guard110.sql'
+      - 'rebuild/app/next110_startup.py'
+      - 'rebuild/app/next110_startup_reference.json'
+      - 'rebuild/app/next110_registry.sql'
+permissions:
+  contents: read
+jobs:
+  official-combined-readiness-delta:
+    if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Build unchanged approved PG18.7 owned fixture image
+        env:
+          IMAGE: lajur-successor-readiness110-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime -t "$IMAGE" .
+      - name: Only NEW five-principal startup and metadata reader checks
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+          PERIOD_QA_IMAGE: lajur-successor-readiness110-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: python3 -B rebuild/qa/next108/native_successor_readiness110.py
+      - name: Verify owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/next108/native_successor_readiness110.py --cleanup
+      - name: Remove only this image tag
+        if: always()
+        env:
+          IMAGE: lajur-successor-readiness110-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi

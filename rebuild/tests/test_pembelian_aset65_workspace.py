@@ -86,6 +86,38 @@ class Workspace(unittest.TestCase):
   for bad in(path+'&next=https://example.com',path.replace('tagihan','wrong'),path+'#fragment'):self.assertEqual(mobile._url(bad),'')
  def test_breadcrumb_form_has_detail_parent(self):
   path=d.DETAIL+str(self.r['id']);self.assertIn((path,'Detail Pembelian'),header.route(path+'/keuangan/akui')[1])
+ def test_detail_names_latest_stage_and_history_reads_plainly(self):
+  from datetime import datetime,timezone
+  actor=uuid4();self.r.update(jenis='penawaran',pesanan=uuid4(),versions=[(2,'setujui','disetujui',actor,datetime(2026,12,25,9,7,16,341375,tzinfo=timezone.utc),{}),(1,'buat','tercatat',uuid4(),datetime(2026,12,24,20,0,tzinfo=timezone.utc),{})],nama_pelaku={actor:'staf@contoh.invalid'})
+  body=ui.detail(self.r,'penawaran',writable=True);head=body.split('</p>',1)[0]
+  self.assertIn('Pemesanan sudah dibuat',head);self.assertIn('Buka Pemesanan terkait',body)
+  self.assertIn('Versi 2 · Disetujui</strong><p>Disetujui · 25-12-2026 16:07 WIB · oleh staf@contoh.invalid',body);self.assertIn('Versi 1 · Dibuat</strong><p>Tercatat · 25-12-2026 03:00 WIB · oleh Pengguna terdahulu',body);self.assertNotIn(str(actor),body)
+ def test_every_cancel_follows_the_page_it_was_opened_from(self):
+  v=c.financial_values(self.request,self.active,self.r,'dp');body=ui.finance_form(self.r,'dp',v,dict(aset=[],dp=[],utang=[],kas=[],dp_sumber=dict(items=[],more=False)))
+  self.assertIn('<a data-nav-cancel class="action secondary" href="'+d.DETAIL+str(self.r['id'])+'?tab=tagihan">Batal',body)
+  self.assertIn('<a data-nav-cancel',ui.receipt_form(self.r,c.receipt_values(self.request,self.active,self.r)))
+ def test_receipt_names_both_statuses_and_opens_an_existing_bill(self):
+  root=d.DETAIL+str(self.r['id']);self.r.update(jenis='pesanan');body=ui.detail(self.r,'penerimaan',writable=True)
+  self.assertIn('Status dokumen: Pemesanan tercatat',body);self.assertIn('Status penerimaan: <strong>Belum diterima',body)
+  self.r['receipt']=dict(status='diterima',revisi=1,tanggal=date(2026,12,8),nomor_bukti='Terima-1');body=ui.detail(self.r,'penerimaan',writable=True)
+  self.assertIn('Status penerimaan: <strong>Diterima',body);self.assertIn('?tab=tagihan">Lanjut ke Tagihan',body);self.assertIn(root+'/keuangan/akui',body)
+  self.r['balance']['akui_aktif']=1;body=ui.detail(self.r,'penerimaan',writable=True)
+  self.assertIn('href="'+root+'?tab=tagihan">Buka Tagihan',body);self.assertNotIn('Lanjut ke Tagihan',body);self.assertNotIn('/keuangan/akui',body)
+ def test_booked_bill_names_assets_and_accounts(self):
+  unit,asset=uuid4(),uuid4();item=self.r['snapshot']['isian']['item'][0]['id'];snapshot=dict(data=dict(nomor_tagihan='F-1',item=[dict(id=item,harga='600',akun_aset='1510')]),basis_unit=[dict(unit=str(unit),basis=60000,akun_aset='1510')])
+  self.r.update(events=[(uuid4(),'akui',None,None,date(2026,12,8),60000,'B-1',uuid4(),snapshot)],balance=dict(gross=60000,dp=0,utang=0,akui_aktif=1,bayar=60000,alokasi=0))
+  conn=Mock();conn.execute.return_value.fetchall.side_effect=[[('1510','Mesin')],[(unit,asset,'AST-1','Mesin baru')]];self.r['sumber']=d.source_names(conn,self.r)
+  self.assertEqual([x.args[1]for x in conn.execute.call_args_list],[(['1510'],),(self.r['id'],[str(unit)])])
+  body=ui.detail(self.r,'tagihan',writable=True)
+  self.assertIn('akun 1510 · Mesin',body);self.assertIn('Aset <a href="/aset-tetap/'+str(asset)+'">AST-1 · Mesin baru</a>',body);self.assertIn('<summary>ID teknis unit</summary><p>'+str(unit),body);self.assertIn('Status pembayaran: <strong>Lunas',body)
+  self.r['sumber']={};body=ui.detail(self.r,'tagihan',writable=True);self.assertIn('1510 (nama akun belum tersedia)',body);self.assertIn('Unit belum mempunyai nomor aset',body)
+ def test_payment_status_reads_the_lists_own_rule(self):
+  read=lambda **kw:d.payment_status(dict(dict(akui_aktif=1,utang=5,bayar=0,alokasi=0),**kw))
+  self.assertEqual([read(akui_aktif=0),read(),read(bayar=1),read(alokasi=1),read(utang=0)],['','Belum dibayar','Dibayar sebagian','Dibayar sebagian','Lunas'])
+ def test_document_without_a_stage_returns_to_its_bill_list(self):
+  path=d.DETAIL+str(self.r['id'])
+  for query,stage in(('','tagihan'),('pay_page=1&per_page=50','tagihan'),('tab=penerimaan','penerimaan')):
+   with header.page_context(path,query):self.assertIn('data-nav-back href="/pembelian-aset?tab='+stage+'"',header.page_header('Pembelian'))
  def test_quote_stage_has_correct_next_action(self):
   self.r.update(jenis='penawaran',status='disetujui');body=ui.detail(self.r,'penerimaan',writable=True);self.assertIn('Buat Pemesanan',body);self.assertNotIn('Catat Penerimaan',body)
  def test_canceled_document_has_no_write_dead_ends(self):

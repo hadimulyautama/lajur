@@ -30,6 +30,9 @@ class HealthCatalogue:
         if kwargs or key not in self.allowed:
             return self.connection.execute(query,params,**kwargs)
         if key not in self.rows:
+            from .catalogue_projection111 import fill
+            fill(self,key)
+        if key not in self.rows:
             row=self.connection.execute(query,params).fetchone()
             if row is None:return _Row(None)
             self.rows[key]=row

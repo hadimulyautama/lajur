@@ -1,12 +1,12 @@
 """Bounded, company-scoped settlement reads. No adoption or writes on GET."""
 from copy import deepcopy
-from datetime import date
 from decimal import Decimal
 from uuid import uuid4
 from . import tagihan47 as dispatch, tagihan47_read as invoices, penjualan47_api as api
 from . import pemesanan_read as orders, dp_pemesanan_read as legacy_dp
 from . import list_paging as paging
 from .penjualan_kontrak47 import Invalid, BASE
+from .tampilan_tanggal import hari_ini
 
 KINDS={'penerimaan','uang_muka','alokasi','retur','refund'}
 SLUG={'penerimaan':'penerimaan','uang_muka':'uang-muka','alokasi':'alokasi-dp','retur':'retur','refund':'refund'}
@@ -89,7 +89,7 @@ def options(conn,kind,values,context,record):
 
 
 def initial(active,request,kind,context,record,*,old=None,refund_source=None):
-    day=date.today().isoformat();raw={}
+    day=hari_ini().isoformat();raw={}
     if old:
         raw=deepcopy(old['isian'])
     elif kind in('penerimaan','uang_muka'):

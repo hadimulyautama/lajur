@@ -4,7 +4,7 @@ import psycopg
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from . import transfer_gate,saldo_awal_gate, persediaan_gate, faktur_hapus_gate,faktur_koreksi_gate,penerimaan_koreksi_gate, pemulihan_web, dokumen_biaya_koreksi_gate, dokumen_biaya_hapus_gate
+from . import db,transfer_gate,saldo_awal_gate, persediaan_gate, faktur_hapus_gate,faktur_koreksi_gate,penerimaan_koreksi_gate, pemulihan_web, dokumen_biaya_koreksi_gate, dokumen_biaya_hapus_gate
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from . import biaya_terutang, dokumen_biaya_gate, faktur_jasa_web, kontak, koreksi_item_gate, pajak, produk
 from .biaya_terutang_web import router as biaya_terutang_router
@@ -24,9 +24,13 @@ from .header_navigasi import HeaderRequestContext
 app.add_middleware(HeaderRequestContext)
 from .frontend_assets import router as frontend_assets_router
 app.include_router(frontend_assets_router)
+from .pwa import router as pwa_router
+app.include_router(pwa_router)
 app.add_exception_handler(StarletteHTTPException, pemulihan_web.http_error)
 app.add_exception_handler(RequestValidationError, pemulihan_web.validation_error)
 app.include_router(router)
+from .akun_console.presentation.endpoints import router as akun_console_router
+app.include_router(akun_console_router)
 app.include_router(kas_bank_router)
 from .rekonsiliasi_bank_web import router as rekonsiliasi_bank_router
 app.include_router(rekonsiliasi_bank_router)
@@ -46,6 +50,8 @@ from .laba_rugi_web import router as laba_rugi_router
 app.include_router(laba_rugi_router)
 from .neraca_saldo_web import router as neraca_saldo_router
 app.include_router(neraca_saldo_router)
+from .report_catalog_web import router as report_catalog_router
+app.include_router(report_catalog_router)
 app.include_router(kontak_router)
 app.include_router(produk_router)
 # Upgrade only the conversion workspace; old document/form URLs remain valid.
@@ -226,12 +232,16 @@ def health():
         from .web import _settings
         _settings()
         config = database(dict(os.environ))
-        with psycopg.connect(host=config.host, dbname=config.nama, user=config.pengguna,
+        with psycopg.connect(options=db.OPTIONS, host=config.host, dbname=config.nama, user=config.pengguna,
                              password=config.sandi, sslmode='verify-full', sslrootcert=config.ca,
                              connect_timeout=3) as connection:
             from . import aset_gate62
             from .health_catalogue import HealthCatalogue
             connection.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
+            from .metadata_catalogue import checks as metadata_checks
+            # The selector itself validates metadata. Reuse those exact reads in
+            # this same RR/read-only transaction, retaining the selected contract.
+            connection=HealthCatalogue(connection,metadata_checks())
             connection=HealthCatalogue(connection,aset_gate62.contract(connection).catalogue_checks())
             from . import nomor_jurnal_gate as numbering
             if (numbering.configured() or numbering.installed(connection)) and not numbering.ready(connection):
@@ -362,7 +372,7 @@ def health():
         return PlainTextResponse('Belum siap', status_code=503, headers={'Cache-Control': 'no-store'})
     if os.environ.get('LAJUR_POSTING_ENABLED', '') == '1':
         try:
-            with psycopg.connect(host=config.host, dbname=config.nama, user=config.pengguna,
+            with psycopg.connect(options=db.OPTIONS, host=config.host, dbname=config.nama, user=config.pengguna,
                                  password=config.sandi, sslmode='verify-full', sslrootcert=config.ca,
                                  connect_timeout=3) as connection:
                 ready = connection.execute("""SELECT
@@ -402,3 +412,30 @@ def health():
         except Exception:
             return PlainTextResponse('Belum siap', status_code=503, headers={'Cache-Control': 'no-store'})
     return PlainTextResponse('ok', headers={'Cache-Control': 'no-store'})
+
+# Private read-only preview; no /laporan host, sidebar or closing writer.
+from .purchase_documents_web import router as purchase_documents_router
+app.include_router(purchase_documents_router)
+from .expenses_web import router as expenses_router
+app.include_router(expenses_router)
+from .asset_register_web import router as asset_register_api_router
+app.include_router(asset_register_api_router)
+from .cash_bank_web import router as cash_bank_router
+app.include_router(cash_bank_router)
+from .sales_documents_web import router as sales_documents_router
+app.include_router(sales_documents_router)
+from .closing_preview_web import router as closing_preview_router
+app.include_router(closing_preview_router)
+from .period_control_web import router as period_control_router
+from .asset_adjustment_web import router as asset_adjustment_router
+app.include_router(period_control_router)
+app.include_router(asset_adjustment_router)
+from .canonical_reports_web import router as canonical_reports_router
+app.include_router(canonical_reports_router)
+
+# Read-only settings document; existing host/session/company guards stay in force.
+from .settings_web import router as settings_web_router
+app.include_router(settings_web_router)
+
+from .dashboard_web import router as dashboard_router
+app.include_router(dashboard_router)

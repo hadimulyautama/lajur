@@ -12,10 +12,10 @@ export class ChoiceAccessChanged extends Error {}
 type Props = {
   label: string; value: Choice | null; onChange: (value: Choice | null, reason: ChoiceReason) => void;
   load: LoadChoices; scope: string; required?: boolean; disabled?: boolean;
-  onAccessChanged?: () => void; id?: string; hint?: string;
+  onAccessChanged?: () => void; id?: string; hint?: string; error?: string;
 };
 
-export function SearchSelect({label,value,onChange,load,scope,required=false,disabled=false,onAccessChanged,id,hint='Ketik nama atau kode untuk mencari.'}: Props) {
+export function SearchSelect({label,value,onChange,load,scope,required=false,disabled=false,onAccessChanged,id,hint='Ketik nama atau kode untuk mencari.',error}: Props) {
   const generated=useId(); const inputId=id ?? 'choice-'+generated; const listId=inputId+'-list'; const noteId=inputId+'-note';
   const input=useRef<HTMLInputElement>(null); const root=useRef<HTMLDivElement>(null);
   const committed=useRef<Choice|null>(value); const [previousScope,setPreviousScope]=useState(scope);
@@ -46,7 +46,7 @@ export function SearchSelect({label,value,onChange,load,scope,required=false,dis
     <div className="lajur-choice-field">
       <Form.Control ref={input} id={inputId} type="text" role="combobox" value={scopeChanged?'':text} disabled={disabled||scopeChanged} aria-disabled={accessLost||undefined} required={required}
         autoComplete="off" maxLength={160} aria-autocomplete="list" aria-expanded={open} aria-controls={listId}
-        aria-activedescendant={open&&active>=0 ? listId+'-'+active : undefined} aria-describedby={noteId} aria-invalid={editing||accessLost ? true : undefined}
+        aria-activedescendant={open&&active>=0 ? listId+'-'+active : undefined} aria-describedby={noteId} aria-invalid={editing||accessLost||error ? true : undefined}
         placeholder={'Ketik atau pilih '+label.toLowerCase()}
         onCompositionStart={()=>setComposing(true)} onCompositionEnd={()=>setComposing(false)} onFocus={()=>{if(!accessLost)setOpen(true);}} onClick={()=>{if(!accessLost)setOpen(true);}} onChange={event=>{if(accessLost)return;if(!editing)committed.current=value;setEditing(true);setText(event.target.value);setOpen(true);setActiveId(null);onChange(null,'edit');}}
         onBlur={event=>{if(!root.current?.contains(event.relatedTarget as Node))setOpen(false);}}
@@ -56,7 +56,7 @@ export function SearchSelect({label,value,onChange,load,scope,required=false,dis
           else if(event.key==='Escape'){event.preventDefault();restore();}}}/>
       {(text||value)&&!disabled&&!accessLost&&<Button type="button" variant="link" className="lajur-choice-clear" aria-label={'Kosongkan '+label.toLowerCase()} onMouseDown={e=>e.preventDefault()} onClick={()=>{committed.current=null;setText('');setEditing(false);setQuery('');onChange(null,'clear');input.current?.focus();}}>×</Button>}
     </div>
-    <div id={noteId} className="lajur-choice-note" role="status">{accessLost ? 'Akses atau perusahaan berubah. Buka kembali halaman.' : editing ? 'Pilih hasil untuk menetapkan pilihan.' : value ? '' : hint}</div>
+    <div id={noteId} className="lajur-choice-note" role="status">{accessLost ? 'Akses atau perusahaan berubah. Buka kembali halaman.' : editing ? 'Pilih hasil untuk menetapkan pilihan.' : error ? <span className="field-error">{error}</span> : value ? '' : hint}</div>
     {open&&!disabled&&!accessLost&&<div className="lajur-choice-popup">
       {result.isError&&!result.data ? <div role="alert">Pilihan belum dapat dimuat. Isian lain tetap.<Button type="button" variant="link" onMouseDown={e=>e.preventDefault()} onClick={()=>void result.refetch()}>Coba lagi</Button></div>
       : <><ul id={listId} role="listbox" aria-label={label} aria-busy={result.isFetching||searchPending}>

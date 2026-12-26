@@ -1,0 +1,71 @@
+name: Lajur — worker metadata profile (targeted)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/worker-profile100.yml'
+      - 'rebuild/qa/worker100/**'
+      - 'rebuild/app/jadwal_runner.py'
+      - 'rebuild/app/worker_metadata.py'
+      - 'rebuild/tests/test_worker_preflight.py'
+permissions:
+  contents: read
+jobs:
+  worker-profile:
+    if: github.event.pull_request.base.sha == '4a68bf6886c7cce4097dd91e615b50ed23d32c46' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_DB: postgres
+          POSTGRES_PASSWORD: worker-ci-${{ github.run_id }}-${{ github.run_attempt }}
+        ports: ['127.0.0.1:5432:5432']
+        options: >-
+          --cpus 0.5 --memory 500000000 --memory-swap 500000000
+          --health-cmd "pg_isready -U postgres -d template1"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify five scoped worker paths only
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 -B rebuild/qa/worker100/source_binding164.py
+      - name: Install pinned existing application driver
+        run: |
+          python3 -m venv "$RUNNER_TEMP/worker100-python"
+          "$RUNNER_TEMP/worker100-python/bin/pip" install -r rebuild/requirements.txt
+      - name: Native worker snapshot comparison and fail-closed checks
+        env:
+          WORKER_PROFILE_SCOPE: SYNTHETIC_METADATA_ONLY
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          FIXTURE_ADMIN_PASSWORD: worker-ci-${{ github.run_id }}-${{ github.run_attempt }}
+          PROFILE_OUT: ${{ runner.temp }}/worker100-public
+        run: |
+          if git diff --quiet 931a2330b6dd860204ac1c25f774b633ca1bf43a HEAD -- rebuild/app/jadwal_runner.py rebuild/app/worker_metadata.py rebuild/tests/test_worker_preflight.py; then
+            "$RUNNER_TEMP/worker100-python/bin/python" -B rebuild/qa/worker100/profile_worker.py --catalogue-guard-only
+          else
+            "$RUNNER_TEMP/worker100-python/bin/python" -B rebuild/qa/worker100/profile_worker.py
+          fi
+      - name: Stop owned disposable PostgreSQL service
+        if: always()
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          test -n "$PG_CONTAINER"
+          docker stop "$PG_CONTAINER"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: worker100-metadata-profile
+          path: ${{ runner.temp }}/worker100-public/profile.json
+          if-no-files-found: error
+          retention-days: 1

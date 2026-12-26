@@ -10,7 +10,7 @@ import type {Schema as MoneySchema} from '../supplier-money/api';
 
 // This regression is about receipt payment navigation, not the independent DP
 // eligibility request or its writer. Both actual purchasing and money UIs run.
-vi.mock('../advances/App',()=>({AdvancesApplication:()=>null,InvoiceAdvanceAction:()=>null}));
+vi.mock('../advances/App',()=>({AdvancesApplication:()=>null,InvoicePayments:()=>null}));
 
 const id=(n:number)=>n.toString(16).padStart(8,'0')+'-1111-4111-8111-111111111111';
 const session:Session={api_version:'1',actor_id:id(1),company_id:id(2),company_name:'Perusahaan Uji',csrf_token:'c'.repeat(43),today:'2026-12-10',capabilities:{read:true,write:true}};

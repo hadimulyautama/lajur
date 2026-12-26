@@ -3,6 +3,7 @@ from datetime import date,datetime
 from html import escape
 import re
 from uuid import UUID
+import psycopg
 from fastapi import HTTPException
 from . import web
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
@@ -10,7 +11,7 @@ from .kas_bank import rupiah as money
 from .list_paging import size as list_size,offset,controls,page as list_page
 from . import daftar_transaksi_mobile as mobile
 
-STYLE='''<style>.asset-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}.asset-facts dt{font-size:13px;color:var(--muted,#53675c)}.asset-facts dd{margin:6px 0;overflow-wrap:anywhere}.asset-card{padding:16px 0;border-bottom:1px solid var(--line,#d5dfd8)}.asset-states{display:flex;flex-wrap:wrap;gap:12px}.asset-states span{padding:4px 8px;background:var(--soft,#edf3ed);border-radius:6px}.asset-note{padding:14px;border:1px solid var(--line,#d5dfd8);border-radius:10px;background:var(--surface,#fff)}.asset-form{max-width:760px}.asset-history{overflow-wrap:anywhere}html[data-theme=dark] main .asset-form [data-asset-stop]{background:var(--surface)!important;color:var(--alert)!important;border-color:var(--alert)!important}.asset-form input[type=radio],.asset-form input[type=checkbox]{width:auto;min-height:20px}.asset-form fieldset{min-width:0}.asset-form .actions,.asset-facts~.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.asset-facts~.actions>a,.asset-facts~.actions>button{display:inline-flex;align-items:center;min-height:44px}.asset-readonly{white-space:normal;overflow-wrap:anywhere;margin:6px 0 16px;padding:12px;border:1px solid var(--line,#d5dfd8);border-radius:8px}.asset-field-label{font-weight:600}.asset-form [data-activation-preview-button]{background:var(--surface,#fff);color:var(--ink,#243e30);border:1px solid var(--line,#d5dfd8)}.asset-form [data-asset-stop]{background:var(--surface,#fff);color:var(--alert,#79311c);border:1px solid currentColor}.asset-form [role=alert]{background:var(--alert-bg,#fff1e8);color:var(--alert,#79311c);padding:12px;border:1px solid currentColor;border-radius:8px;overflow-wrap:anywhere}.asset-history ol{padding-left:22px}.asset-ref{overflow-wrap:anywhere;font-size:13px}.asset-journal{font-variant-numeric:tabular-nums}@media(max-width:760px){.asset-facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.asset-form .actions>*{flex:1;min-width:140px}.asset-form input,.asset-form select,.asset-form textarea{font-size:16px}.asset-facts~.actions{align-items:stretch}.asset-facts~.actions>a{overflow-wrap:anywhere;max-width:100%}}</style>'''+mobile.STYLE
+STYLE='''<style>.asset-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}.asset-facts dt{font-size:13px;color:var(--muted,#53675c)}.asset-facts dd{margin:6px 0;overflow-wrap:anywhere}.asset-card{padding:16px 0;border-bottom:1px solid var(--line,#d5dfd8)}.asset-states{display:flex;flex-wrap:wrap;gap:12px}.asset-states span{padding:4px 8px;background:var(--soft,#edf3ed);border-radius:6px}.asset-note{padding:14px;border:1px solid var(--line,#d5dfd8);border-radius:10px;background:var(--surface,#fff)}.asset-form{max-width:760px}.asset-history{overflow-wrap:anywhere}html[data-theme=dark] main .asset-form [data-asset-stop]{background:var(--surface)!important;color:var(--alert)!important;border-color:var(--alert)!important}.asset-form input[type=radio],.asset-form input[type=checkbox]{width:auto;min-height:20px}.asset-form fieldset{min-width:0}.asset-form label.asset-choice{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;cursor:pointer}.asset-form .asset-choice input[type=radio]{flex:none;width:20px;height:20px;min-height:0;margin:0;padding:0}.asset-wide{grid-column:1/-1}.asset-more{margin:4px 0 12px}.asset-more summary{display:list-item;padding:10px 0;min-height:44px;box-sizing:border-box;cursor:pointer;color:var(--muted,#53675c)}.asset-more p{margin:0 0 12px}.asset-source a,.asset-wide dd>a{display:inline-flex;align-items:center;min-height:44px;margin-left:4px}.asset-wide dd>a{margin-left:0}.asset-context{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 16px;overflow-wrap:anywhere}.asset-context span{color:var(--muted,#53675c)}.asset-pending{padding-left:22px;overflow-wrap:anywhere}.asset-pending li{margin:0 0 8px}.asset-pending a{display:inline-flex;align-items:center;min-height:44px}.asset-values dd{font-weight:600;font-variant-numeric:tabular-nums}.asset-form .actions,.asset-facts~.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.asset-facts~.actions>a,.asset-facts~.actions>button{display:inline-flex;align-items:center;min-height:44px}.asset-readonly{white-space:normal;overflow-wrap:anywhere;margin:6px 0 16px;padding:12px;border:1px solid var(--line,#d5dfd8);border-radius:8px}.asset-field-label{font-weight:600}.asset-form [data-activation-preview-button]{background:var(--surface,#fff);color:var(--ink,#243e30);border:1px solid var(--line,#d5dfd8)}.asset-form [data-asset-stop]{background:var(--surface,#fff);color:var(--alert,#79311c);border:1px solid currentColor}.asset-form [role=alert]{background:var(--alert-bg,#fff1e8);color:var(--alert,#79311c);padding:12px;border:1px solid currentColor;border-radius:8px;overflow-wrap:anywhere}.asset-history ol{padding-left:22px}.asset-ref{overflow-wrap:anywhere;font-size:13px}.asset-journal{font-variant-numeric:tabular-nums}@media(max-width:760px){.asset-facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.asset-values{grid-template-columns:minmax(0,1fr);gap:0}.asset-values>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;padding:8px 0;border-bottom:1px solid var(--line,#d5dfd8)}.asset-values dd{margin:0}.asset-form .actions>*{flex:1;min-width:140px}.asset-form input,.asset-form select,.asset-form textarea{font-size:16px}.asset-facts~.actions{align-items:stretch}.asset-facts~.actions>a{overflow-wrap:anywhere;max-width:100%}}</style>'''+mobile.STYLE
 
 
 def day(value):
@@ -22,6 +23,26 @@ def day(value):
             elif len(value)==10:value=date.fromisoformat(value)
         except ValueError:pass
     return waktu_tampil(value)if isinstance(value,datetime)else tanggal_tampil(value)
+
+
+MODES={'belum_ditentukan':'Penyusutan belum ditentukan','dengan':'Dengan Penyusutan','tanpa':'Tanpa Penyusutan'}
+
+
+def asset_identity(number,name,mode=None):
+    """Read-only name and number, so a page opened directly still says whose it is."""
+    return '<p class="asset-context" data-asset-context><strong>'+escape(name)+'</strong><span>'+escape(number)+'</span>'+('<span>'+escape(MODES[mode])+'</span>'if mode in MODES else'')+'</p>'
+
+
+def asset_context(c,asset):
+    row=c.execute('SELECT nomor,nama FROM lajur.aset_register WHERE id=%s',(asset,)).fetchone()
+    return asset_identity(*row)if row else''
+
+
+def retained_context(active,asset):
+    """For a form about to be saved: context only, never a reason to reject it."""
+    try:
+        with web._principal(active,read_snapshot=True)as c:return asset_context(c,asset)
+    except(psycopg.Error,HTTPException):return''
 
 
 def recovery(url):
@@ -159,6 +180,34 @@ def automation_panel(state):
     if worker.get('diperiksa_pada'):body+='<p>Dicatat '+escape(day(worker['diperiksa_pada']))+'. Laporan terakhir ini tidak memastikan Sistem masih sehat saat ini.</p>'
     if worker.get('alasan'):body+='<p>Alasan laporan: '+escape(worker['alasan'])+'</p>'
     return body+'</details></section>'
+
+
+def schedule_panel(state,book,mode):
+    """Say which schedule applies before describing it: none, components, or the asset's own."""
+    from . import aset_projection110 as projection
+    if mode=='tanpa'and state['status']=='belum_aktif':
+        return '<section class="panel"><h2>Otomasi penyusutan</h2><p><strong>Tidak berlaku — Tanpa Penyusutan</strong></p><p>Sistem perusahaan tidak menjadwalkan atau membukukan penyusutan untuk aset ini.</p></section>'+components_panel(book,mode)
+    if not projection.by_component(book):return automation_panel(state)
+    body='<section class="panel"><h2>Otomasi penyusutan</h2><p><strong>Jadwal per komponen</strong></p><p>Setiap komponen mempunyai jadwal sendiri. Jadwal tingkat aset tidak dipakai lagi sejak aset ini disesuaikan.</p></section>'+components_panel(book,mode)
+    if state.get('jadwal_id'):
+        body+='<details class="asset-more"><summary>Jadwal tingkat aset sebelum penyesuaian</summary><p>Hanya berlaku untuk periode sebelum diambil alih jadwal komponen.</p>'+automation_panel(state)+'</details>'
+    return body
+
+
+def components_panel(book,mode):
+    from . import aset_projection110 as projection
+    if not projection.by_component(book):return ''
+    scheduled=mode=='dengan';labels=('Komponen','Perolehan','Akumulasi','Nilai buku')+(('Status','Mulai','Tanggal buku berikutnya')if scheduled else())
+    body='<section class="panel"><h2>Komponen aset</h2><div class="table-wrap"><table data-record-list><thead><tr>'+''.join('<th>'+x+'</th>'for x in labels)+'</tr></thead><tbody>'
+    for ordinal,c in enumerate(book['components']):
+        # A component that was never split off is the asset itself.
+        cells=[escape('Seluruh aset'if len(book['components'])==1 else c['name']),money(c['cost']),money(c['accumulated']),money(c['cost']-c['accumulated'])]
+        if scheduled:
+            status=projection.component_state(c);due=c['next']if status=='Terjadwal'else None
+            cells+=[status+(' '+escape(day(c['stop']))if c['stop']else''),escape(day(c['start']))if c['start']else'Belum ditetapkan',escape(day(due))if due else'Tidak ada']
+        body+=mobile.record_row(cells,labels=labels,row_key='komponen:'+str(ordinal))
+    pending=''if book['book_verified']else'<p>Nilai komponen belum mencakup sumber perbaikan yang menunggu rekonsiliasi.</p>'
+    return body+'</tbody></table></div>'+pending+'</section>'+mobile.SCRIPT
 
 
 def content_navigation(body):

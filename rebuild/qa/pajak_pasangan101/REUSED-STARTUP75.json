@@ -1,0 +1,46 @@
+{
+  "scope": "native bridge calibration, not a hosted seal",
+  "status": "FAILED",
+  "checks": [
+    {
+      "name": "new frozen final75 overlay passes full native startup",
+      "status": "PASS"
+    },
+    {
+      "name": "System getter uses final75 catalogue",
+      "status": "PASS"
+    }
+  ],
+  "full_ci": false,
+  "beta_writes": false,
+  "fixture_tls_profile": {
+    "distinct_ca_and_server_leaf": true,
+    "leaf_ca": false,
+    "hostname_verified": true,
+    "tls_verification_disabled": false,
+    "production_changed": false,
+    "cause_reference": 48945829809
+  },
+  "head": "4bb44f4b8f7baecb0ec08486c9ae0d5371cfda06",
+  "source": {
+    "version": "0075_ppn_pasangan",
+    "contract_sha256": "8c13fc2bf552e9daf54c79d2bd7653fe604ea1a73db35cfcd1c03f3043686442",
+    "rendered_sha256": "eaefa3bd623b76640e86bd5dce574635cb5e62817e27f77897b63a99bd780871",
+    "convention": "ppn-template-sha256-v1",
+    "registry_body_md5": "53b0829694e3c6af85f6e033916a14c6"
+  },
+  "reused": {
+    "run": 48979292780,
+    "whole_run": "FAILED",
+    "passed_identical_subset": 14,
+    "old_13_marker_calibration_checks_rerun": false,
+    "canonical_atomic_replay_rerun": false
+  },
+  "error_type": "InsufficientPrivilege",
+  "error": "permission denied for function registri_formula34",
+  "cleanup": {
+    "owned_service_removed": true,
+    "private_tls_removed": true,
+    "no_beta_connection": true
+  }
+}

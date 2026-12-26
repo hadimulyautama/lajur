@@ -7,6 +7,8 @@
  .transaction-heading-actions .btn {white-space:normal;overflow-wrap:anywhere;text-align:center}
  .transaction-filters {display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem}
  .transaction-filters>label {flex:1 1 16rem;max-width:32rem}
+ .transaction-more-filters {flex:1 1 100%}
+ .transaction-more-filters>summary {min-height:44px;display:flex;align-items:center;cursor:pointer}
  .receiving-filter {flex-wrap:wrap;gap:.75rem}
  .receiving-filter label {flex:1 1 16rem;max-width:32rem}
  input,select {font-size:1rem;min-height:46px;border-radius:.5rem}
@@ -16,7 +18,7 @@
  .receiving-pagination label {gap:.5rem}
  .receiving-pagination select {min-width:5rem}
  @media screen {
-  .transaction-page-title {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+  .transaction-page-title,.transaction-list caption.transaction-page-title {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
  }
  @media(max-width:760px) {
   .transaction-heading-actions {width:100%;margin-inline-start:0}
@@ -38,6 +40,7 @@
  li>a>div:first-child,li>[aria-disabled]>div:first-child {display:grid;grid-column:1;overflow-wrap:anywhere}
  li .transaction-amount {grid-column:1;max-width:100%;text-align:start}
  li small {grid-column:1/-1;overflow-wrap:anywhere} [aria-disabled] {opacity:.8}
+ li>a.transaction-source,td a.transaction-source {display:flex;align-items:center;width:fit-content;max-width:100%;min-height:44px;padding:0 1rem;border:0;background:none;color:var(--link,var(--primary,#126451));text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere} td a.transaction-source {padding:0}
  .transaction-month h3 {font-size:1rem;margin:1rem 0 .2rem}
  a:focus-visible {outline:3px solid var(--focus,#2563eb);outline-offset:3px}
  @media(max-width:420px){li>a,li>[aria-disabled]{padding:.8rem;gap:.55rem}.transaction-amount{font-size:.95rem}}

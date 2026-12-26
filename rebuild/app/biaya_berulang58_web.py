@@ -135,6 +135,9 @@ def list_filters(q,status):
 @router.get(BASE)
 def listing(request:Request,page:int=1,q:str='',status:str='semua'):
     session=active(request)
+    from .expenses_web import shell
+    workspace=shell(request,session,'berulang')
+    if workspace is not None:return workspace
     if status not in read.STATUSES or len(q)>100 or any(ord(c)<32 or 127<=ord(c)<=159 for c in q):raise HTTPException(422,'Filter jadwal tidak valid.')
     from .list_paging import offset
     try:offset(page)

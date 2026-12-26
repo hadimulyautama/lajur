@@ -95,10 +95,9 @@ def report(conn,cutoff,page=1):
     assets=asset_sources(conn)
     settlements=settlement_sources(conn)
     sql=sources(conn,payments=payments,assets=assets,settlements=settlements);params=(cutoff,)*((4 if payments else 3)+int(assets)+int(settlements))
-    rows=conn.execute(sql+" SELECT modul,id,item,pemasok_id,nama_pemasok,tanggal,jatuh_tempo,nomor,jumlah,dibayar,sisa,akun_utang FROM posisi WHERE sisa>0 ORDER BY jatuh_tempo NULLS LAST,tanggal,modul,id,item LIMIT %s OFFSET %s",params+(list_size()+1,list_offset(page))).fetchall()
-    totals=conn.execute(sql+" SELECT coalesce(sum(sisa),0),coalesce(sum(sisa) FILTER(WHERE jatuh_tempo IS NULL),0),coalesce(sum(sisa) FILTER(WHERE jatuh_tempo<%s),0) FROM posisi WHERE sisa>0",params+(cutoff,)).fetchone()
-    suppliers=conn.execute(sql+" SELECT pemasok_id,(array_agg(nama_pemasok ORDER BY tanggal DESC,modul,id,item))[1],sum(sisa) FROM posisi WHERE sisa>0 GROUP BY pemasok_id ORDER BY pemasok_id",params).fetchall()
-    control=conn.execute(multibar.partial.read_sql(conn,'WITH RECURSIVE '+sql.removeprefix('WITH ')+""", kelompok(kode) AS(
+    # One statement: every figure comes from the same single evaluation of the
+    # positions, which is by far the most expensive part of this report.
+    found=conn.execute(multibar.partial.read_sql(conn,'WITH RECURSIVE '+sql.removeprefix('WITH ')+""", kelompok(kode) AS(
  SELECT kode FROM lajur.rekening WHERE kode='2100' AND kategori='liabilitas'
  UNION SELECT r.kode FROM lajur.rekening r JOIN kelompok k ON r.induk_kode=k.kode WHERE r.kategori='liabilitas'
  ), kontrol(kode) AS(
@@ -106,9 +105,29 @@ def report(conn,cutoff,page=1):
  ), buku AS(
  SELECT b.akun,sum(b.kredit::numeric-b.debit::numeric)nilai FROM lajur.baris_jurnal b JOIN lajur.jurnal j ON(j.perusahaan_id,j.id)=(b.perusahaan_id,b.jurnal_id)
  WHERE j.tanggal<=%s GROUP BY b.akun
- ), pembantu AS(SELECT akun_utang,sum(sisa)nilai FROM posisi GROUP BY akun_utang)
- SELECT k.kode,r.nama,coalesce(b.nilai,0),coalesce(p.nilai,0),coalesce(b.nilai,0)-coalesce(p.nilai,0)
- FROM kontrol k JOIN lajur.rekening r ON r.kode=k.kode LEFT JOIN buku b ON b.akun=k.kode LEFT JOIN pembantu p ON p.akun_utang=k.kode ORDER BY k.kode"""),params+(cutoff,)).fetchall()
+ ), pembantu AS(SELECT akun_utang,sum(sisa)nilai FROM posisi GROUP BY akun_utang
+ ), halaman AS(
+ SELECT modul,id,item,pemasok_id,nama_pemasok,tanggal,jatuh_tempo,nomor,jumlah,dibayar,sisa,akun_utang,
+ row_number()OVER(ORDER BY jatuh_tempo NULLS LAST,tanggal,modul,id,item)urut
+ FROM posisi WHERE sisa>0 ORDER BY urut LIMIT %s OFFSET %s
+ ), pemasok AS(
+ SELECT pemasok_id,(array_agg(nama_pemasok ORDER BY tanggal DESC,modul,id,item))[1]nama,sum(sisa)sisa FROM posisi WHERE sisa>0 GROUP BY pemasok_id
+ )
+ SELECT 'baris'bagian,urut,modul,id,item,pemasok_id,nama_pemasok,tanggal,jatuh_tempo,nomor,jumlah,dibayar,sisa,akun_utang FROM halaman
+ UNION ALL
+ SELECT 'total',1,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,coalesce(sum(sisa),0),coalesce(sum(sisa) FILTER(WHERE jatuh_tempo IS NULL),0),
+ coalesce(sum(sisa) FILTER(WHERE jatuh_tempo<%s),0),NULL FROM posisi WHERE sisa>0
+ UNION ALL
+ SELECT 'pemasok',row_number()OVER(ORDER BY pemasok_id),NULL,NULL,NULL,pemasok_id,nama,NULL,NULL,NULL,NULL,NULL,sisa,NULL FROM pemasok
+ UNION ALL
+ SELECT 'kontrol',row_number()OVER(ORDER BY k.kode),NULL,NULL,NULL,NULL,r.nama,NULL,NULL,NULL,
+ coalesce(b.nilai,0),coalesce(p.nilai,0),coalesce(b.nilai,0)-coalesce(p.nilai,0),k.kode
+ FROM kontrol k JOIN lajur.rekening r ON r.kode=k.kode LEFT JOIN buku b ON b.akun=k.kode LEFT JOIN pembantu p ON p.akun_utang=k.kode
+ ORDER BY 1,2"""),params+(cutoff,list_size()+1,list_offset(page),cutoff)).fetchall()
+    part=lambda name:[row[2:]for row in found if row[0]==name]
+    rows=part('baris');totals=part('total')[0][8:11]
+    suppliers=[(row[3],row[4],row[10])for row in part('pemasok')]
+    control=[(row[11],row[4],*row[8:11])for row in part('kontrol')]
     return dict(rows=rows,total=totals[0],undetermined=totals[1],overdue=totals[2],suppliers=suppliers,control=control,includes_receipt_invoice=settlements)
 
 

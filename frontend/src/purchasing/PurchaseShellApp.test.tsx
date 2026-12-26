@@ -42,22 +42,22 @@ function mount(family:'receiving'|'purchasing',path:string){
 }
 function stable(shell:Element|null,heading:Element|null){
  expect(document.querySelector('[data-purchase-shell]')).toBe(shell);expect(document.querySelector('h1')).toBe(heading);expect(document.querySelectorAll('h1')).toHaveLength(1);
- expect(document.querySelectorAll('[data-purchase-navigation]')).toHaveLength(1);expect(document.querySelectorAll('[data-purchase-stage]')).toHaveLength(7);
+ expect(document.querySelectorAll('[data-purchase-navigation]')).toHaveLength(1);expect(document.querySelectorAll('[data-purchase-stage]')).toHaveLength(6);
  expect(document.querySelector('[data-purchase-stage="retur"]')).not.toBeNull();expect(document.querySelector('[data-purchase-stage="utang"]')).not.toBeNull();
 }
 it('Receiving retains the actual SSR shell during delayed bootstrap, empty list and source navigation',async()=>{
  holdBootstrap=true;const {shell,heading,router}=mount('receiving','/?q=fixture&page=2&per_page=50');stable(shell,heading);
  await act(async()=>{bootstrapReply(reply(session));});await screen.findByText('Belum ada penerimaan yang cocok.');stable(shell,heading);
- await userEvent.click(screen.getByRole('link',{name:'Terima barang'}));await screen.findByText('Belum ada Pemesanan barang yang cocok.');stable(shell,heading);
+ await userEvent.click(screen.getByRole('link',{name:'Terima barang'}));await screen.findByText('Tidak ada Pemesanan yang menunggu barang.');stable(shell,heading);
  expect(router.state.location.pathname).toBe('/orders');expect(document.querySelector('[data-purchase-stage="penerimaan"]')).toHaveAttribute('aria-current','page');expect(calls.every(c=>c.method==='GET')).toBe(true);
 });
 it.each([false,true])('Purchasing Retur keeps shell, active stage and list context through source/Back/Forward (mobile model=%s)',async mobile=>{
  vi.stubGlobal('matchMedia',vi.fn(()=>({matches:mobile,addEventListener:vi.fn(),removeEventListener:vi.fn()})));
  const {shell,heading,router}=mount('purchasing','/retur?q=fixture&page=2&per_page=50');await screen.findByText('Belum ada transaksi yang cocok.');stable(shell,heading);
- await userEvent.click(screen.getByRole('link',{name:/Catat retur/}));await screen.findByText('Belum ada dokumen sumber yang cocok.');stable(shell,heading);
- expect(document.querySelector('#page-back')).toHaveAttribute('href','/pembelian/penyelesaian/retur');expect(document.querySelector('[data-purchase-stage="retur"]')).toHaveAttribute('aria-current','page');
+ await userEvent.click(screen.getByRole('link',{name:/Catat retur/}));await screen.findByText('Tidak ada tagihan yang barangnya masih bisa diretur.');stable(shell,heading);
+ expect(document.querySelector('#page-back')).toHaveAttribute('href','/pembelian/penyelesaian/retur?q=fixture&page=2&per_page=50');expect(document.querySelector('[data-purchase-stage="retur"]')).toHaveAttribute('aria-current','page');
  await act(async()=>{await router.navigate(-1);});await screen.findByText('Belum ada transaksi yang cocok.');expect(router.state.location.search).toBe('?q=fixture&page=2&per_page=50');stable(shell,heading);
- await act(async()=>{await router.navigate(1);});await screen.findByText('Belum ada dokumen sumber yang cocok.');stable(shell,heading);expect(calls.every(c=>c.method==='GET')).toBe(true);
+ await act(async()=>{await router.navigate(1);});await screen.findByText('Tidak ada tagihan yang barangnya masih bisa diretur.');stable(shell,heading);expect(calls.every(c=>c.method==='GET')).toBe(true);
 });
 it('bootstrap denial keeps the shell and announces blocked navigation without dispatching a write',async()=>{
  denied=true;const {shell,heading}=mount('purchasing','/retur');await screen.findByText('Akses fixture ditolak.');stable(shell,heading);
