@@ -20,14 +20,14 @@ const posted=(r:Asset)=>r.depreciated_minor===null?'':'Terbukukan '+rupiah(r.dep
 const COLUMNS:Column<Asset>[]=[
  {label:'Aset',cell:r=><><strong>{r.name}</strong><small>{r.number}</small></>},
  {label:'Kategori',cell:r=>r.category||'—'},
- {label:'Penerimaan',cell:r=>RECEIVING[r.receiving]},
+ {label:'Kesiapan penggunaan',cell:r=>RECEIVING[r.receiving]},
  {label:'Penyusutan',cell:r=><>{DEPRECIATION[r.depreciation]}{posted(r)&&<small>{posted(r)}</small>}</>},
  {label:'Perolehan',cell:acquisition},
  {label:'Nilai buku',amount:true,cell:book},
 ];
 function Assets({session,onLost}:{session:Session;onLost:()=>void}){
  const{params,set}=useFilter();const status=labelOf(RECEIVING,params.get('status'));
- return <PagedTransactions<Asset> identity={[...scope(session),'asset-register',status]} title="Aset Tetap" titleRole="page" description="Penerimaan, penyusutan dan nilai buku setiap aset." searchLabel="Cari nama, nomor atau kategori" unit="aset" onAccessLost={onLost} columns={COLUMNS} monthly={false}
+ return <PagedTransactions<Asset> identity={[...scope(session),'asset-register',status]} title="Aset Tetap" titleRole="page" description="Kesiapan penggunaan, penyusutan dan nilai buku setiap aset." searchLabel="Cari nama, nomor atau kategori" unit="aset" onAccessLost={onLost} columns={COLUMNS} monthly={false}
   action={<a className="btn btn-primary" href="/aset-tetap/baru">Tambah aset</a>}
   filters={<Select label="Status aset" value={status} options={[['semua','Semua'],...Object.entries(RECEIVING)]} onChange={value=>set('status',value==='semua'?'':value)}/>}
   empty={params.get('q')||status!=='semua'?'Tidak ada aset yang sesuai filter.':'Belum ada aset tetap.'}

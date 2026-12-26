@@ -34,6 +34,18 @@ class Presentation(TestCase):
         self.assertEqual(name['value'],raw['nama']);self.assertNotIn('value="Lama"',html)
         self.assertIn('value="'+key+'"',html);self.assertIn('name="nomor"',html)
         number=[a for t,a in tags if t=='input'and a.get('name')=='nomor'][0];self.assertIn('readonly',number)
+    def test_purchase_source_is_named_and_linked_while_its_saved_note_is_kept(self):
+        doc=uuid4();note='Dari Pembelian '+str(doc);item=dict(id=self.asset,revisi=2,nomor='AST-1',nama='Mesin',kategori='',catatan=note,mode='dengan')
+        html=self.html(register.form_html(self.request,self.active,item,'ubah_info',source=(doc,'PA-2026-000002')));tags=Tags(html).tags
+        self.assertIn('<a href="/pembelian-aset/dokumen/'+str(doc)+'?tab=tagihan">PA-2026-000002</a>',html)
+        self.assertEqual([a['value']for t,a in tags if t=='input'and a.get('name')=='catatan'],[note])
+        self.assertLess(html.index('<details'),html.index('name="catatan"'));self.assertGreater(html.index('</details>'),html.index('name="catatan"'))
+        radios=[a for t,a in tags if t=='input'and a.get('type')=='radio']
+        self.assertEqual([(a['name'],a['value'],'checked'in a,'required'in a)for a in radios],[('mode','belum_ditentukan',False,True),('mode','dengan',True,True),('mode','tanpa',False,True)])
+        # A note the user wrote, or one without a canonical source, is never reinterpreted.
+        for text,source in((note+' lalu dipindah',(doc,'PA-2')),(note,None)):
+            html=self.html(register.form_html(self.request,self.active,dict(item,catatan=text),'ubah_info',source=source))
+            self.assertNotIn('<details',html);self.assertIn('value="'+text+'"',html)
     def test_uncertain_editor_has_shared_guard_and_only_outcome_escape(self):
         key=str(uuid4());raw=dict(permintaan=key,revisi='0',nama='Mesin',nomor='',kategori='',catatan='',mode='tanpa')
         html=self.html(register.form_html(self.request,self.active,dict(id=self.asset),'tambah',values=raw,uncertain=True))
