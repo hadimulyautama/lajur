@@ -4067,6 +4067,17 @@
             "type": "string",
             "pattern": "^/pembelian/(tagihan|penyelesaian/dokumen)/[0-9a-f-]{36}$",
             "maxLength": 100
+          },
+          "source": {
+            "description": "The document a listed return or refund came from; null elsewhere.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseSourceReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -4976,6 +4987,29 @@
             "type": "boolean"
           }
         }
+      },
+      "PurchaseSourceReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "receipt",
+              "invoice",
+              "direct_invoice",
+              "return",
+              "asset_invoice"
+            ]
+          },
+          "document_id": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        "required": [
+          "kind",
+          "document_id"
+        ]
       }
     }
   }

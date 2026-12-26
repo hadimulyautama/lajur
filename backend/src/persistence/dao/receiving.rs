@@ -323,7 +323,7 @@ impl Dao {
                 Rpc::PurchasePaymentsRead=>sqlx::query_scalar(super::purchase_documents::PAYMENTS_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::AssetDocumentsRead=>sqlx::query_scalar(super::purchase_documents::ASSETS_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::PurchaseDocumentsRead=>sqlx::query_scalar(super::purchase_documents::READ_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
-                Rpc::PurchaseRead=>sqlx::query_scalar(if kind==Some("asset_receipt_context"){super::asset_receipt::CONTEXT_SQL}else if kind==Some("asset_receipt_choices"){super::asset_receipt::CHOICES_SQL}else{super::purchasing::READ_SQL}).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::PurchaseRead=>sqlx::query_scalar(if kind==Some("asset_receipt_context"){super::asset_receipt::CONTEXT_SQL}else if kind==Some("asset_receipt_choices"){super::asset_receipt::CHOICES_SQL}else if kind==Some("documents"){super::purchasing::DOCUMENTS_SQL}else{super::purchasing::READ_SQL}).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::PurchasePreview=>sqlx::query_scalar(if receipt77{super::asset_receipt::PREVIEW_SQL}else{super::purchasing::PREVIEW_SQL}).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::PurchaseApply=>sqlx::query_scalar(if receipt77{super::asset_receipt::APPLY_SQL}else{super::purchasing::APPLY_SQL}).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::AdvanceRead=>sqlx::query_scalar(super::advances::READ_SQL).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,

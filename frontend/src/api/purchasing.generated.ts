@@ -598,6 +598,8 @@ export interface components {
             /** @enum {string} */
             origin: "direct" | "receipt" | "asset";
             detail_path: string;
+            /** @description The document a listed return or refund came from; null elsewhere. */
+            source?: components["schemas"]["PurchaseSourceReference"] | null;
         };
         PurchaseAction: {
             allowed: boolean;
@@ -787,6 +789,11 @@ export interface components {
             items: components["schemas"]["AssetReceiptChoice"][];
             page: number;
             more: boolean;
+        };
+        PurchaseSourceReference: {
+            /** @enum {string} */
+            kind: "receipt" | "invoice" | "direct_invoice" | "return" | "asset_invoice";
+            document_id: components["schemas"]["Id"];
         };
     };
     responses: never;

@@ -40,6 +40,7 @@
  li>a>div:first-child,li>[aria-disabled]>div:first-child {display:grid;grid-column:1;overflow-wrap:anywhere}
  li .transaction-amount {grid-column:1;max-width:100%;text-align:start}
  li small {grid-column:1/-1;overflow-wrap:anywhere} [aria-disabled] {opacity:.8}
+ li>a.transaction-source,td a.transaction-source {display:flex;align-items:center;width:fit-content;max-width:100%;min-height:44px;padding:0 1rem;border:0;background:none;color:var(--link,var(--primary,#126451));text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere} td a.transaction-source {padding:0}
  .transaction-month h3 {font-size:1rem;margin:1rem 0 .2rem}
  a:focus-visible {outline:3px solid var(--focus,#2563eb);outline-offset:3px}
  @media(max-width:420px){li>a,li>[aria-disabled]{padding:.8rem;gap:.55rem}.transaction-amount{font-size:.95rem}}

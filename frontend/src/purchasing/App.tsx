@@ -1,6 +1,6 @@
 import {waktu} from '../components/waktu';
 import {AssetReceiptForm} from './AssetReceiptForm';
-import {SourceDocument226} from './SourceDocument226';
+import {SourceDocument226,sourceDocumentPath} from './SourceDocument226';
 import {usePurchaseNavigation} from './usePurchaseNavigation';
 import {purchaseParent,returnOrigin} from './purchase-stage';
 import {useKnownKind} from './knownKind';
@@ -66,9 +66,16 @@ function status(row:Schema['PurchaseDocumentSummary']){
  if(row.kind==='return')return row.remaining_minor==='0'?'Refund selesai':row.remaining_minor===row.total_minor?'Menunggu refund':'Refund sebagian';return'Dicatat';
 }
 const partial=(r:Schema['PurchaseDocumentSummary'])=>r.kind!=='refund'&&r.status==='active'&&r.remaining_minor!=='0'&&r.remaining_minor!==r.total_minor?' · sisa '+rupiah(r.remaining_minor):'';
+/** Straight to the purchase of a return, or to the return of a refund. */
+function origin(r:Schema['PurchaseDocumentSummary']):TransactionRow['source']{
+ const path=r.source&&sourceDocumentPath({...r.source,number:r.source_number}),base='/pembelian/penyelesaian';
+ if(!path)return undefined;
+ const label=(r.kind==='refund'?'Buka retur asal ':'Buka tagihan asal ')+r.source_number;
+ return path.startsWith(base+'/')?{label,to:path.slice(base.length)}:{label,href:path};
+}
 function List({session,kind,onAccessLost}:{session:Session;kind:Kind;onAccessLost:()=>void}){
  const location=useLocation(),here={returnTo:location.pathname+location.search};
- const render=(r:Schema['PurchaseDocumentSummary']):TransactionRow=>({id:r.document_id,date:r.date,name:r.supplier.label,number:r.number,amount:r.total_minor,status:status(r),hint:r.kind==='invoice'?(r.origin==='direct'?'Tagihan langsung':'Dari penerimaan')+' · '+r.source_number+partial(r):(r.kind==='refund'?'Retur ':r.origin==='asset'?'Aset tetap · Tagihan ':'Tagihan ')+r.source_number+partial(r),...r.origin==='direct'?{href:r.detail_path}:{to:'/dokumen/'+r.document_id}});
+ const render=(r:Schema['PurchaseDocumentSummary']):TransactionRow=>({id:r.document_id,date:r.date,name:r.supplier.label,number:r.number,amount:r.total_minor,status:status(r),hint:r.kind==='invoice'?(r.origin==='direct'?'Tagihan langsung':'Dari penerimaan')+' · '+r.source_number+partial(r):origin(r)?((r.origin==='asset'?'Aset tetap':'Barang')+partial(r)):(r.kind==='refund'?'Retur ':r.origin==='asset'?'Aset tetap · Tagihan ':'Tagihan ')+r.source_number+partial(r),source:origin(r),...r.origin==='direct'?{href:r.detail_path}:{to:'/dokumen/'+r.document_id}});
  const action=kind==='invoice'?<div className="receiving-actions"><a className="btn btn-outline-secondary" href="/pembelian/tagihan/baru">＋ Tagihan langsung</a>{supplierMoney()&&<Link className="btn btn-outline-secondary" to="/uangsupplier/baru/direct_goods_advance?from=/pembelian/penyelesaian/tagihan">＋ DP pembelian langsung</Link>}<Link className="btn btn-primary" to="/sumber/invoice" state={here}>Tagih penerimaan</Link></div>:<Link className="btn btn-primary" to={'/sumber/'+kind} state={here}>＋ {kind==='return'?'Catat retur':'Terima refund'}</Link>;
  const refunds=kind==='return'&&<Link className="btn btn-outline-secondary" to="/refund">Riwayat refund</Link>;
  return <PagedTransactions identity={[...scope(session),'documents',kind]} titleRole="page" title={kind==='refund'?'Riwayat refund':labels[kind]+' Pembelian'} description={kind==='invoice'?'Tagihan langsung dan dari penerimaan berada dalam daftar yang sama.':kind==='return'?'Nilai barang dan aset tetap yang dikembalikan menjadi kredit pemasok sampai uangnya diterima.':'Uang yang sudah diterima dari pemasok atas retur barang dan aset tetap.'} action={refunds?<div className="receiving-actions">{refunds}{session.capabilities.write&&action}</div>:session.capabilities.write?action:undefined} empty="Belum ada transaksi yang cocok." onAccessLost={onAccessLost}

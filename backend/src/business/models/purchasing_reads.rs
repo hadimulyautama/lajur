@@ -130,6 +130,7 @@ pub enum Origin {
     Receipt,
     Asset,
 }
+dto!(SourceRef {kind:KindSource,document_id:Id});
 dto!(Summary {
     document_id: Id,
     event_id: Id,
@@ -143,7 +144,9 @@ dto!(Summary {
     total_minor: String,
     remaining_minor: String,
     origin: Origin,
-    detail_path: String
+    detail_path: String,
+    // Only the list names it, and only for a return or refund.
+    source: Option<SourceRef>
 });
 dto!(Availability {allowed:bool,reason:Option<String>});
 dto!(Actions {
@@ -261,6 +264,10 @@ mod tests {
         for name in ["documents_invoice", "documents_return", "documents_refund"] {
             serde_json::from_value::<Page<Summary>>(sample[name].clone()).unwrap();
         }
+        let mut named = sample["documents_return"].clone();
+        named["items"][0]["source"] = serde_json::json!({"kind":"asset_invoice","document_id":"00000000-0000-4000-8000-000000000001"});
+        let named: Page<Summary> = serde_json::from_value(named).unwrap();
+        assert!(matches!(named.items[0].source.as_ref().unwrap().kind, KindSource::AssetInvoice));
         serde_json::from_value::<Source>(sample["source"].clone()).unwrap();
         serde_json::from_value::<Page<PaymentEntry>>(sample["payments"].clone()).unwrap();
         for name in ["paid_invoice", "return", "refund"] {
