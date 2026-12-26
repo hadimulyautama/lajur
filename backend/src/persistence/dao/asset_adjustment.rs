@@ -26,6 +26,8 @@ fn action_refusal(message:&str)->Option<Failure>{
   "Periksa status, jurnal aktual dan periode lama yang tertunda; tanggal tidak digeser"|"Pemisahan tidak boleh melewati periode jadwal aktif"|"Revisi tidak boleh melewati periode jadwal aktif"=>("conflict","input.efektif","Tanggal efektif belum dapat dipakai: di masa depan, mendahului pembukuan terakhir, atau masih ada penyusutan yang belum dibukukan."),
   "Tanggal adopsi tidak boleh mendahului sumber dan kesiapan pekerjaan"=>("validation","input.efektif","Tanggal efektif tidak boleh lebih awal dari tanggal sumber biaya dan kesiapannya."),
   "Tanpa Penyusutan tidak menerima umur, residu atau jadwal"|"Tanpa Penyusutan tidak menerima jadwal komponen"=>("validation","input.umur","Aset Tanpa Penyusutan tidak menerima umur, residu, atau tanggal mulai."),
+  "Rencana baru harus prospektif tanpa tanggal atau histori otomatis"=>("validation","input.mulai","Tanggal mulai tidak boleh sebelum tanggal efektif, dan tanggal pembukuan pertamanya tidak boleh sudah lewat."),
+  "Kesiapan jadwal baru belum terverifikasi"|"Kesiapan hasil pekerjaan belum mendukung mulai"=>("validation","input.mulai","Tanggal mulai tidak boleh sebelum aset atau hasil pekerjaannya siap digunakan."),
   "Total alokasi dan buku induk tidak cocok"=>("validation","input.jumlah_komponen","Jumlah nilai perolehan dan akumulasi semua komponen harus sama dengan nilai aset."),
   _=>return None};
  Some(Failure{code,field:field.into(),message:text})
@@ -61,7 +63,7 @@ pub fn read_refusal(kind:Option<&str>,state:&str,message:&str)->Option<Failure>{
 }
 #[cfg(test)]mod tests{use super::{apply_refusal,diagnostic,read_refusal,UNVERIFIED};
  #[test]fn an_action_refusal_names_its_cause_and_only_a_changed_version_is_one(){
-  for(text,code,field)in[("Komponen sudah dipisah atau dihentikan","conflict","input.jenis"),("Versi aset berubah; tinjau ulang","conflict","input.versi"),("Sumber sudah digunakan atau tidak mencukupi","insufficient_source","input.jumlah"),("Akun rugi pelepasan tidak sah","validation","input.akun_rugi"),("Periode tanggal efektif tertutup atau tidak tersedia","period_closed","input.efektif")]{
+  for(text,code,field)in[("Komponen sudah dipisah atau dihentikan","conflict","input.jenis"),("Versi aset berubah; tinjau ulang","conflict","input.versi"),("Sumber sudah digunakan atau tidak mencukupi","insufficient_source","input.jumlah"),("Akun rugi pelepasan tidak sah","validation","input.akun_rugi"),("Rencana baru harus prospektif tanpa tanggal atau histori otomatis","validation","input.mulai"),("Periode tanggal efektif tertutup atau tidak tersedia","period_closed","input.efektif")]{
    for f in[read_refusal(Some("penyesuaian"),"P0003",text).unwrap(),apply_refusal("P0003",text).unwrap()]{assert_eq!((f.code,f.field.as_str()),(code,field));assert!(!f.message.contains(text));}
    assert!(apply_refusal("40001",text).is_none());assert!(read_refusal(Some("penyesuaian"),"40001",text).is_none());}
   let f=read_refusal(Some("penyesuaian"),"P0003","private diagnostic").unwrap();assert_eq!((f.code,f.field.as_str()),("unavailable",UNVERIFIED));assert!(!f.message.contains("private"));
@@ -85,6 +87,10 @@ pub fn read_refusal(kind:Option<&str>,state:&str,message:&str)->Option<Failure>{
  }
 }
 pub const READ_SQL:&str="SELECT lajur.snapshot_perolehan_aset62(($2::jsonb->>'acquisition_id')::uuid,NULL::uuid,$1::text,coalesce($2::jsonb->'input','{}'::jsonb),NULL::uuid)";
+pub const OPTIONS:&str="sumber_penyesuaian";
+/// The same options, each with its Purchase number. The canonical reader alone decides
+/// which sources exist; the join only names them, within the caller's company.
+pub const OPTIONS_SQL:&str="WITH o AS MATERIALIZED(SELECT lajur.snapshot_perolehan_aset62(($2::jsonb->>'acquisition_id')::uuid,NULL::uuid,$1::text,coalesce($2::jsonb->'input','{}'::jsonb),NULL::uuid)v)SELECT o.v||jsonb_build_object('sources',(SELECT coalesce(jsonb_agg(s.value||jsonb_build_object('number',d.nomor)ORDER BY s.ordinality),'[]')FROM jsonb_array_elements(o.v->'sources')WITH ORDINALITY s LEFT JOIN lajur.dokumen_pembelian65 d ON d.perusahaan_id=(SELECT k.perusahaan_id FROM lajur.konteks()k)AND d.id::text=s.value->'source_identity'->>'document_id'))FROM o";
 pub const HISTORY_SQL:&str="SELECT lajur.baca_riwayat_penyesuaian80(($2::jsonb->>'acquisition_id')::uuid,$2::jsonb->'input')WHERE $1::text='riwayat_penyesuaian'";
 // Command targets the asset identity returned by the canonical read. The writer
 // checks tenant, locked financial fingerprint and global nonce. Do not invoke

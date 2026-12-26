@@ -7,11 +7,12 @@ function isoOf(text:string){
 }
 /** DD-MM-YYYY on every device. A bare date input follows the browser's language
  * instead, so the same day would read differently here than on server forms. */
-export function DateField({label,value,onChange,min,max,readOnly=false,optional=false}:{label:string;value:string;onChange:(iso:string)=>void;min?:string;max?:string;readOnly?:boolean;/** Empty is allowed; an unreadable date is passed on as typed, so the caller cannot mistake it for empty. */optional?:boolean}){
- const id=useId(),native=useRef<HTMLInputElement>(null);const[text,setText]=useState(human(value));
+export function DateField({label,value,onChange,min,max,readOnly=false,optional=false,id:given,error}:{label:string;value:string;onChange:(iso:string)=>void;min?:string;max?:string;readOnly?:boolean;/** Empty is allowed; an unreadable date is passed on as typed, so the caller cannot mistake it for empty. */optional?:boolean;id?:string;/** A caller's reason, shown when the date itself is readable. */error?:string}){
+ const generated=useId(),id=given??generated,native=useRef<HTMLInputElement>(null);const[text,setText]=useState(human(value));
  useEffect(()=>{if(value&&isoOf(text)!==value)setText(human(value));},[value]);
  const iso=isoOf(text);
- const problem=optional&&!text.trim()?'':!iso?'Gunakan tanggal-bulan-tahun, contoh 26-12-2026.':min&&iso<min?'Tidak boleh sebelum '+human(min)+'.':max&&iso>max?'Tidak boleh sesudah '+human(max)+'.':'';
+ const own=optional&&!text.trim()?'':!iso?'Gunakan tanggal-bulan-tahun, contoh 26-12-2026.':min&&iso<min?'Tidak boleh sebelum '+human(min)+'.':max&&iso>max?'Tidak boleh sesudah '+human(max)+'.':'';
+ const problem=own||error;
  const change=(next:string)=>{setText(next);const day=isoOf(next);onChange(day&&(!min||day>=min)&&(!max||day<=max)?day:optional?next.trim():'');};
  return <div className="field"><label htmlFor={id}>{label}</label><span className="date-field">
   <input id={id} type="text" inputMode="numeric" autoComplete="off" maxLength={10} placeholder="DD-MM-YYYY" value={text} readOnly={readOnly} onChange={e=>change(e.target.value)} aria-invalid={!!problem} aria-describedby={problem?id+'-error':undefined}/>

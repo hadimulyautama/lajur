@@ -18,4 +18,4 @@ const store=recoveryStore<Command>('lajur-asset-adjustment-pending',(v,s):v is C
 });
 export const remember=store.remember,pending=store.pending,forget=store.forget;
 export function verifiedAck(a:Schema['Applied'],c:Command,s:Session,assetId?:string){return !!a&&a.company_id===s.company_id&&a.asset_id===c.asset_id&&a.request_id===c.request_id&&uuid(a.asset_id)&&uuid(a.receipt_id)&&(!assetId||a.asset_id===assetId);}
-export function knownRollback(e:unknown,c:Command){return e instanceof ApiError&&[409,422].includes(e.status)&&['validation','conflict','period_closed'].includes(e.detail.code)&&e.detail.request_id===c.request_id;}
+export function knownRollback(e:unknown,c:Command){return e instanceof ApiError&&[409,422].includes(e.status)&&['validation','conflict','period_closed','insufficient_source'].includes(e.detail.code)&&e.detail.request_id===c.request_id;}
