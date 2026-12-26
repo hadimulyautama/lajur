@@ -5,6 +5,7 @@ source/ledger/tenant guard is authoritative. No private GRANT, balance writer,
 startup flag, fake registry, clock or fallback to an obsolete verified balance.
 """
 from uuid import UUID
+import psycopg
 from . import period_control_startup as successor
 MAX_MINOR=100_000_000_000_000
 PRESENT_SQL="SELECT to_regprocedure('lajur.kontrak_penyesuaian_aset()')IS NOT NULL"
@@ -73,3 +74,45 @@ def label(item):
     if item.get('pending_adjustment_source_count',0)>0:return 'Sumber perbaikan perlu direkonsiliasi'
     if item.get('adjustment_revision',0)>0:return 'Tanpa Penyusutan'if item['mode']=='tanpa'else'Jadwal per komponen'
     return None
+
+
+# What the canonical guard raises when a book cannot be proven. Lost access,
+# timeouts and connection failures are not evidence about a book: they surface.
+REFUSED=(ValueError,psycopg.errors.NoDataFound,psycopg.errors.TooManyRows,psycopg.errors.InvalidParameterValue)
+COMPONENT_SQL='''WITH book AS MATERIALIZED(
+ SELECT lajur.snapshot_perolehan_aset62(%s,NULL::uuid,'buku_penyesuaian','{}'::jsonb,NULL::uuid)b
+)SELECT c->>'name',(c->>'cost')::bigint,(c->>'accumulated')::bigint,(c->>'months')::integer,(c->>'posted_months')::integer,
+ (c->>'start')::date,(c->>'stop')::date,
+ CASE WHEN c->>'start'IS NOT NULL AND(c->>'posted_months')::integer<(c->>'months')::integer
+  THEN lajur.tanggal_susut63((c->>'start')::date,(c->>'posted_months')::integer+1)END
+ FROM book,jsonb_array_elements(b->'components')c ORDER BY lower(c->>'name'),c->>'id\''''
+COMPONENT=('name','cost','accumulated','months','posted_months','start','stop','next')
+
+def canonical(conn,ident):
+    """The same proven book Detail Aset and Penyesuaian show, for one asset.
+
+    None while this contract is not part of the build. An unproven book keeps no
+    amount and no revision, so callers can neither show an older figure nor
+    assume that the asset-level schedule still applies.
+    """
+    if not present(conn):return None
+    from . import aset_register as register
+    item=register.get(conn,ident)
+    if not item:return None
+    try:
+        with conn.transaction():
+            register._book_summaries(conn,[item]);item['components']=[]
+            if item.get('adjustment_revision',0)>0:
+                item['components']=[dict(zip(COMPONENT,row))for row in conn.execute(COMPONENT_SQL,(item['acquisition_id'],))]
+                if not item['components']:raise _bad()
+    except REFUSED:
+        item.update(recognized_amount=None,depreciated_amount=None,book_value=None,book_verified=False,
+            adjustment_revision=None,components=[],unreadable=True)
+    return item
+
+def by_component(book):return bool(book and(book.get('adjustment_revision')or 0)>0)
+
+def component_state(c):
+    if c['stop']:return 'Dihentikan'
+    if c['start']is None:return 'Belum dimulai'
+    return 'Selesai'if c['posted_months']>=c['months']else'Terjadwal'
