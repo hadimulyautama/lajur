@@ -34,6 +34,12 @@ class PurchasingShell(unittest.TestCase):
    for path in paths:self.assertEqual(self.client.get(shell.BASE+'/'+path).status_code,200)
    for path in ('uangsupplier/baru/arbitrary','uangsupplier/dokumen/'+doc+'/duplikat','uangsupplier/dokumen/not-an-id'):
     self.assertEqual(self.client.get(shell.BASE+'/'+path).status_code,404)
+ def test_asset_payment_keeps_asset_tabs_from_the_first_paint(self):
+  doc=str(uuid4());pay=shell.BASE+'/uangsupplier/dokumen/'+doc;origin='/pembelian-aset/dokumen/'+doc
+  with patch.dict(os.environ,LAJUR_SUPPLIER_MONEY71_ENABLED='1'),patch.object(shell.pembelian_navigasi67,'shell',return_value='')as nav:
+   for source,gate,expected in((origin+'?per_page=50#riwayat-pembayaran',True,True),(origin,False,False),('/pembelian/tagihan/'+doc,True,False),('https://contoh.invalid'+origin,True,False),('',True,False)):
+    with self.subTest(source=source,gate=gate),patch.object(shell.aset_gate62,'enabled',return_value=gate):
+     self.assertEqual(self.client.get(pay,params={'from':source}).status_code,200);self.assertEqual(nav.call_args.kwargs,dict(asset=expected));self.assertEqual(nav.call_args.args[0],'tagihan')
  def test_disabled_or_unknown_path_is_not_an_entrypoint(self):
   with patch.dict(os.environ,LAJUR_PURCHASING69_ENABLED='0'):
    self.assertEqual(self.client.get(shell.BASE+'/tagihan').status_code,404)

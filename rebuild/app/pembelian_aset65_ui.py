@@ -36,6 +36,11 @@ def select(name,label,items,value='',*,required=True):
     return '<label>'+h(label)+'<select name="'+h(name)+'"'+(' required'if required else'')+'><option value="">Pilih '+h(label.lower())+'</option>'+''.join('<option value="'+h(x['value'])+'"'+(' selected'if str(x['value'])==str(value)else'')+'>'+h(x['label'])+'</option>'for x in options)+'</select></label>'
 
 
+def account(record,code):
+    name=record.get('sumber',{}).get('akun',{}).get(str(code))
+    return h(code)+(' · '+h(name)if name else' (nama akun belum tersedia)')
+
+
 def goods(record):
     rows=[]
     for n,row in enumerate(record['snapshot']['item']):
@@ -117,7 +122,7 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True,receipt77_re
         panel=payments(record,writable,(link(root+'/keuangan/dp','Catat DP',secondary=True)+(link(root+'/keuangan/bayar','Catat Pembayaran')if balance['akui_aktif']and balance['utang']>0 else''))if writable and record['status']=='disetujui'else'')
         panel=panel if'lajur-purchase-payments'in panel else''
         if kind!='penawaran'and panel:body+=panel+'<section class="panel"><h2>Tagihan &amp; Pembayaran</h2>'
-        else:body+='<dl class="purchase-summary">'+''.join('<div><dt>'+h(label)+'</dt><dd>'+ui.money(int(balance[key]))+'</dd></div>'for key,label in(('gross','Nilai Tagihan'),('dp','DP belum dialokasikan'),('utang','Sisa Utang')))+'</dl><section class="panel"><h2>Tagihan &amp; Pembayaran</h2>'
+        else:body+=('<p>Status pembayaran: <strong>'+h(domain.payment_status(balance))+'</strong></p>'if balance['akui_aktif']else'')+'<dl class="purchase-summary">'+''.join('<div><dt>'+h(label)+'</dt><dd>'+ui.money(int(balance[key]))+'</dd></div>'for key,label in(('gross','Nilai Tagihan'),('dp','DP belum dialokasikan'),('utang','Sisa Utang')))+'</dl><section class="panel"><h2>Tagihan &amp; Pembayaran</h2>'
         body+=tax_ui.STYLE+'<p class="muted">'+('PPN dapat diatur per barang saat Catat Tagihan. Bunga dan biaya tambahan belum didukung.'if ppn_ready else'Pokok rupiah tanpa komponen PPN, bunga atau biaya tambahan. Komponen tersebut belum didukung di jalur ini.')+' Pencatatan Tagihan tidak mengaktifkan penyusutan.</p><div class="purchase-actions">'
         if writable and kind!='penawaran'and record['status']=='disetujui':
             if not panel:body+=link(root+'/keuangan/dp','Catat DP',secondary=True)
@@ -137,11 +142,14 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True,receipt77_re
             body+='<article class="asset-card"data-row-key="event:'+h(event)+'"><strong>'+h(label)+' · '+ui.money(int(amount))+'</strong><p>'+h(ui.day(day))+' · '+h(reference)+'</p>'
             if action=='akui':
                 body+='<details><summary>Rincian Tagihan yang dibukukan</summary><p>Nomor pemasok '+h(snapshot.get('data',{}).get('nomor_tagihan',''))+'</p>'
-                body+=tax_ui.details(snapshot)
+                body+=tax_ui.details(snapshot,lambda code:account(record,code))
                 for item in snapshot.get('data',{}).get('item',[]):
                     source=next((x for x in record['snapshot']['isian']['item']if x['id']==item['id']),None)
-                    body+='<p>'+h(source['nama']if source else item['id'])+' · harga satuan Tagihan '+h(item['harga'])+' rupiah · akun '+h(item['akun_aset'])+'</p>'
-                for unit in snapshot.get('basis_unit',[]):body+='<p>Unit '+h(unit['unit'])+' · nilai aset '+ui.money(int(unit['basis']))+' · akun '+h(unit['akun_aset'])+'</p>'
+                    body+='<p>'+h(source['nama']if source else item['id'])+' · harga satuan Tagihan '+h(item['harga'])+' rupiah · akun '+account(record,item['akun_aset'])+'</p>'
+                for unit in snapshot.get('basis_unit',[]):
+                    asset=record.get('sumber',{}).get('aset',{}).get(str(unit['unit']))
+                    body+='<p>'+('Aset <a href="/aset-tetap/'+h(asset[0])+'">'+h(asset[1])+' · '+h(asset[2])+'</a>'if asset else'Unit belum mempunyai nomor aset')+' · nilai aset '+ui.money(int(unit['basis']))+' · akun '+account(record,unit['akun_aset'])+'</p>'
+                if snapshot.get('basis_unit'):body+='<details><summary>ID teknis unit</summary>'+''.join('<p>'+h(unit['unit'])+'</p>'for unit in snapshot['basis_unit'])+'</details>'
                 body+='</details>'
             reversible=action!='balik'and str(event)not in inverses
             if action=='akui'and(record.get('settlement_history')or record.get('has_plan')):reversible=False

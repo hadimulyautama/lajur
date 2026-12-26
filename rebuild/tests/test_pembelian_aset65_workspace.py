@@ -103,6 +103,17 @@ class Workspace(unittest.TestCase):
   self.assertIn('Status penerimaan: <strong>Diterima',body);self.assertIn('?tab=tagihan">Lanjut ke Tagihan',body);self.assertIn(root+'/keuangan/akui',body)
   self.r['balance']['akui_aktif']=1;body=ui.detail(self.r,'penerimaan',writable=True)
   self.assertIn('href="'+root+'?tab=tagihan">Buka Tagihan',body);self.assertNotIn('Lanjut ke Tagihan',body);self.assertNotIn('/keuangan/akui',body)
+ def test_booked_bill_names_assets_and_accounts(self):
+  unit,asset=uuid4(),uuid4();item=self.r['snapshot']['isian']['item'][0]['id'];snapshot=dict(data=dict(nomor_tagihan='F-1',item=[dict(id=item,harga='600',akun_aset='1510')]),basis_unit=[dict(unit=str(unit),basis=60000,akun_aset='1510')])
+  self.r.update(events=[(uuid4(),'akui',None,None,date(2026,12,8),60000,'B-1',uuid4(),snapshot)],balance=dict(gross=60000,dp=0,utang=0,akui_aktif=1,bayar=60000,alokasi=0))
+  conn=Mock();conn.execute.return_value.fetchall.side_effect=[[('1510','Mesin')],[(unit,asset,'AST-1','Mesin baru')]];self.r['sumber']=d.source_names(conn,self.r)
+  self.assertEqual([x.args[1]for x in conn.execute.call_args_list],[(['1510'],),(self.r['id'],[str(unit)])])
+  body=ui.detail(self.r,'tagihan',writable=True)
+  self.assertIn('akun 1510 · Mesin',body);self.assertIn('Aset <a href="/aset-tetap/'+str(asset)+'">AST-1 · Mesin baru</a>',body);self.assertIn('<summary>ID teknis unit</summary><p>'+str(unit),body);self.assertIn('Status pembayaran: <strong>Lunas',body)
+  self.r['sumber']={};body=ui.detail(self.r,'tagihan',writable=True);self.assertIn('1510 (nama akun belum tersedia)',body);self.assertIn('Unit belum mempunyai nomor aset',body)
+ def test_payment_status_reads_the_lists_own_rule(self):
+  read=lambda **kw:d.payment_status(dict(dict(akui_aktif=1,utang=5,bayar=0,alokasi=0),**kw))
+  self.assertEqual([read(akui_aktif=0),read(),read(bayar=1),read(alokasi=1),read(utang=0)],['','Belum dibayar','Dibayar sebagian','Dibayar sebagian','Lunas'])
  def test_quote_stage_has_correct_next_action(self):
   self.r.update(jenis='penawaran',status='disetujui');body=ui.detail(self.r,'penerimaan',writable=True);self.assertIn('Buat Pemesanan',body);self.assertNotIn('Catat Penerimaan',body)
  def test_canceled_document_has_no_write_dead_ends(self):

@@ -99,6 +99,22 @@ def listing(conn,stage,*,q='',status='semua',page=1,size=20):
     return dict(items=[dict(zip(names,row))for row in rows[:size]],more=len(rows)>size)
 
 
+def payment_status(balance):
+    """The bill list's own reading of one balance; no new calculation."""
+    if not balance['akui_aktif']:return ''
+    return STAGE_STATUSES['tagihan']['lunas'if int(balance['utang'])==0 else'sebagian'if int(balance['bayar'])+int(balance['alokasi'])>0 else'belum_dibayar']
+
+
+def source_names(conn,record):
+    """Names of the accounts and assets a booked bill already points at. Read only."""
+    snapshots=[x[8]for x in record['events']if x[1]=='akui'];units=[u for s in snapshots for u in s.get('basis_unit',[])]
+    codes={str(x[k])for s in snapshots for k,rows in(('akun_aset',s.get('data',{}).get('item',[])),('akun_aset',s.get('basis_unit',[])),('akun_pajak',s.get('item_pajak',[])))for x in rows if x.get(k)}
+    names=dict(conn.execute('SELECT kode,nama FROM lajur.rekening WHERE kode=ANY(%s)',(sorted(codes),)).fetchall())if codes else{}
+    assets={str(r[0]):r[1:]for r in conn.execute('''SELECT i.unit_id,a.id,a.nomor,a.nama FROM lajur.identitas_unit_pembelian65 i
+     JOIN lajur.aset_register a ON(a.perusahaan_id,a.id)=(i.perusahaan_id,i.aset_id)WHERE i.dokumen_id=%s AND i.unit_id=ANY(%s::uuid[])''',(record['id'],[str(u['unit'])for u in units])).fetchall()}if units else{}
+    return dict(akun=names,aset=assets)
+
+
 def accounts(conn):
     from .kas_bank import KELOMPOK
     rows=conn.execute(KELOMPOK+'''SELECT r.kode,r.nama,r.kategori,r.saldo_normal,r.kode IN(SELECT kode FROM kas),

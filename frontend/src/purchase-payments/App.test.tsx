@@ -38,6 +38,14 @@ it('an asset invoice is paid, allocated and batched from its own document',async
  await mount({kind:'asset'},{'/payments?':{...payments,scope:'asset_purchase',kind:'pembelian'}});await screen.findByText('Nilai tagihan');
  expect(links()).toEqual(['Catat pembayaran','Tambah DP','Alokasikan DP','Bayar bersama tagihan lain','Terima sisa DP']);
 });
+it('an asset bill names its payment status next to the figures',async()=>{
+ const bill={...payments,scope:'asset_purchase',kind:'pesanan',advance_remaining_minor:'0'};
+ const status=async(values:object)=>{await mount({kind:'asset'},{'/payments?':{...bill,...values}});await screen.findByText('Total DP');const text=screen.queryByText(/Status pembayaran/)?.textContent;cleanup();return text;};
+ expect(await status({payable_minor:'0'})).toBe('Status pembayaran: Lunas');
+ expect(await status({})).toBe('Status pembayaran: Dibayar sebagian');
+ expect(await status({paid_minor:'0',allocated_minor:'0'})).toBe('Status pembayaran: Belum dibayar');
+ expect(await status({invoiced:false})).toBeUndefined();
+});
 it('a direct purchase allocates a supplier advance without an order',async()=>{
  await mount({kind:'direct'},{'/invoices?':page([invoice]),'/direct-goods-advances?':page([{remaining_minor:'500'}])});
  const link=await screen.findByRole('link',{name:'Alokasikan DP'});expect(link.getAttribute('href')).toContain('direct_goods_allocation?supplier='+id(4)+'&invoice='+id(3));

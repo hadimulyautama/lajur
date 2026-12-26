@@ -4,6 +4,7 @@ import {SourceDocument226} from './SourceDocument226';
 import {usePurchaseNavigation} from './usePurchaseNavigation';
 import {purchaseParent,returnOrigin} from './purchase-stage';
 import {useKnownKind} from './knownKind';
+import {assetStage,usePaymentSources} from './assetContext';
 import {originHref,sourceReturn,withOrigin} from '../supplier-money/navigation';
 import {usePurchaseShellGuard} from './usePurchaseShellGuard';
 import {usePurchaseDocumentEvidence} from './usePurchaseDocumentEvidence';
@@ -173,7 +174,10 @@ function Workspace({session}:{session:Session}){
  const known=useKnownKind(session,location.pathname,evidence?.kind);
  const fallback=purchaseParent(location.pathname,evidence?.kind??known);
  const origin=location.state?.returnTo;
- const moneyReturn=location.pathname.startsWith('/uangsupplier/')?sourceReturn(origin??new URLSearchParams(location.search).get('from'),fallback.replace('/pembelian/penyelesaian','')):undefined;
+ const payment=usePaymentSources(session,location.pathname);
+ // One payment settles one bill, which is also where its own Kembali and Batal lead.
+ const bill=payment?.summary.kind==='single_payment'?payment.sources[0]?.source_path:undefined;
+ const moneyReturn=location.pathname.startsWith('/uangsupplier/')?sourceReturn(origin??new URLSearchParams(location.search).get('from'),bill??fallback.replace('/pembelian/penyelesaian','')):undefined;
  // An advance or allocation opened from a bill returns to that bill; its form returns to the document first.
  const moneyFrom=location.pathname.startsWith('/dp/dokumen/')?new URLSearchParams(location.search).get('from'):null;
  const advanceBack=/\/(?:ubah|hapus)$/.test(location.pathname)?withOrigin(fallback,moneyFrom):originHref(moneyFrom)??undefined;
@@ -188,7 +192,7 @@ function Workspace({session}:{session:Session}){
   };
   link.addEventListener('click',click);return()=>link.removeEventListener('click',click);
  });
- usePurchaseNavigation({family:'purchasing',pathname:location.pathname,identity:session,evidence,back,blocked:lost||!!uncertain});
+ usePurchaseNavigation({family:'purchasing',pathname:location.pathname,identity:session,evidence,back,asset:assetStage(location.pathname,returnOrigin(location.pathname,location.search)??moneyReturn?.path,payment),blocked:lost||!!uncertain});
  return <>
   {lost?<State error={new Error('Akses atau perusahaan berubah. Buka kembali halaman pada perusahaan yang benar.')}/>:uncertain?<Recovery session={session} value={uncertain} onAccessLost={onAccessLost} resolved={ack=>{setUncertain(null);refreshApplied(session,ack.document_id);navigate('/dokumen/'+ack.document_id,{replace:true});}}/>:<Routes>
    <Route path="/" element={<List session={session} kind="invoice" onAccessLost={onAccessLost}/>}/>{(['invoice','return','refund']as const).map(kind=><Route key={kind} path={routes[kind]} element={<List session={session} kind={kind} onAccessLost={onAccessLost}/>}/>)}

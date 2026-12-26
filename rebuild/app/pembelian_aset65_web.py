@@ -170,6 +170,7 @@ def detail(request:Request,ident:UUID,tab:str='tagihan'):
         if source is None:raise HTTPException(404,'Dokumen Pembelian Aset tidak ditemukan.')
         if tab!='penawaran'and source[1]:return redirected(source[1],tab)
         record=read_record(c,ident);ppn_ready=domain.tax_ready(c);receipt77_ready=receipt77_eligible(c,record)
+        if tab=='tagihan':record['sumber']=domain.source_names(c,record)
     def load():
         record['nama_pelaku']=labels(active[1],{row[3]for row in record['versions']})
         return '<div class="purchase-workflow">'+view.detail(record,tab,writable=gate.writable(),ppn_ready=ppn_ready,include_nav=False,receipt77_ready=receipt77_ready)+'</div>'

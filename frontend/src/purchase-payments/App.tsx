@@ -10,6 +10,7 @@ import type {components} from '../api/purchase-documents.generated';
 import type {components as AdvanceComponents} from '../api/advances.generated';
 import type {components as ReceivingComponents} from '../api/generated';
 import type {components as MoneyComponents} from '../api/supplier-money-generated';
+import {ASSET_STATUSES} from '../purchase-documents/api';
 import '../receiving/receiving.scss';
 
 type Payments=components['schemas']['Payments'];
@@ -35,6 +36,8 @@ function Facts({rows}:{rows:[string,string][]}){return <dl className="receiving-
 function Action({href,children,main=false}:{href:string;children:ReactNode;main?:boolean}){return <a className={'btn btn-'+(main?'primary':'outline-secondary')} href={href}>{children}</a>;}
 function Failure({error,retry}:{error:unknown;retry:()=>void}){return <div role="alert" className="receiving-error">{error instanceof Error?error.message:'Data belum dapat dimuat.'}<button type="button" className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button></div>;}
 
+/** The same reading of paid, allocated and owed as the asset bill list. */
+const paymentStatus=(v:Payments)=>ASSET_STATUSES[!owed(v.payable_minor)?'lunas':owed(v.paid_minor)||owed(v.allocated_minor)?'sebagian':'belum_dibayar'];
 /** Asset purchase: advances and payments are recorded on the document itself. */
 function Purchase({session,source}:{session:Session;source:Source}){
  const query=useQuery({queryKey:['purchase-payments',...scope(session),source.id],queryFn:({signal})=>get<Payments>(DOCUMENTS,'/payments?'+new URLSearchParams({id:source.id}),session,signal)});
@@ -43,6 +46,7 @@ function Purchase({session,source}:{session:Session;source:Source}){
  const v=query.data,write=source.writable&&session.capabilities.write&&v.status==='disetujui'&&v.kind!=='penawaran';
  const root='/pembelian-aset/dokumen/'+v.id,held=owed(v.advance_remaining_minor),due=v.invoiced&&owed(v.payable_minor);
  return <section className="receiving-section"><h3>Uang muka dan pembayaran</h3>
+  {v.invoiced&&<p className="receiving-note">Status pembayaran: <strong>{paymentStatus(v)}</strong></p>}
   <Facts rows={[...(v.invoiced?[['Nilai tagihan',v.gross_minor]] as [string,string][]:[]),['Total DP',v.advance_minor],['DP dialokasikan',v.allocated_minor],...(owed(v.refunded_minor)?[['DP dikembalikan',v.refunded_minor]] as [string,string][]:[]),['Sisa DP',v.advance_remaining_minor],...(v.invoiced?[['Dibayar',v.paid_minor],['Sisa utang',v.payable_minor]] as [string,string][]:[])]}/>
   {write&&<div className="receiving-actions">
    {due&&<Action main href={root+'/keuangan/bayar'}>Catat pembayaran</Action>}

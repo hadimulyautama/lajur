@@ -40,19 +40,19 @@ def summary(snapshot):
     return '<div class="purchase-tax-summary"><h3>Ringkasan Tagihan</h3><dl>'+''.join('<dt>'+label+'</dt><dd>'+ui.money(int(snapshot[key]))+'</dd>'for key,label in labels)+'</dl><p>Kas tidak berubah. Penyusutan belum dimulai.</p></div>'
 
 
-def item_snapshot(item):
+def item_snapshot(item,account=h):
     label={'tanpa_pajak':'Tanpa PPN','belum_termasuk':'Harga belum termasuk PPN','termasuk':'Harga sudah termasuk PPN'}[item['mode_pajak']]
     if item['mode_pajak']!='tanpa_pajak':label+=' · '+('PPN Masukan'if item['kredit_ppn']=='masukan'else'PPN menambah nilai aset')
     body='<article class="purchase-tax"><h4>'+h(item['nama'])+'</h4><p>'+h(label)+'</p>'
     for key,name in(('nilai_input','Jumlah harga yang diisi'),('nilai_dasar','Neto'),('ppn','PPN'),('bruto','Total Tagihan'),('nilai_aset','Nilai aset')):body+='<span class="purchase-tax-value">'+name+': '+h(ui.money(int(item[key])))+'</span>'
     tax=item.get('data_pajak')
     if tax:
-        body+='<p class="purchase-tax-snapshot">Tarif tersimpan '+h(tax.get('tarif','—'))+'% · berlaku mulai '+h(ui.day(tax['mulai'])if tax.get('mulai')else'—')+' · bukti '+h(tax.get('referensi_bukti')or'—')+' · akun PPN '+h(item.get('akun_pajak')or'—')+'</p>'
+        body+='<p class="purchase-tax-snapshot">Tarif tersimpan '+h(tax.get('tarif','—'))+'% · berlaku mulai '+h(ui.day(tax['mulai'])if tax.get('mulai')else'—')+' · bukti '+h(tax.get('referensi_bukti')or'—')+' · akun PPN '+(account(item['akun_pajak'])if item.get('akun_pajak')else'—')+'</p>'
     return body+'</article>'
 
 
-def details(snapshot):
-    return summary(snapshot)+''.join(item_snapshot(x)for x in snapshot['item_pajak'])if has_snapshot(snapshot)else''
+def details(snapshot,account=h):
+    return summary(snapshot)+''.join(item_snapshot(x,account)for x in snapshot['item_pajak'])if has_snapshot(snapshot)else''
 
 
 JS=r'''
