@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Lajur Asset Adjustment \u2014 held combined successor",
+    "title": "Lajur Asset Adjustment — held combined successor",
     "version": "1.0.0"
   },
   "paths": {
@@ -220,6 +220,97 @@
               "minimum": 1,
               "maximum": 5,
               "default": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/assets/adjustments/acquisitions/{id}/history": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Canonical response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/History"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Canonical response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Canonical response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Canonical response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Canonical response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                10,
+                20,
+                50,
+                100
+              ],
+              "default": 10
             }
           }
         ]
@@ -900,6 +991,231 @@
           }
         },
         "description": "Twenty server-filtered hints per call from existing canonical bounded100 options. limit_reached warns that earlier sources may not be included; never a full-history export."
+      },
+      "Created": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "cost_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,14})$"
+          }
+        },
+        "required": [
+          "name",
+          "cost_minor"
+        ],
+        "additionalProperties": false
+      },
+      "HistorySource": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "number"
+        ],
+        "additionalProperties": false
+      },
+      "HistoryItem": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "renovasi",
+              "ganti_komponen",
+              "pisah_komponen",
+              "mulai_komponen",
+              "hentikan_permanen"
+            ]
+          },
+          "effective": {
+            "type": "string",
+            "format": "date"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "component": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Created"
+            },
+            "maxItems": 50
+          },
+          "used_minor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,14})$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HistorySource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "journal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "book_before_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,14})$"
+          },
+          "book_after_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,14})$"
+          }
+        },
+        "required": [
+          "revision",
+          "current",
+          "kind",
+          "effective",
+          "recorded_at",
+          "reason",
+          "reference",
+          "start",
+          "component",
+          "created",
+          "used_minor",
+          "source",
+          "journal",
+          "book_before_minor",
+          "book_after_minor"
+        ],
+        "additionalProperties": false
+      },
+      "HistoryPagination": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "per_page": {
+            "type": "integer",
+            "enum": [
+              10,
+              20,
+              50,
+              100
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999
+          },
+          "more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "page",
+          "per_page",
+          "total",
+          "more"
+        ],
+        "additionalProperties": false
+      },
+      "History": {
+        "type": "object",
+        "properties": {
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "acquisition_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "asset_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryItem"
+            },
+            "maxItems": 100
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/HistoryPagination"
+          }
+        },
+        "required": [
+          "company_id",
+          "acquisition_id",
+          "asset_id",
+          "items",
+          "pagination"
+        ],
+        "additionalProperties": false
       }
     }
   },

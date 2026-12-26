@@ -91,5 +91,6 @@ impl<R:PeriodRepository> PeriodControl<R>{
  #[cfg(feature="runtime")]#[test]fn asset_curated_mapping(){crate::persistence::repositories::asset_adjustment::assert_curated_mapping();}
  #[test]fn asset_exact_native_fields(){super::super::asset_adjustment::tests::only_native_fields_and_explicit_reason_are_accepted();}
  #[test]fn asset_partition_is_bounded(){super::super::asset_adjustment::tests::partition_is_bounded_and_complete();}
+ #[test]fn asset_history_is_complete(){super::super::asset_adjustment::tests::history_is_complete_ordered_and_own_company();}
  #[test]fn asset_preview_balance(){super::super::asset_adjustment::tests::preview_must_have_complete_balanced_values();}
 }

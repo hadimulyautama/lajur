@@ -46,3 +46,20 @@ pub struct Choice{pub value:String,pub label:String,pub description:String}
 #[derive(Clone,Debug)]
 #[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
 pub struct ChoicePage{pub items:Vec<Choice>,pub page:u32,pub more:bool,pub limit_reached:bool}
+
+/// One recorded adjustment. Stored bindings, fingerprints and identities stay private.
+#[derive(Clone,Debug)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+pub struct Created{pub name:String,pub cost_minor:String}
+#[derive(Clone,Debug)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+pub struct HistorySource{pub document_id:Id,pub number:String}
+#[derive(Clone,Debug)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+pub struct HistoryItem{pub revision:u32,pub current:bool,pub kind:String,pub effective:String,pub recorded_at:String,pub reason:String,pub reference:String,pub start:Option<String>,pub component:Option<String>,pub created:Vec<Created>,pub used_minor:Option<String>,pub source:Option<HistorySource>,pub journal:Option<String>,pub book_before_minor:String,pub book_after_minor:String}
+#[derive(Clone,Debug)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+pub struct HistoryPagination{pub page:u32,pub per_page:u32,pub total:u32,pub more:bool}
+#[derive(Clone,Debug)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+pub struct History{pub company_id:Id,pub acquisition_id:Id,pub asset_id:Id,pub items:Vec<HistoryItem>,pub pagination:HistoryPagination}

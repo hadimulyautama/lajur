@@ -311,7 +311,7 @@ impl Dao {
                 Rpc::PurchasePolicyApply=>sqlx::query_scalar("SELECT lajur.simpan_kebijakan_pembelian77(($1::jsonb->>'request_id')::uuid,($1::jsonb->>'base_revision')::integer,($1::jsonb->>'order_required')::boolean,$1::jsonb->>'reason')").bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::PurchasePolicyStatus=>sqlx::query_scalar("WITH result AS MATERIALIZED (SELECT lajur.baca_permintaan_kebijakan_pembelian77(($1::jsonb->>'request_id')::uuid) s) SELECT CASE WHEN s->>'status'='not_found' THEN s||jsonb_build_object('policy',lajur.baca_kebijakan_pembelian77()) ELSE s END FROM result").bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::CanonicalReportsRead=>sqlx::query_scalar(super::canonical_reports::READ_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
-                Rpc::AssetAdjustmentRead=>sqlx::query_scalar(super::asset_adjustment::READ_SQL).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::AssetAdjustmentRead=>sqlx::query_scalar(if kind==Some(super::asset_adjustment::HISTORY){super::asset_adjustment::HISTORY_SQL}else{super::asset_adjustment::READ_SQL}).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::AssetAdjustmentApply=>sqlx::query_scalar(super::asset_adjustment::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::PeriodControlRead=>sqlx::query_scalar(super::period_control::READ_SQL).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::PeriodControlApply=>sqlx::query_scalar(super::period_control::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
@@ -358,6 +358,7 @@ impl Dao {
                         return known;
                     }
                 }}
+                if matches!(rpc,Rpc::AssetAdjustmentApply) {if let Some(known)=e.as_database_error().and_then(|db|super::asset_adjustment::apply_refusal(&db.code().unwrap_or_default(),db.message())){return known;}}
                 failure(&e,writing)
             })?;
             serde_json::from_value(result.0).map_err(|_|unavailable())

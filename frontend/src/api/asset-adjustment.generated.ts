@@ -225,6 +225,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assets/adjustments/acquisitions/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    per_page?: 10 | 20 | 50 | 100;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Canonical response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["History"];
+                    };
+                };
+                /** @description Canonical response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Canonical response */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Canonical response */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Canonical response */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assets/adjustments/preview": {
         parameters: {
             query?: never;
@@ -512,6 +588,52 @@ export interface components {
             page: number;
             more: boolean;
             limit_reached: boolean;
+        };
+        Created: {
+            name: string;
+            cost_minor: string;
+        };
+        HistorySource: {
+            /** Format: uuid */
+            document_id: string;
+            number: string;
+        };
+        HistoryItem: {
+            revision: number;
+            current: boolean;
+            /** @enum {string} */
+            kind: "renovasi" | "ganti_komponen" | "pisah_komponen" | "mulai_komponen" | "hentikan_permanen";
+            /** Format: date */
+            effective: string;
+            /** Format: date-time */
+            recorded_at: string;
+            reason: string;
+            reference: string;
+            start: string | null;
+            component: string | null;
+            created: components["schemas"]["Created"][];
+            used_minor: string | null;
+            source: components["schemas"]["HistorySource"] | null;
+            journal: string | null;
+            book_before_minor: string;
+            book_after_minor: string;
+        };
+        HistoryPagination: {
+            page: number;
+            /** @enum {integer} */
+            per_page: 10 | 20 | 50 | 100;
+            total: number;
+            more: boolean;
+        };
+        History: {
+            /** Format: uuid */
+            company_id: string;
+            /** Format: uuid */
+            acquisition_id: string;
+            /** Format: uuid */
+            asset_id: string;
+            items: components["schemas"]["HistoryItem"][];
+            pagination: components["schemas"]["HistoryPagination"];
         };
     };
     responses: never;

@@ -23,10 +23,19 @@ async def dispatch(request,suffix):
 async def book(request:Request,acquisition_id:UUID):return await dispatch(request,'/acquisitions/'+str(acquisition_id))
 @router.get(PREFIX+'/acquisitions/{acquisition_id}/options')
 async def options(request:Request,acquisition_id:UUID):return await dispatch(request,'/acquisitions/'+str(acquisition_id)+'/options')
+@router.get(PREFIX+'/acquisitions/{acquisition_id}/history')
+async def history(request:Request,acquisition_id:UUID):return await dispatch(request,'/acquisitions/'+str(acquisition_id)+'/history')
 @router.post(PREFIX+'/preview')
 async def preview(request:Request):return await dispatch(request,'/preview')
 @router.post(PREFIX+'/commands')
 async def command(request:Request):return await dispatch(request,'/commands')
+
+def history_panel(active,acquisition,asset_id):
+    """Recorded adjustments on Detail Aset; the same bundle and API, reading only."""
+    from . import frontend_assets as assets
+    markup=assets.asset_adjustment_markup()
+    if not markup:return ''
+    return '<section class="panel"><div id="lajur-asset-adjustment-app" data-view="history" data-company-id="'+str(active[1])+'" data-acquisition-id="'+str(acquisition)+'" data-asset-id="'+str(asset_id)+'"></div></section>'+markup
 
 @router.get('/aset-tetap/{asset_id}/penyesuaian')
 def page(request:Request,asset_id:UUID):

@@ -34,9 +34,21 @@ fn preview(v:&Preview)->Result<(),Failure>{if !fingerprint(&v.fingerprint)||v.co
  let(mut debit,mut credit,mut sum)=(0,0,0);let mut ids=BTreeSet::new();for c in &v.components{if !ids.insert(c.id.clone()){return Err(unavailable())}sum+=amount(&c.book_minor)?}
  for l in &v.lines{debit+=amount(&l.debit_minor)?;credit+=amount(&l.credit_minor)?;if l.account.is_empty(){return Err(unavailable())}}
  if debit!=credit||sum!=amount(&v.book_after_minor)?{return Err(unavailable())}Ok(())}
+fn history(a:&Actor,id:&Id,page:u32,size:u32,v:&History)->Result<(),Failure>{
+ if a.company!=v.company_id{return Err(Failure::forbidden())}let p=&v.pagination;
+ if &v.acquisition_id!=id||(p.page,p.per_page)!=(page,size)||p.total>999||v.items.len()>size as usize{return Err(unavailable())}
+ let mut last=p.total.saturating_sub((page-1)*size)+1;
+ for i in &v.items{
+  // Revisions are numbered without gaps, so a missing row is never shown as complete history.
+  if i.revision+1!=last||i.current!=(i.revision==p.total)||!["renovasi","ganti_komponen","pisah_komponen","mulai_komponen","hentikan_permanen"].contains(&i.kind.as_str())||i.used_minor.is_none()&&i.source.is_some(){return Err(unavailable())}
+  last=i.revision;amount(&i.book_before_minor)?;amount(&i.book_after_minor)?;if let Some(n)=&i.used_minor{amount(n)?;}for c in &i.created{amount(&c.cost_minor)?;}
+  Day::parse(&i.effective,"date").map_err(|_|unavailable())?;if let Some(d)=&i.start{Day::parse(d,"date").map_err(|_|unavailable())?;}
+ }if p.more!=(last>1&&!v.items.is_empty()){return Err(unavailable())}Ok(())
+}
 pub struct AssetAdjustment<R>(pub R);
 impl<R:AssetRepository> AssetAdjustment<R>{
  pub async fn book(&self,a:&Actor,id:Id)->Result<Book,Failure>{admin(a)?;let v=self.0.book(a,&id).await?;book(a,&id,&v)?;Ok(v)}
+ pub async fn history(&self,a:&Actor,id:Id,page:u32,per_page:u32)->Result<History,Failure>{admin(a)?;if !(1..=100).contains(&page)||![10,20,50,100].contains(&per_page){return Err(Failure::invalid("filter","Halaman atau jumlah per halaman tidak tersedia."))}let v=self.0.history(a,&id,page,per_page).await?;history(a,&id,page,per_page,&v)?;Ok(v)}
  pub async fn options(&self,a:&Actor,id:Id)->Result<Options,Failure>{admin(a)?;let v=self.0.options(a,&id).await?;if v.sources.len()>100||v.loss_accounts.len()>100{return Err(unavailable())}let mut seen=BTreeSet::new();for s in &v.sources{amount(&s.available_minor)?;if !seen.insert(s.value.clone()){return Err(unavailable())}let(j,n)=s.value.split_once(':').ok_or_else(unavailable)?;Id::parse(j,"source").map_err(|_|unavailable())?;if n.parse::<u32>().ok().filter(|n|*n>0&&*n<=10000).is_none(){return Err(unavailable())}}Ok(v)}
  pub async fn choices(&self,a:&Actor,id:Id,kind:&str,q:&str,page:u32)->Result<ChoicePage,Failure>{
   admin(a)?;text(q,160,false,"q")?;if !["sources","loss_accounts"].contains(&kind)||page==0||page>5{return Err(Failure::invalid("filter","Pilihan atau halaman tidak tersedia."))}
@@ -52,5 +64,11 @@ impl<R:AssetRepository> AssetAdjustment<R>{
  pub fn command_requires_current_company_and_admin(){let id=|n|Id::parse(&format!("{n:08x}-1111-4111-8111-111111111111"),"id").unwrap();let a=Actor{id:id(1),company:id(2),company_admin:true};let c=Command{company_id:id(2),asset_id:id(3),request_id:id(4),input:sample(),fingerprint:"a".repeat(64)};assert!(validate(&a,c.clone()).is_ok());let mut other=a.clone();other.company=id(9);assert_eq!(validate(&other,c.clone()).unwrap_err().code,"forbidden");other=a.clone();other.company_admin=false;assert_eq!(validate(&other,c.clone()).unwrap_err().code,"forbidden");let mut c=c;c.request_id=c.asset_id.clone();assert!(validate(&a,c).is_err());}
  pub fn only_native_fields_and_explicit_reason_are_accepted(){let p=sample();assert!(input(&p).is_ok());for key in["force","company","journal","today"]{let mut q=p.clone();q.insert(key.into(),"x".into());assert!(input(&q).is_err())}let mut q=p;q.insert("alasan".into(),"".into());assert!(input(&q).is_err())}
  pub fn partition_is_bounded_and_complete(){let mut p=sample();p.insert("jenis".into(),"pisah_komponen".into());p.remove("komponen");p.insert("jumlah_komponen".into(),"51".into());assert!(input(&p).is_err());p.insert("jumlah_komponen".into(),"2".into());assert!(input(&p).is_err());for i in 0..2{for k in["id","nama","biaya","akumulasi","residu","umur","mulai"]{p.insert(format!("c{i}_{k}"),"".into());}}assert!(input(&p).is_ok());}
+ pub fn history_is_complete_ordered_and_own_company(){let id=|n|Id::parse(&format!("{n:08x}-1111-4111-8111-111111111111"),"id").unwrap();let a=Actor{id:id(1),company:id(2),company_admin:true};
+  let item=|n:u32,total:u32|HistoryItem{revision:n,current:n==total,kind:"renovasi".into(),effective:"2026-12-22".into(),recorded_at:"2026-12-22T01:00:00+00:00".into(),reason:"x".into(),reference:"x".into(),start:None,component:None,created:vec![],used_minor:Some("1".into()),source:None,journal:None,book_before_minor:"1".into(),book_after_minor:"2".into()};
+  let page=|rows:Vec<u32>,total:u32,page:u32,more:bool|History{company_id:id(2),acquisition_id:id(3),asset_id:id(4),items:rows.into_iter().map(|n|item(n,total)).collect(),pagination:HistoryPagination{page,per_page:10,total,more}};
+  assert!(history(&a,&id(3),1,10,&page(vec![3,2,1],3,1,false)).is_ok());assert!(history(&a,&id(3),2,10,&page(vec![2,1],12,2,false)).is_ok());assert!(history(&a,&id(3),1,10,&page(vec![],0,1,false)).is_ok());assert!(history(&a,&id(3),1,10,&page((3..=12).rev().collect(),12,1,true)).is_ok());
+  assert!(history(&a,&id(3),1,10,&page(vec![3,1],3,1,false)).is_err());assert!(history(&a,&id(3),1,10,&page(vec![3,2],3,1,false)).is_err());assert!(history(&a,&id(9),1,10,&page(vec![1],1,1,false)).is_err());
+  let mut other=page(vec![1],1,1,false);other.company_id=id(9);assert_eq!(history(&a,&id(3),1,10,&other).unwrap_err().code,"forbidden");}
  pub fn preview_must_have_complete_balanced_values(){let id=Id::parse("11111111-1111-4111-8111-111111111111","id").unwrap();let mut p=Preview{fingerprint:"a".repeat(64),book_after_minor:"100".into(),components:vec![PreviewComponent{id,name:"Aset".into(),book_minor:"100".into(),depreciation_label:"Tanpa Penyusutan".into()}],lines:vec![Line{account:"100".into(),debit_minor:"100".into(),credit_minor:"0".into()},Line{account:"200".into(),debit_minor:"0".into(),credit_minor:"100".into()}],source_note:String::new()};assert!(preview(&p).is_ok());p.lines[1].credit_minor="99".into();assert!(preview(&p).is_err());}
 }

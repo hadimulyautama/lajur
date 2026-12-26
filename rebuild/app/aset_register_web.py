@@ -233,7 +233,11 @@ def detail(request:Request,ident:UUID):
     for rev,action,when,actor,before,after in events:body+='<li>'+escape(labels[action])+' · revisi '+str(rev)+' · '+escape(ui.day(when))+'</li>'
     body+='</ol>'
     if ui.formal():body+='<p class="asset-note">Hapus aset belum tersedia. Ubah informasi tidak mengubah jurnal; penggantian nominal atau rencana setelah pembalik belum didukung.</p>'
-    return page(item['nama'],body+'</section>'+(ui.automation_panel(automation)if automation is not None and item['mode']=='dengan'else''),active)
+    adjustments=''
+    if acquisition and item.get('adjustment_revision',0)>0 and os.getenv('LAJUR_ASSET_ADJUSTMENT76_ENABLED')=='1' and period_control_startup.compiled_contract():
+        from . import asset_adjustment_web
+        adjustments=asset_adjustment_web.history_panel(active,acquisition,ident)
+    return page(item['nama'],body+'</section>'+adjustments+(ui.automation_panel(automation)if automation is not None and item['mode']=='dengan'else''),active)
 
 
 @router.post(domain.BASE+'/{ident}/simpan/{action}')
