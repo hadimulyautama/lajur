@@ -1,7 +1,6 @@
 """Thin canonical asset ingress: existing staff auth/CSRF and one Rust hop.
 No asset, payment, journal or depreciation business writer lives here.
 """
-from html import escape
 import os
 from uuid import UUID
 from fastapi import APIRouter,HTTPException,Request
@@ -37,16 +36,19 @@ def page(request:Request,asset_id:UUID):
     # Same genuine human principal and membership as the private API, before
     # publishing an asset/acquisition identifier. No elevated or raw role switch.
     api.resolve(request,active)
-    from . import aset_register as register,next110_startup
+    from . import aset_register as register,aset_register_web as register_web,next110_startup,aset_ui_web as ui
     with web._principal(active,read_snapshot=True)as conn:
         if not next110_startup.ready(conn):raise HTTPException(503,'Kontrak aset belum siap. Aset tidak berubah.')
         item=register.get(conn,asset_id)
         if not item:raise HTTPException(404,'Aset tidak ditemukan.')
         row=conn.execute('SELECT id FROM lajur.perolehan_nonstok_kandidat WHERE aset_id=%s',(asset_id,)).fetchone()
-        if row is None:raise HTTPException(409,'Aset belum memiliki pengakuan yang dapat disesuaikan.')
-        acquisition=row[0]
+        acquisition=row[0]if row else None
+    context=ui.STYLE+ui.asset_identity(item['nomor'],item['nama'])
+    if acquisition is None:
+        response=web._page('Penyesuaian Aset',context+'<section class="panel" role="alert"><h2>Penyesuaian belum tersedia</h2><p>Aset ini belum memiliki pengakuan dari Pembelian. Penyesuaian memerlukan satu pengakuan aset aktif.</p></section>',active)
+        response.status_code=409;response.headers['Cache-Control']='no-store';return response
     assets=frontend_assets.asset_adjustment_markup()
     if not assets:raise HTTPException(503,'Formulir penyesuaian belum tersedia. Aset tidak berubah.')
-    body='<p><a href="/aset-tetap/'+str(asset_id)+'">Kembali ke '+escape(item['nama'])+'</a></p><div id="lajur-asset-adjustment-app" data-company-id="'+str(active[1])+'" data-acquisition-id="'+str(acquisition)+'"></div><noscript><p>Aktifkan JavaScript untuk meninjau dampak. Aset tidak berubah.</p></noscript>'
-    response=web._page('Penyesuaian Aset',body+assets,active,frontend_header=True)
+    body=context+'<div id="lajur-asset-adjustment-app" data-company-id="'+str(active[1])+'" data-acquisition-id="'+str(acquisition)+'" data-asset-id="'+str(asset_id)+'" data-asset-editable="'+('1'if register_web.writable()else'0')+'"></div><noscript><p>Aktifkan JavaScript untuk meninjau dampak. Aset tidak berubah.</p></noscript>'
+    response=web._page('Penyesuaian Aset',body+assets,active)
     response.headers['Cache-Control']='no-store';return response

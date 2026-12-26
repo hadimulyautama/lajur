@@ -3,6 +3,7 @@ import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {useForm} from 'react-hook-form';
 import {Alert,Button,Form,Table} from 'react-bootstrap';
 import {SearchSelect,type Choice} from '../components/SearchSelect';
+import {BookFailure} from './BookFailure';
 import {LoadingStatus} from '../components/LoadingStatus';
 import {accessChanged,rupiah,date} from '../receiving/api';
 import {call,fields,pending,remember,forget,knownRollback,verifiedAck,validInput,type Schema,type Command,type Input,type Session,type InvalidPending} from './api';
@@ -10,18 +11,21 @@ import './asset-adjustment.scss';
 const labels:Record<string,string>={renovasi:'Kapitalisasi renovasi',ganti_komponen:'Ganti komponen',pisah_komponen:'Pisahkan komponen',mulai_komponen:'Mulai penyusutan komponen',hentikan_permanen:'Hentikan komponen permanen'};
 const fieldLabels:Record<string,string>={efektif:'Tanggal efektif',alasan:'Alasan',referensi:'Referensi bukti',jumlah:'Nilai yang dipakai (Rp)',umur:'Sisa umur (bulan)',residu:'Nilai residu (Rp)',mulai:'Tanggal mulai penyusutan',nama:'Nama komponen baru',hasil_pelepasan:'Hasil pelepasan (Rp)',biaya:'Nilai perolehan (Rp)',akumulasi:'Akumulasi penyusutan (Rp)'};
 function initial(kind:string,revision:number,today:string):Input{const v:Input={versi:String(revision),jenis:kind,efektif:today,alasan:'',referensi:''};for(const f of fields[kind])v[f]='';if(kind==='ganti_komponen')v.baru_id=crypto.randomUUID();if(kind==='pisah_komponen'){v.jumlah_komponen='2';for(let i=0;i<2;i++)for(const k of['id','nama','biaya','akumulasi','residu','umur','mulai'])v[`c${i}_${k}`]=k==='id'?crypto.randomUUID():'';}return v;}
-export function AssetAdjustmentApp({expectedCompany,acquisitionId}:{expectedCompany:string;acquisitionId:string}){
+export function AssetAdjustmentApp({expectedCompany,acquisitionId,assetId,canEdit}:{expectedCompany:string;acquisitionId:string;assetId?:string;canEdit?:boolean}){
  const boot=useQuery({queryKey:['asset-adjustment-bootstrap',expectedCompany],queryFn:({signal})=>call<Session>('/bootstrap',null,signal),retry:false});
  if(boot.error)return <Alert variant="warning">{boot.error.message}<Button onClick={()=>void boot.refetch()}>Coba lagi</Button></Alert>;
  if(!boot.data)return <LoadingStatus/>;if(boot.data.company_id!==expectedCompany)return <Alert variant="warning">Perusahaan berubah. Buka kembali halaman.</Alert>;
- return <AssetWorkspace key={boot.data.actor_id+'/'+boot.data.company_id+'/'+acquisitionId} session={boot.data} acquisitionId={acquisitionId}/>;
+ return <AssetWorkspace key={boot.data.actor_id+'/'+boot.data.company_id+'/'+acquisitionId} session={boot.data} acquisitionId={acquisitionId} assetId={assetId} canEdit={canEdit}/>;
 }
-export function AssetWorkspace({session,acquisitionId}:{session:Session;acquisitionId:string}){
+export function AssetWorkspace({session,acquisitionId,assetId,canEdit}:{session:Session;acquisitionId:string;assetId?:string;canEdit?:boolean}){
  const client=useQueryClient(),scope=['asset-adjustment',session.actor_id,session.company_id,acquisitionId];
  const[recovery,setRecovery]=useState<Command|InvalidPending|null>(()=>pending(session)),[rejected,setRejected]=useState(false),[lost,setLost]=useState(false),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
  const flight=useRef(false),edit=useRef(0),[draft,setDraft]=useState<{input:Input;result:Schema['Preview']}|null>(null);
  const form=useForm<Input>({defaultValues:initial('renovasi',0,session.today)});
  const book=useQuery({queryKey:[...scope,'book'],queryFn:async({signal})=>{const v=await call<Schema['Book']>('/acquisitions/'+acquisitionId,session,signal);if(v.company_id!==session.company_id||v.acquisition_id!==acquisitionId)throw new Error('Sumber atau perusahaan tidak cocok.');return v;},retry:false});
+ // Keep the reason and its focused button in place while the same read is repeated.
+ const lastFailure=useRef<Error|null>(null);if(book.error)lastFailure.current=book.error;else if(book.data)lastFailure.current=null;
+ const failure=book.error??(book.isFetching&&!book.data?lastFailure.current:null);
  const[choices,setChoices]=useState<Record<string,Choice|null>>({}),[limited,setLimited]=useState(false);
  async function loadChoices(kind:string,q:string,page:number,signal:AbortSignal){try{const v=await call<Schema['ChoicePage']>('/acquisitions/'+acquisitionId+'/options?'+new URLSearchParams({kind,q,page:String(page)}),session,signal);if(v.limit_reached)setLimited(true);return v;}catch(e){if(accessChanged(e))setLost(true);throw e;}}
  useEffect(()=>{if(book.data&&!recovery){form.setValue('versi',String(book.data.revision));setDraft(null);edit.current++;}},[book.data?.revision]);
@@ -35,10 +39,10 @@ export function AssetWorkspace({session,acquisitionId}:{session:Session;acquisit
  const mode=book.data?.mode;
  function textField(name:string,label:string,type='text',optional=false){return <Form.Group key={name} controlId={'asset-'+name}><Form.Label>{label}{optional?' (opsional)':''}</Form.Label><Form.Control {...form.register(name)} type={type} maxLength={2000} disabled={disabled} onChange={e=>{form.setValue(name,e.target.value);changed();}}/></Form.Group>;}
  return <section className="asset-adjustment" aria-label="Penyesuaian Aset"><header><p>Gunakan sumber Pembelian yang sah. Penyesuaian tidak membuat tagihan atau pembayaran kedua.</p></header>
- {notice&&<Alert variant="info" role="status">{notice}</Alert>}{lost&&<Alert variant="warning" role="alert">Akses atau perusahaan berubah. Pengiriman baru ditahan.</Alert>}
+ {notice&&<Alert variant="info" role="status">{notice}</Alert>}{lost&&!failure&&<Alert variant="warning" role="alert">Akses atau perusahaan berubah. Pengiriman baru ditahan.</Alert>}
  {recovery&&<Alert variant="warning" role="alert">{'invalid'in recovery?recovery.message:<>Periksa hasil permintaan yang sama sebelum membuat perubahan berikutnya. <span>Aset <code>{recovery.asset_id}</code> · Permintaan <code>{recovery.request_id}</code></span><Button disabled={busy||lost} onClick={()=>void send(recovery)}>Periksa permintaan yang sama</Button>{rejected&&<Button disabled={busy||lost} onClick={()=>{if(forget(session)){setRecovery(null);setRejected(false);setDraft(null);void client.invalidateQueries({queryKey:scope});}}}>Perbarui isian setelah penolakan</Button>}</>}</Alert>}
- {book.error&&<Alert variant="warning" role="alert">{book.error.message}<Button onClick={()=>void book.refetch()}>Muat ulang aset</Button></Alert>}
- {!book.data&&!book.error&&<LoadingStatus/>}
+ {failure&&<BookFailure error={failure} assetId={assetId} canEdit={canEdit} busy={book.isFetching} onReload={()=>void book.refetch()}/>}
+ {!book.data&&!failure&&<LoadingStatus/>}
  {book.data&&<><h2>{book.data.name}</h2><p>Nilai buku {rupiah(book.data.book_minor)} · Revisi {book.data.revision}</p>{!book.data.verified&&<Alert variant="warning">Ada sumber yang belum lengkap. Periksa sumber Pembelian; Simpan tetap memvalidasi ulang.</Alert>}
  <ul className="asset-components">{book.data.components.map(c=><li key={c.id}><strong>{c.name}</strong><span>Perolehan {rupiah(c.cost_minor)} · Akumulasi {rupiah(c.accumulated_minor)}</span><small>{c.stop?'Dihentikan '+date(c.stop):c.start?'Mulai '+date(c.start):mode==='tanpa'?'Tanpa Penyusutan':'Belum Dimulai'}</small></li>)}</ul>
  {!session.capabilities.write&&<p>Akses baca saja. Perubahan tidak tersedia.</p>}

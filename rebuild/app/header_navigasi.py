@@ -140,10 +140,10 @@ def route(path, title='Halaman'):
          'dp':'Catat DP','akui':'Catat Tagihan','alokasi':'Alokasikan DP','bayar':'Catat Pembayaran','balik':'Balik Kejadian',
          'hapus':'Hapus Dokumen','setujui':'Setujui Penawaran','tolak':'Tolak Penawaran','batal':'Batalkan Dokumen'}.get(action,'Periksa Tindakan')
         return '/pembelian-aset',[*crumbs,(detail,'Detail Pembelian'),('',current)]
-    asset=re.fullmatch(r'/aset-tetap/('+_UUID+r')/(akun|penyusutan-buku|posting-buku|koreksi-buku)(?:/(.*))?',path)
+    asset=re.fullmatch(r'/aset-tetap/('+_UUID+r')/(akun|penyesuaian|penyusutan-buku|posting-buku|koreksi-buku)(?:/(.*))?',path)
     if asset:
         detail='/aset-tetap/'+asset[1];section=detail+'/'+asset[2]
-        label={'akun':'Akun Aset','penyusutan-buku':'Penyusutan','posting-buku':'Riwayat Pembukuan','koreksi-buku':'Pembalik'}[asset[2]]
+        label={'akun':'Akun Aset','penyesuaian':'Penyesuaian','penyusutan-buku':'Penyusutan','posting-buku':'Riwayat Pembukuan','koreksi-buku':'Pembalik'}[asset[2]]
         # Kembali walks this chain: Pembalik, Riwayat Pembukuan, Penyusutan, asset.
         steps=[(detail+'/penyusutan-buku','Penyusutan'),(detail+'/posting-buku','Riwayat Pembukuan')][:{'posting-buku':1,'koreksi-buku':2}.get(asset[2],0)]
         crumbs=[('/aset-tetap','Aset Tetap'),(detail,'Detail Aset'),*steps]

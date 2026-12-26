@@ -16,6 +16,9 @@ class Ancestors(unittest.TestCase):
         while path!='/aset-tetap':path=[p for p,n in route(path)[1]if p][-1];walk.append(path)
         self.assertEqual(walk,[root+'/posting-buku',root+'/penyusutan-buku',root,'/aset-tetap'])
         self.assertEqual([p for p,n in route(root+'/koreksi-buku/'+str(uuid4()))[1]if p][-1],root+'/koreksi-buku')
+    def test_adjustment_returns_to_its_asset(self):
+        root='/aset-tetap/'+str(uuid4())
+        self.assertEqual(route(root+'/penyesuaian'),('/aset-tetap',[('/aset-tetap','Aset Tetap'),(root,'Detail Aset'),('','Penyesuaian')]))
     def test_asset_edit_has_real_detail_parent(self):
         ident=str(uuid4());root='/aset-tetap/'+ident
         self.assertEqual(route(root+'/form/ubah_info')[1][-2:],[(root,'Detail'),('','Ubah Informasi')])

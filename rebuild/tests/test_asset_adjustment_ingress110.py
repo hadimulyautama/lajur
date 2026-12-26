@@ -59,4 +59,20 @@ class AssetAdjustmentIngress(unittest.TestCase):
   self.h.auth.side_effect=[self.h.active,(self.h.actor,uuid4(),self.h.active[2])]
   r=self.client.get(routes.PREFIX+'/acquisitions/'+str(uuid4())+'/options?kind=sources&q=%2B&page=2',headers=self.headers())
   self.assertEqual(r.status_code,409);self.assertTrue(self.h.transport.call_args.args[1].endswith('kind=sources&q=%2B&page=2'))
+ def test_page_names_the_asset_uses_the_shared_back_and_explains_missing_recognition(self):
+  from contextlib import contextmanager
+  from fastapi.responses import HTMLResponse
+  from app import aset_register,next110_startup,aset_register_web
+  asset,acquisition=uuid4(),uuid4();seen={}
+  def page(title,content,session,**kw):seen.update(kw,content=content);return HTMLResponse(content)
+  for row in((acquisition,),None):
+   class C:
+    def execute(self,*a):return self
+    def fetchone(self):return row
+   @contextmanager
+   def principal(*a,**k):yield C()
+   with patch.object(routes.web,'_session',lambda r:self.h.active),patch.object(api,'resolve'),patch.object(routes.web,'_principal',principal),patch.object(next110_startup,'ready',lambda c:True),patch.object(aset_register,'get',lambda c,i:dict(nomor='AST-1',nama='Mesin <uji>')),patch.object(routes.frontend_assets,'asset_adjustment_markup',lambda:'<script></script>'),patch.object(aset_register_web,'writable',lambda:False),patch.object(routes.web,'_page',page):
+    r=self.client.get('/aset-tetap/'+str(asset)+'/penyesuaian')
+   self.assertIn('<strong>Mesin &lt;uji&gt;</strong><span>AST-1</span>',r.text);self.assertNotIn('Kembali ke',r.text);self.assertNotIn('frontend_header',seen)
+   self.assertEqual(r.status_code,200 if row else 409);self.assertEqual('data-asset-editable="0"'in r.text,bool(row));self.assertEqual('belum memiliki pengakuan'in r.text,not row)
 if __name__=='__main__':unittest.main()

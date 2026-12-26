@@ -343,7 +343,10 @@ impl Dao {
                 Rpc::LotConversionPreview=>sqlx::query_scalar(super::lot_conversion::PREVIEW_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::LotConversionApply=>sqlx::query_scalar(super::lot_conversion::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::LotConversionCancel=>sqlx::query_scalar(super::lot_conversion::CANCEL_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
-            }.map_err(|e|failure(&e,writing))?;
+            }.map_err(|e|{
+                if matches!(rpc,Rpc::AssetAdjustmentRead) {if let Some(db)=e.as_database_error() {if let Some(known)=super::asset_adjustment::read_refusal(kind,db.code().as_deref().unwrap_or(""),db.message()){return known;}}}
+                failure(&e,writing)
+            })?;
             serde_json::from_value(result.0).map_err(|_|unavailable())
         }.await;
         match work {
