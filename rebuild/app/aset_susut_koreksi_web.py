@@ -49,7 +49,7 @@ def detail(request:Request,asset:UUID):
  corrected={x['asal_id']for x in r.get('corrections',[])}
  from . import aset_projection110 as projection
  parts=projection.by_component(r['book'])
- body=context+('<p>Aset ini memakai jadwal per komponen. Halaman ini hanya memuat pembalik jurnal penyusutan tingkat aset.</p>'if parts else'')+'<p>Akumulasi '+('tingkat aset 'if parts else'')+'asli '+money(r.get('original_total',r['actual']['total']))+' · pembalik '+money(r.get('reversed_total',0))+' · akumulasi bersih '+money(r['actual']['total'])+'</p><p>Nilai buku aktual '+(money(r['nilai_buku_aktual'])if r['nilai_buku_aktual']is not None else'Perlu rekonsiliasi')+'</p>'
+ body=context+('<p>'+('Aset ini memiliki komponen, tetapi Tanpa Penyusutan sehingga tidak ada jadwal penyusutan.'if r['book']['mode']=='tanpa'else'Aset ini memakai jadwal per komponen.')+' Halaman ini hanya memuat pembalik jurnal penyusutan tingkat aset.</p>'if parts else'')+'<p>Akumulasi '+('tingkat aset 'if parts else'')+'asli '+money(r.get('original_total',r['actual']['total']))+' · pembalik '+money(r.get('reversed_total',0))+' · akumulasi bersih '+money(r['actual']['total'])+'</p><p>Nilai buku aktual '+(money(r['nilai_buku_aktual'])if r['nilai_buku_aktual']is not None else'Perlu rekonsiliasi')+'</p>'
  if r['held']:body+='<p role="alert">'+escape(r['held'])+'</p>'
  if r.get('needs_plan_review'):body+='<p role="status">'+('Jurnal bersih terverifikasi; jadwal memerlukan review koreksi.'if r['clean']else'Rekonsiliasi ditahan; saldo entry belum tervalidasi terhadap jurnal.')+' Posting baru ditahan; tidak ada Lanjut.</p>'
  active_rows=[j for j in r['journals']if str(j['jurnal'])not in corrected]

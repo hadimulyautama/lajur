@@ -79,7 +79,22 @@ class Presentation(TestCase):
         selects={a['name']:a for t,a in tags if t=='select'}
         for key in ('akun_aset','akun_dp','akun_utang'):
             self.assertNotIn(key,selects);self.assertEqual([a['value']for t,a in tags if t=='input'and a.get('name')==key],[profile[key]])
-        self.assertNotIn('disabled',selects['akun_beban']);self.assertIn('required',selects['akun_beban']);self.assertIn('A1 · Nama akun tidak tersedia',html)
+        self.assertNotIn('disabled',selects['akun_beban']);self.assertNotIn('required',selects['akun_beban']);self.assertNotIn('required',selects['akun_akumulasi']);self.assertIn('tidak ada yang perlu disimpan',html);self.assertIn('A1 · Nama akun tidak tersedia',html)
+    def test_only_with_depreciation_requires_the_pair_when_it_can_still_be_added(self):
+        for mode,required in(('dengan',True),('tanpa',False),('belum_ditentukan',False)):
+            state=dict(asset=dict(nama='Mesin',nomor='AST-1',mode=mode),profile=dict(akun_aset='A1',akun_dp='A2',akun_utang='L1',akun_beban=None,akun_akumulasi=None),revision=1,choices=[],locked=False,core_locked=True,can_add_depreciation_accounts=True)
+            html=self.html(settings.render(self.request,self.active,self.asset,state));selects={a['name']:a for t,a in Tags(html).tags if t=='select'}
+            with self.subTest(mode=mode):
+                for key in('akun_beban','akun_akumulasi'):self.assertEqual('required'in selects[key],required)
+                main=html[html.index('data-asset-context'):];self.assertEqual((main.count('<strong>Mesin</strong>'),main.count('<span>AST-1</span>'),main.count('<span>'+ui.MODES[mode]+'</span>')),(1,1,1))
+    def test_purchase_source_is_linked_and_the_saved_reference_stays_as_written(self):
+        source=(uuid4(),'PA-2026-000005');saved='Pembelian '+str(source[0])
+        for reference,explained in((saved,True),('Profil lain',False)):
+            state=dict(asset=dict(nama='Mesin',nomor='AST-1',mode='tanpa'),profile=dict(akun_aset='A1',akun_dp='A2',akun_utang='L1',referensi=reference),revision=1,choices=[],locked=False,source=source)
+            html=self.html(settings.render(self.request,self.active,self.asset,state));tags=Tags(html).tags
+            self.assertTrue(any(t=='a'and a['href'].startswith('/pembelian-aset/dokumen/'+str(source[0]))for t,a in tags if a.get('href')))
+            self.assertEqual([a['value']for t,a in tags if t=='input'and a.get('name')=='referensi'],[reference])
+            self.assertEqual('dicatat dari pembelian PA-2026-000005'in html,explained)
     def test_locked_account_names_are_full_readonly_text_with_hidden_contract(self):
         name='Peralatan produksi dan fasilitas untuk pengolahan hasil pertanian '+('& gudang '*20)
         profile=dict(akun_aset='A1',akun_dp='A2',akun_utang='L1',akun_beban=None,akun_akumulasi=None)
@@ -153,6 +168,14 @@ class Presentation(TestCase):
             with patch.object(correction,'session',lambda r:self.active),patch.object(correction.web,'_principal',principal),patch.object(correction.posting,'book_state',lambda c,a:state),patch.object(ui,'asset_context',lambda c,a:ui.asset_identity('AST-1','Mesin')):html=self.html(correction.detail(self.request,self.asset))
             self.assertIn('data-asset-context',html);self.assertNotIn('Riwayat posting',html)
             self.assertEqual('Belum ada pembalik penyusutan.'in html,not corrections);self.assertEqual(html.count('<ol>'),html.count('</ol>'))
+    def test_reversal_page_separates_having_components_from_having_a_schedule(self):
+        from app import aset_susut_koreksi_web as correction
+        @contextmanager
+        def principal(*args,**kwargs):yield object()
+        for mode,scheduled in(('dengan',True),('tanpa',False)):
+            state=dict(actual=dict(total=0),nilai_buku_aktual=None,clean=True,held=None,book=dict(mode=mode,adjustment_revision=2),journals=[],corrections=[])
+            with patch.object(correction,'session',lambda r:self.active),patch.object(correction.web,'_principal',principal),patch.object(correction.posting,'book_state',lambda c,a:state),patch.object(ui,'asset_context',lambda c,a:''):html=self.html(correction.detail(self.request,self.asset))
+            self.assertEqual(('memakai jadwal per komponen'in html,'tidak ada jadwal penyusutan'in html),(scheduled,not scheduled));self.assertIn('hanya memuat pembalik jurnal penyusutan tingkat aset',html)
     def test_backend_control_flags_restrict_offered_accounts(self):
         state=dict(asset=dict(nama='Mesin'),profile=None,revision=0,choices=[dict(kode='STOK',nama='Kontrol stok',kategori='aset',saldo_normal='debit',allowed_aset=False,allowed_dp=False,allowed_utang=False,allowed_beban=False,allowed_akumulasi=False)],locked=False)
         html=self.html(settings.render(self.request,self.active,self.asset,state));self.assertNotIn('value="STOK"',html)

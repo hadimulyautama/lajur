@@ -25,9 +25,12 @@ def day(value):
     return waktu_tampil(value)if isinstance(value,datetime)else tanggal_tampil(value)
 
 
-def asset_identity(number,name):
+MODES={'belum_ditentukan':'Penyusutan belum ditentukan','dengan':'Dengan Penyusutan','tanpa':'Tanpa Penyusutan'}
+
+
+def asset_identity(number,name,mode=None):
     """Read-only name and number, so a page opened directly still says whose it is."""
-    return '<p class="asset-context" data-asset-context><strong>'+escape(name)+'</strong><span>'+escape(number)+'</span></p>'
+    return '<p class="asset-context" data-asset-context><strong>'+escape(name)+'</strong><span>'+escape(number)+'</span>'+('<span>'+escape(MODES[mode])+'</span>'if mode in MODES else'')+'</p>'
 
 
 def asset_context(c,asset):
