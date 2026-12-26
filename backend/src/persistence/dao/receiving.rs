@@ -29,6 +29,7 @@ pub struct DbIdentity {
     company: Id,
     principal: String,
     principal_oid: u32,
+    trace: Option<Id>,
 }
 impl DbIdentity {
     pub(crate) fn new(actor: Id, company: Id, principal: String, principal_oid: u32) -> Self {
@@ -37,7 +38,13 @@ impl DbIdentity {
             company,
             principal,
             principal_oid,
+            trace: None,
         }
+    }
+    /// Correlates a private diagnostic with the response; it grants nothing.
+    pub(crate) fn traced(mut self, trace: Id) -> Self {
+        self.trace = Some(trace);
+        self
     }
 }
 pub struct Dao {
@@ -344,7 +351,13 @@ impl Dao {
                 Rpc::LotConversionApply=>sqlx::query_scalar(super::lot_conversion::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::LotConversionCancel=>sqlx::query_scalar(super::lot_conversion::CANCEL_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
             }.map_err(|e|{
-                if matches!(rpc,Rpc::AssetAdjustmentRead) {if let Some(db)=e.as_database_error() {if let Some(known)=super::asset_adjustment::read_refusal(kind,db.code().as_deref().unwrap_or(""),db.message()){return known;}}}
+                if matches!(rpc,Rpc::AssetAdjustmentRead) {if let Some(db)=e.as_database_error() {
+                    let state=db.code().unwrap_or_default();
+                    if let Some(known)=super::asset_adjustment::read_refusal(kind,&state,db.message()){
+                        if known.field==super::asset_adjustment::UNVERIFIED {eprintln!("{}",super::asset_adjustment::diagnostic(identity.trace.as_ref().map_or("",Id::as_str),kind,&state,db.message()));}
+                        return known;
+                    }
+                }}
                 failure(&e,writing)
             })?;
             serde_json::from_value(result.0).map_err(|_|unavailable())
@@ -371,7 +384,7 @@ impl Dao {
         };
         // Never put an errored/privileged/aborted session into another request.
         let _ = timeout(Duration::from_millis(250), connection.close()).await;
-        outcome.map_err(|error| if error.code=="unavailable" { unavailable_for(rpc) } else { error })
+        outcome.map_err(|error| if error.code=="unavailable"&&error.field.is_empty() { unavailable_for(rpc) } else { error })
     }
 }
 

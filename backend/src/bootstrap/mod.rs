@@ -88,7 +88,7 @@ impl Services {
         (actor,crate::business::use_cases::period_control::PeriodControl(crate::persistence::repositories::period_control::Repository::new(Arc::clone(&self.dao),identity,guard)))
     }
     pub fn scope_asset_adjustment(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::asset_adjustment::AssetAdjustment<crate::persistence::repositories::asset_adjustment::Repository>){
-        let(actor,identity,guard)=self.context_parts(context);
+        let trace=context.request_trace().clone();let(actor,identity,guard)=self.context_parts(context);let identity=identity.traced(trace);
         (actor,crate::business::use_cases::asset_adjustment::AssetAdjustment(crate::persistence::repositories::asset_adjustment::Repository::new(Arc::clone(&self.dao),identity,guard)))
     }
     pub fn scope_canonical_reports(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::canonical_reports::CanonicalReports<crate::persistence::repositories::canonical_reports::Repository>){
