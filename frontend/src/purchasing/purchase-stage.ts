@@ -69,7 +69,8 @@ export function purchaseParent(pathname:string,kind?:unknown):string{
     return documentStage(kind)?base+list(kind):'/pembelian';
   }
   const source=sourcePath.exec(pathname);
-  if(source)return base+list(source[1]||source[2]);
+  // A form sits below its source picker, exactly where its Batal leads.
+  if(source)return source[2]?base+'/sumber/'+source[2]:base+list(source[1]);
   if(advancePath.test(pathname)){
     if(pathname.includes('/pesanan/'))return '/pembelian/dokumen/'+pathname.split('/')[3];
     if(/\/(ubah|hapus)$/.test(pathname))return base+pathname.replace(/\/(ubah|hapus)$/,'');

@@ -120,6 +120,19 @@ class ProcurementUI(unittest.TestCase):
         for uncertain in(False,True):
             with self.subTest(uncertain=uncertain):
                 fields=Fields(ui.conversion(source,uuid4(),values,uncertain=uncertain));parsed=domain.parse(fields.submit());self.assertEqual(parsed,values);self.assertFalse(any(k.startswith('item.')for k,v in fields.values))
+    def test_conversion_shows_the_source_and_keeps_its_reference(self):
+        original,_=fixture(mode='belum_termasuk');original['raw'].update(termin='30 hari');source=record(original);values=domain.initial(uuid4(),'csrf','pesanan');values.update(sumber=str(source['versi']))
+        for day,late in(('2026-12-31',False),('2027-01-01',True)):
+            values['raw']=dict(tujuan='stok',tanggal=day,referensi=source['snapshot']['isian']['referensi'])
+            body=ui.conversion(source,uuid4(),values);parsed=domain.parse(Fields(body).submit())
+            self.assertEqual(parsed['raw']['referensi'],'Referensi <contoh>');self.assertEqual('Masa berlaku Penawaran sudah lewat'in body,late)
+            for text in('Pemasok contoh','Rp560.000','Berlaku sampai 31-12-2026','30 hari'):self.assertIn(text,body)
+            self.assertIn('<a data-nav-cancel class="action secondary" href="/pembelian/dokumen/'+str(source['id'])+'">Batal',body)
+    def test_ordered_quote_reads_the_same_in_list_and_detail(self):
+        values,_=fixture();r=record(values);r.update(status='disetujui');self.assertIn('Buat Pemesanan',ui.detail(r))
+        r['pesanan']=uuid4();body=ui.detail(r);self.assertIn('· '+ui.STATES['dipesan'],body);self.assertNotIn('Buat Pemesanan',body)
+    def test_redrawn_form_marks_the_row_to_continue_with(self):
+        values,options=fixture(2);self.assertIn('data-row-index="1" data-focus-row>',ui.editor(uuid4(),values,options,focus_row=1));self.assertNotIn('data-focus-row>',ui.editor(uuid4(),values,options))
     def test_action_has_one_reason_and_exact_control_envelope(self):
         values,options=fixture();r=record(values);values['alasan']='Salah penawaran'
         for name in('setujui','tolak','hapus','batal'):

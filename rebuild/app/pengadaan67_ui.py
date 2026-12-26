@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 from . import pembelian_dokumen_ui as base,aset_ui_web as ui
 from .pembelian_navigasi67 import nav
 from .tampilan_tanggal import waktu_tampil
-from .isian_tanggal import field as date_field,STYLE as DATE_STYLE,SCRIPT as DATE_SCRIPT
+from .isian_tanggal import parse as parse_day,field as date_field,STYLE as DATE_STYLE,SCRIPT as DATE_SCRIPT
 
 BASE='/pembelian'
 DETAIL=BASE+'/dokumen/'
@@ -25,8 +25,8 @@ STYLE=base.STYLE+'''<style>.supplier-goods .goods-main{grid-template-columns:min
 .supplier-goods .goods-subtotal output{min-height:46px;display:flex;align-items:center;font-size:16px;font-weight:700}.supplier-goods .goods-main select,.supplier-goods .goods-optional select{min-height:46px}.commercial-detail .action.secondary{background:var(--surface);color:var(--link);border:1px solid var(--line)}.commercial-detail .document-actions{margin-top:16px}.supplier-goods .optional-details summary{flex-wrap:wrap}.supplier-goods .document-footer{margin-top:16px}
 .supplier-goods .lookup-note:empty{display:none}.supplier-goods .optional-details{margin:0}.supplier-goods .optional-details small{color:var(--muted);margin-left:8px}
 .commercial-impact dl{margin:0}.commercial-impact dt.total,.commercial-impact dd.total{font-weight:700;font-size:18px;border-top:1px solid var(--line);padding-top:8px}.commercial-impact[aria-busy=true] dd{opacity:.55}
-.commercial-note{font-size:13px;color:var(--muted)}
-@media(max-width:760px){.supplier-goods .document-head{grid-template-columns:minmax(0,1fr)}.supplier-goods .goods-main{grid-template-columns:repeat(2,minmax(0,1fr))}.supplier-goods .goods-main>:first-child{grid-column:1/-1}.commercial-impact dl{grid-template-columns:minmax(0,1fr) auto}.supplier-goods .document-footer>*{flex:1 1 100%}}</style>'''
+.commercial-note{font-size:13px;color:var(--muted)}.commercial-detail fieldset{border:0;padding:0;margin:0;min-width:0}
+@media(max-width:760px){.supplier-goods .document-head{grid-template-columns:minmax(0,1fr)}.supplier-goods .goods-main{grid-template-columns:repeat(2,minmax(0,1fr))}.supplier-goods .goods-main>:first-child{grid-column:1/-1}.commercial-impact dl{grid-template-columns:minmax(0,1fr) auto}.supplier-goods .document-footer>*{flex:1 1 100%;text-align:center}}</style>'''
 
 
 STYLE+=ui.STYLE
@@ -40,6 +40,8 @@ def friendly_error(value):
 def h(value):return escape(str(value),quote=True)
 def hidden(name,value):return '<input type="hidden" name="'+h(name)+'" value="'+h(value)+'">'
 def link(url,label):return '<a class="action secondary" href="'+h(url)+'">'+h(label)+'</a>'
+def next_step(url,label):return '<a class="action" href="'+h(url)+'">'+h(label)+'</a>'
+def cancel(url,label='Batal'):return link(url,label).replace('<a ','<a data-nav-cancel ',1)
 def path(record):return DETAIL+str(record['id'])
 def stage(kind):return 'penawaran'if kind=='penawaran'else'pemesanan'
 def title(kind):return 'Penawaran'if kind=='penawaran'else'Pemesanan'
@@ -123,7 +125,7 @@ def _goods(snapshot):
     return body+'</div>'
 
 
-def editor(ident,values,options,record=None,*,error='',field='',snapshot=None,uncertain=False):
+def editor(ident,values,options,record=None,*,error='',field='',snapshot=None,uncertain=False,focus_row=None):
     raw=values['raw'];kind=values['jenis'];locked=bool(record and record['snapshot'].get('asal_penawaran'));root=DETAIL+str(ident)
     body=STYLE+nav(stage(kind))+'<section class="panel"><h2>'+('Ubah 'if record else'Tambah ')+title(kind)+'</h2>'
     if values.get('duplikat_dari'):body+='<p>Dokumen baru dari '+h(values['duplikat_dari'])+'. Nomor dan status baru diberikan saat Simpan; sumber tetap utuh.</p>'
@@ -136,7 +138,7 @@ def editor(ident,values,options,record=None,*,error='',field='',snapshot=None,un
     else:body+=choose('pemasok','Pemasok',options.get('pemasok',{}),raw.get('pemasok',''),required=True,kind='pemasok',error=field=='pemasok',root=root,lookup=values.get('lookup',{}).get('pemasok'))
     body+=date_field('tanggal','Tanggal',raw.get('tanggal',''),prefix='commercial',help_id='commercial-date-help',error=error if field=='tanggal'else None)+'<span id="commercial-date-help" hidden>Tanggal, bulan, tahun.</span></div>'
     for i,row in enumerate(raw['item']):
-        prefix='item.'+str(i)+'.';body+='<fieldset data-commercial-row data-row-index="'+str(i)+'"><legend>'+('Barang '+str(i+1)if len(raw['item'])>1 else'Barang')+'</legend>'
+        prefix='item.'+str(i)+'.';body+='<fieldset data-commercial-row data-row-index="'+str(i)+'"'+(' data-focus-row'if i==focus_row else'')+'><legend>'+('Barang '+str(i+1)if len(raw['item'])>1 else'Barang')+'</legend>'
         for key in('id','nama','jenis','merek','model','spesifikasi','produk_revisi','versi_pajak'):body+=hidden(prefix+key,row.get(key,''))
         body+='<div class="goods-main">'
         data=options.get('produk_per_item',{}).get(row['id'],options.get('produk',{}));meta=next((x for x in choice_items(data)if str(x['value'])==str(row.get('produk'))),{})
@@ -157,13 +159,13 @@ def editor(ident,values,options,record=None,*,error='',field='',snapshot=None,un
     more=[('nomor_pemasok','Nomor dokumen pemasok',160),('termin','Termin pembayaran',80),('referensi','Referensi',160)]
     shown=field in{'pesan','berlaku_sampai',*(x[0]for x in more)}or any(raw.get(key)for key in('pesan','berlaku_sampai',*(x[0]for x in more)))
     add='<div class="row-actions"><button class="secondary" type="submit" name="aksi" value="tambah_baris" formnovalidate'+(' disabled'if uncertain or locked or len(raw['item'])>=40 else'')+'>Tambah barang</button></div>'
-    body+=add+'<details class="optional-details" data-optional-details'+(' open'if shown else'')+'><summary>Detail tambahan <small>nomor dokumen pemasok, termin, referensi, catatan</small></summary><div class="document-meta">'
+    body+=add+'<details class="optional-details" data-optional-details'+(' open'if shown else'')+'><summary>Detail tambahan <small>'+('berlaku sampai, 'if kind=='penawaran'else'')+'nomor dokumen pemasok, termin, referensi, catatan</small></summary><div class="document-meta">'
     for name,label,limit in more:body+=control(name,label,raw.get(name,''),attrs='maxlength="'+str(limit)+'"',error=field==name)
     if kind=='penawaran':body+=control('berlaku_sampai','Berlaku sampai (DD-MM-YYYY)',ui.day(raw['berlaku_sampai'])if raw.get('berlaku_sampai')else'',attrs='maxlength="10"',error=field=='berlaku_sampai')
     else:body+=hidden('berlaku_sampai',raw.get('berlaku_sampai',''))
     body+='</div>'
     body+='<label>Catatan<textarea name="pesan" maxlength="2000">'+h(raw.get('pesan',''))+'</textarea></label></details><noscript><p>Cari atau pindah halaman pilihan tidak menyimpan dokumen. Enter pada isian menerapkan pencarian; gunakan tombol Simpan untuk menyimpan. Jika mengganti satuan, isi ulang harganya.</p></noscript></fieldset>'
-    body+='<section class="commercial-impact" aria-live="polite" aria-label="Ringkasan" data-commercial-impact data-total-label="'+TOTAL[kind]+'">'+_summary(snapshot,kind)+'</section><div class="document-footer"><button type="submit" name="aksi" value="simpan">'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan '+title(kind))+'</button>'+link(path(record)if record else BASE+'?tab='+stage(kind),'Batal')+'</div><p class="commercial-note">Nomor diberikan otomatis. '+NOTICE+'</p>'
+    body+='<section class="commercial-impact" aria-live="polite" aria-label="Ringkasan" data-commercial-impact data-total-label="'+TOTAL[kind]+'">'+_summary(snapshot,kind)+'</section><div class="document-footer"><button type="submit" name="aksi" value="simpan">'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan '+title(kind))+'</button>'+cancel(path(record)if record else BASE+'?tab='+stage(kind))+'</div><p class="commercial-note">Nomor diberikan otomatis. '+NOTICE+'</p>'
     if uncertain:
         for key,value in raw.items():
             if key=='item':
@@ -179,7 +181,7 @@ def editor(ident,values,options,record=None,*,error='',field='',snapshot=None,un
 def detail(record,writable=True):
     snapshot=record['snapshot'];kind=record['jenis'];root=path(record);source=snapshot.get('asal_penawaran');order=record.get('pesanan');closed=record['status']in('dihapus','dibatalkan','ditolak')
     # An order needs no approval: once saved it is followed by its goods and bills.
-    state=('Dibatalkan'if closed else'')if kind=='pesanan'else STATES.get(record['status'],record['status'])
+    state=('Dibatalkan'if closed else'')if kind=='pesanan'else STATES['dipesan'if order and record['status']=='disetujui'else record['status']]if record['status']in STATES else record['status']
     body=STYLE+nav(stage(kind))+'<section class="panel commercial-detail"><h2>'+h(record['nomor'])+'</h2><p><strong>'+h(snapshot['pemasok']['nama'])+'</strong> · '+h(ui.day(record['tanggal']))+(' · '+h(state)if state else'')+'</p>'
     panel=''
     if kind=='pesanan'and not closed and os.getenv('LAJUR_PURCHASING70_ENABLED')=='1':
@@ -191,8 +193,8 @@ def detail(record,writable=True):
     if kind=='penawaran':
         steps=''
         if order:steps=link(DETAIL+str(order),'Buka Pemesanan')
-        elif writable and record['status']=='disetujui':steps=link(root+'/pesan','Buat Pemesanan')
-        elif writable and record['status']=='tercatat':steps=link(root+'/aksi/setujui','Tandai disetujui')+link(root+'/aksi/tolak','Tolak')
+        elif writable and record['status']=='disetujui':steps=next_step(root+'/pesan','Buat Pemesanan')
+        elif writable and record['status']=='tercatat':steps=next_step(root+'/aksi/setujui','Tandai disetujui')+link(root+'/aksi/tolak','Tolak')
         if steps:body+='<div class="document-actions">'+steps+'</div>'
     body+='<h3>Barang</h3>'+_goods(snapshot)+'<section class="commercial-impact">'+_summary(snapshot,kind,total=not panel)+'</section>'
     raw=snapshot['isian'];extra=''
@@ -218,10 +220,16 @@ def detail(record,writable=True):
 
 
 def conversion(source,newid,values,*,error='',field='',snapshot=None,uncertain=False):
-    root=DETAIL+str(newid);raw=values['raw'];body=STYLE+nav('pemesanan')+'<section class="panel"><h2>Pemesanan dari '+h(source['nomor'])+'</h2><p>'+FULL+'</p>'+_goods(source['snapshot'])
+    root=DETAIL+str(newid);raw=values['raw'];body=STYLE+nav('pemesanan')+'<section class="panel commercial-detail"><h2>Pemesanan dari '+h(source['nomor'])+'</h2>'
+    snap=source['snapshot'];asal=snap['isian'];until=asal.get('berlaku_sampai')or''
+    body+='<p><strong>'+h(snap['pemasok']['nama'])+'</strong> · Penawaran '+h(ui.day(source['tanggal']))+(' · Berlaku sampai '+h(ui.day(until))if until else'')+'</p><p>'+FULL+'</p>'+_goods(snap)+'<section class="commercial-impact">'+_summary(snap,'pesanan')+'</section>'
+    kept=''.join('<p>'+label+': '+h(asal[key])+'</p>'for key,label in(('nomor_pemasok','Nomor dokumen pemasok'),('termin','Termin pembayaran'),('pesan','Catatan'))if asal.get(key))
+    try:expired=bool(until)and parse_day(raw.get('tanggal',''))>parse_day(until)
+    except ValueError:expired=False
+    if expired and not error:body+='<p role="alert" class="receiving-hold">Masa berlaku Penawaran sudah lewat pada tanggal Pemesanan ini. Periksa tanggalnya, atau perbarui Penawaran lebih dulu.</p>'
     if error:body+='<p role="alert" id="document-error">'+h(friendly_error(error))+'</p>'
     if uncertain:body+=ui.recovery(BASE+'/status/'+values['permintaan'])
-    body+=ui.form_open(root+'/simpan',uncertain)+_envelope(values)+hidden('tujuan','stok')+'<fieldset'+(' disabled'if uncertain else'')+'>'+DATE_STYLE+date_field('tanggal','Tanggal Pemesanan',raw.get('tanggal',''),prefix='commercial-order',help_id='commercial-order-help')+control('referensi','Referensi (opsional)',raw.get('referensi',''),attrs='maxlength="160"')+'<p id="commercial-order-help">Versi Penawaran sumber dan seluruh rincian disalin tanpa menghitung ulang harga, rasio atau estimasi PPN.</p></fieldset><div class="document-actions"><button name="aksi" value="simpan">'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan Pemesanan')+'</button>'+link(path(source),'Batal')+'</div>'
+    body+=ui.form_open(root+'/simpan',uncertain)+_envelope(values)+hidden('tujuan','stok')+'<fieldset'+(' disabled'if uncertain else'')+'>'+DATE_STYLE+date_field('tanggal','Tanggal Pemesanan',raw.get('tanggal',''),prefix='commercial-order',help_id='commercial-order-help')+'<p id="commercial-order-help" class="commercial-note">Seluruh isi Penawaran disalin apa adanya, termasuk harga dan PPN.</p><details class="optional-details"'+(' open'if field=='referensi'else'')+'><summary>Detail tambahan <small>dari Penawaran</small></summary>'+control('referensi','Referensi (opsional)',raw.get('referensi',''),attrs='maxlength="160"',error=field=='referensi')+kept+'</details></fieldset><div class="document-actions"><button name="aksi" value="simpan">'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan Pemesanan')+'</button>'+cancel(path(source))+'</div>'
     if uncertain:body+=hidden('tanggal',raw.get('tanggal',''))+hidden('referensi',raw.get('referensi',''))
     return body+'</form></section>'+DATE_SCRIPT
 
@@ -231,7 +239,7 @@ def action(record,action,values,*,error='',field='',snapshot=None,uncertain=Fals
     body=STYLE+nav(stage(record['jenis']))+'<section class="panel commercial-detail"><h2>'+label+' '+h(record['nomor'])+'</h2><p>Dokumen dan audit tetap tercatat. Tindakan ini tidak mengubah jurnal, stok, utang atau kas.</p>'
     if error:body+='<p role="alert" id="document-error">'+h(friendly_error(error))+'</p>'
     if uncertain:body+=ui.recovery(BASE+'/status/'+values['permintaan'])
-    body+=ui.form_open(root+'/aksi/'+action,uncertain)+''.join(hidden(k,values.get(k,''))for k in CONTROL if k!='alasan')+'<fieldset'+(' disabled'if uncertain else'')+'>'+control('alasan','Alasan / catatan',values.get('alasan',''),required=action!='setujui',attrs='maxlength="500"')+'</fieldset><div class="document-actions"><button name="aksi" value="'+action+'">'+('Kirim ulang permintaan yang sama'if uncertain else label)+'</button>'+link(root,'Tidak jadi')+'</div>'
+    body+=ui.form_open(root+'/aksi/'+action,uncertain)+''.join(hidden(k,values.get(k,''))for k in CONTROL if k!='alasan')+'<fieldset'+(' disabled'if uncertain else'')+'>'+control('alasan','Alasan / catatan',values.get('alasan',''),required=action!='setujui',attrs='maxlength="500"')+'</fieldset><div class="document-actions"><button name="aksi" value="'+action+'">'+('Kirim ulang permintaan yang sama'if uncertain else label)+'</button>'+cancel(root,'Tidak jadi')+'</div>'
     if uncertain:body+=hidden('alasan',values.get('alasan',''))
     return body+'</form></section>'
 
@@ -277,5 +285,9 @@ SCRIPT=r'''<script>(()=>{for(const form of document.querySelectorAll('[data-comm
  }
  for(const row of form.querySelectorAll('[data-commercial-row]')){syncTax(row);row.querySelector('[data-commercial-unit]')?.addEventListener('change',event=>{event.target.dataset.chosen='1';unitLabel(row);suggest(row,'','Satuan berubah. Periksa harga per satuan ini.');recall([row]);schedule();});row.querySelector('[data-commercial-mode]').addEventListener('change',()=>syncTax(row,true));}
  form.querySelectorAll('[data-pick-server]').forEach(button=>button.hidden=true);
+ // Enter in a field must not redraw the page; Cari and Simpan stay explicit.
+ form.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&event.target.matches('input'))event.preventDefault();});
+ const invalid=form.querySelector('[aria-invalid="true"]');if(invalid){const group=invalid.closest('.optional-details');if(group)group.open=true;invalid.focus();}
+ else{const row=form.querySelector('[data-focus-row]');if(row){row.scrollIntoView({block:'center'});(row.querySelector('[data-kind="produk"] select')||rowInput(row,'jumlah')).focus({preventScroll:true});}}
  form.addEventListener('input',schedule);form.addEventListener('change',schedule);form.addEventListener('submit',()=>{controller?.abort();clearTimeout(timer);generation++;});addEventListener('pagehide',()=>{controller?.abort();clearTimeout(timer);generation++;});schedule();
 }})();</script>'''

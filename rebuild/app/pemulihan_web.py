@@ -58,7 +58,13 @@ def recovery(request,status,*,company_changed=False,headers=None):
             422:('Periksa isian formulir','Ada isian yang belum lengkap atau tidak sesuai. Buka kembali formulir dan periksa status dokumen sebelum mengirim ulang.')
         }.get(status,('Permintaan belum selesai','Periksa kembali status dokumen sebelum mencoba lagi.'))
         actions='<a class="primary" href="/draf">Buka daftar</a><a href="/login">Halaman masuk</a>'
-        if getattr(request,'scope',{}).get('path')=='/login':
+        path=str(getattr(request,'scope',{}).get('path',''))
+        goods=re.fullmatch(r'(/pembelian/dokumen/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/(?:ubah|duplikat|pesan|aksi/[a-z]+)',path)
+        if goods and request.method=='GET':
+            actions='<a class="primary" href="'+goods[1]+'">Buka dokumen</a><a href="/pembelian">Buka Pembelian</a>'
+        elif path.startswith('/pembelian/'):
+            actions='<a class="primary" href="/pembelian">Buka Pembelian</a>'
+        if path=='/login':
             actions='<a class="primary" href="/login">Buka formulir masuk</a>'
     return page(title,message,actions,status=status,headers=headers)
 

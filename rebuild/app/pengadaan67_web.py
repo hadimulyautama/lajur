@@ -47,7 +47,7 @@ def _options(conn,values):
     return domain.options(conn,values)
 
 
-def render_editor(request,active,ident,values,record=None,*,error='',field='',snapshot=None,uncertain=False,code=200,options=None,notice=''):
+def render_editor(request,active,ident,values,record=None,*,error='',field='',snapshot=None,uncertain=False,code=200,options=None,notice='',copied=None,focus_row=None):
     prepared=options is not None
     options=options if prepared else{key:dict(items=[],more=False,page=1)for key in('pemasok','produk','pajak')}
     if not uncertain and not prepared:
@@ -57,11 +57,11 @@ def render_editor(request,active,ident,values,record=None,*,error='',field='',sn
             except(domain.Invalid,ValueError)as exc:
                 # Preserve the exact date; never resolve a replacement tax catalogue.
                 error=error or str(exc);field=field or getattr(exc,'field','')
-    body=view.editor(ident,values,options,record,error=error,field=field,snapshot=snapshot,uncertain=uncertain)
+    body=view.editor(ident,values,options,record,error=error,field=field,snapshot=snapshot,uncertain=uncertain,focus_row=focus_row)
     if notice:body=body.replace('</h2>','</h2><p role="note">'+view.h(notice)+'</p>',1)
     from .header_navigasi import page_context
     # Repeated native lookup POSTs must not invent a detail for an unsaved UUID.
-    context=domain.DETAIL+str(ident)+'/ubah'if record else domain.BASE+'/baru'
+    context=domain.DETAIL+str(ident)+'/ubah'if record else domain.DETAIL+str(copied)+'/duplikat'if copied else domain.BASE+'/baru'
     with page_context(context,'tab='+view.stage(values['jenis'])):return response(body,active,code)
 
 
@@ -70,7 +70,8 @@ def render_conversion(request,active,ident,values,*,source=None,error='',field='
         with web._principal(active,read_snapshot=True)as conn:
             verify(conn);source=domain.by_version(conn,UUID(values['sumber']))
     if source is None:raise HTTPException(404,'Versi Penawaran sumber tidak ditemukan.')
-    return response(view.conversion(source,ident,values,error=error,field=field,uncertain=uncertain),active,code)
+    # A rejected save still belongs to the quotation, never to the unsaved order.
+    with _place(source['id'],source['jenis'],'/pesan'):return response(view.conversion(source,ident,values,error=error,field=field,uncertain=uncertain),active,code)
 
 
 def _render_form(request,active,ident,values,record=None,*,source=None,**kwargs):
@@ -157,7 +158,7 @@ def duplicate(request:Request,ident:UUID):
         verify(conn);record=read_record(conn,ident)
         values=domain.initial(active[1],request.cookies.get('lajur_csrf',''),record['jenis']);values['raw']=domain.duplicate_values(record);values['duplikat_dari']=record['nomor'];options=domain.options(conn,values)
     notes=_refresh_duplicate(values,options)
-    return render_editor(request,active,uuid4(),values,options=options,notice=' '.join(notes))
+    return render_editor(request,active,uuid4(),values,options=options,notice=' '.join(notes),copied=ident)
 
 
 def _refresh_duplicate(values,options):
@@ -185,7 +186,7 @@ def conversion(request:Request,ident:UUID):
     active=active_session(request)
     with web._principal(active,read_snapshot=True)as conn:verify(conn);source=read_record(conn,ident)
     if source['jenis']!='penawaran'or source['status']!='disetujui'or source.get('pesanan'):raise HTTPException(409,'Butuh Penawaran disetujui yang belum menjadi Pemesanan.')
-    values=domain.initial(active[1],request.cookies.get('lajur_csrf',''),'pesanan');values.update(sumber=str(source['versi']));values['raw']=dict(tujuan='stok',tanggal=hari_ini().isoformat(),referensi='')
+    values=domain.initial(active[1],request.cookies.get('lajur_csrf',''),'pesanan');values.update(sumber=str(source['versi']));values['raw']=dict(tujuan='stok',tanggal=max(hari_ini(),source['tanggal']).isoformat(),referensi=source['snapshot']['isian'].get('referensi',''))
     return render_conversion(request,active,uuid4(),values,source=source)
 
 
@@ -229,7 +230,9 @@ def save(request:Request,ident:UUID,data=Depends(submitted_form)):
             raise domain.Invalid('pilihan','Parameter pencarian hanya berlaku untuk Cari; isian tetap.')
         if values['aksi']!='simpan':
             with web._principal(active,read_snapshot=True)as conn:verify(conn);updated=_pick(conn,values,record)
-            return render_editor(request,active,ident,updated,record)
+            last=len(updated['raw']['item'])-1;verb,_,at=values['aksi'].partition('.')
+            focus=last if verb=='tambah_baris'else min(int(at),last)if verb=='hapus_baris'else None
+            return render_editor(request,active,ident,updated,record,focus_row=focus)
         payload=domain.canonical_payload(values)
         action='pesan'if values['sumber']else'buat'if values['revisi']=='0'else'ubah'
         with web._principal(active)as conn:

@@ -496,15 +496,22 @@ SCRIPT = r'''<script>(()=>{
   const value=main.querySelector('[data-navigation-parent]')?.getAttribute('data-navigation-parent'),target=value&&safe(value);
   return target&&new RegExp('^/pembelian/(?:tagihan/|penyelesaian/dokumen/|pembayaran/tagihan/)'+contextId+'$').test(new URL(target,location.origin).pathname)?target:null;
  }
- function backPresentation(target,parent){const catalog=!!target&&new URL(target,location.origin).pathname==='/laporan';if(initiallyHidden&&!parent&&!catalog)return{href:fallback,hidden:true,catalog:false};return target&&new URL(target,location.origin).pathname!==current?{href:target,hidden:false,catalog}:{href:parent||fallback,hidden:parent?false:initiallyHidden,catalog:false};}
+ function backPresentation(target,parent){const catalog=!!target&&new URL(target,location.origin).pathname==='/laporan';if(initiallyHidden&&!parent&&!catalog)return{href:fallback,hidden:true,catalog:false};
+  // A remembered list of the other stage never replaces this page's own list.
+  if(target&&fallback){const a=new URL(target,location.origin),b=new URL(fallback,location.origin);if(a.pathname===b.pathname&&b.searchParams.has('tab')&&a.searchParams.get('tab')!==b.searchParams.get('tab'))target=null;}
+  return target&&new URL(target,location.origin).pathname!==current?{href:target,hidden:false,catalog}:{href:parent||fallback,hidden:parent?false:initiallyHidden,catalog:false};}
  function applyBack(){if(!back)return;if(categoryBack){back.href=fallback;return;}const plan=backPresentation(entryURL(state.links[current]),resolvedParent());back.href=plan.href;back.hidden=plan.hidden;
+  if(!plan.hidden)for(const cancel of main.querySelectorAll('a[data-nav-cancel]'))if(cancel.href!==back.href)cancel.href=back.href;
   const crumbs=document.getElementById('page-breadcrumb'),marker=crumbs?.querySelector('[data-catalog-parent]');
   if(plan.catalog&&initiallyHidden&&!marker&&crumbs){const li=document.createElement('li'),label=document.createElement('span');li.dataset.catalogParent='1';label.textContent='Laporan';li.append(label);crumbs.prepend(li);}else if(!plan.catalog&&marker)marker.remove();
  }if(back){applyBack();new MutationObserver(()=>applyBack()).observe(main,{childList:true,subtree:true});}
  const pending=()=>[...main.querySelectorAll('form')].some(f=>f.dataset.headerSubmitted==='1'||f.dataset.uncertain==='1'||f.dataset.sent==='1'||f.querySelector('[data-engine-transport],[data-engine-submitted-status]'));
  function checkLink(){return main.querySelector('[data-journal-transport-check] a[href], [data-engine-recovery] a[href]')}
  function warn(){if(document.getElementById('navigation-dialog')?.open)document.getElementById('menu-close')?.click();const alert=document.getElementById('navigation-pending');alert.replaceChildren(document.createTextNode('Simpan sedang diproses atau hasilnya belum diketahui. Periksa hasil sebelum meninggalkan halaman; kembali tidak membatalkan transaksi. '));const check=checkLink();if(check&&safe(check.href)){const link=check.cloneNode(true);link.textContent='Periksa hasil';link.dataset.navOutcome='1';alert.append(link);}alert.hidden=false;alert.tabIndex=-1;alert.focus();}
- document.addEventListener('submit',e=>{const f=e.target;if(e.defaultPrevented||f.method.toLowerCase()!=='post'||!main.contains(f))return;const action=e.submitter?.value||'';if(['lihat','cari','tambah','hitung','pratinjau','hapus_item','periksa'].includes(action)||/^(salin|hapus|hapusbaris):[0-9]{1,2}$/.test(action))return;f.dataset.headerSubmitted='1';});
+ document.addEventListener('submit',e=>{const f=e.target;
+  // A copy is redrawn as a new form; keep the document it was copied from.
+  if(back&&/^\/pembelian\/dokumen\/[0-9a-f-]{36}\/duplikat$/.test(current)&&main.contains(f)){const url=safe(back.href);if(url){state.links['/pembelian/baru']={url,y:0,anchor:'',at:now()};save();}}
+  if(e.defaultPrevented||f.method.toLowerCase()!=='post'||!main.contains(f))return;const action=e.submitter?.value||'';if(['lihat','cari','tambah','hitung','pratinjau','hapus_item','periksa'].includes(action)||/^(salin|hapus|hapusbaris):[0-9]{1,2}$/.test(action))return;f.dataset.headerSubmitted='1';});
  document.addEventListener('click',e=>{
   const a=e.target.closest('a[href]');if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank'||a.hasAttribute('download'))return;
   if(a.hasAttribute('data-nav-back'))applyBack();
