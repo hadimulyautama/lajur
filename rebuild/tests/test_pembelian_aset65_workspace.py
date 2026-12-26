@@ -114,6 +114,10 @@ class Workspace(unittest.TestCase):
  def test_payment_status_reads_the_lists_own_rule(self):
   read=lambda **kw:d.payment_status(dict(dict(akui_aktif=1,utang=5,bayar=0,alokasi=0),**kw))
   self.assertEqual([read(akui_aktif=0),read(),read(bayar=1),read(alokasi=1),read(utang=0)],['','Belum dibayar','Dibayar sebagian','Dibayar sebagian','Lunas'])
+ def test_document_without_a_stage_returns_to_its_bill_list(self):
+  path=d.DETAIL+str(self.r['id'])
+  for query,stage in(('','tagihan'),('pay_page=1&per_page=50','tagihan'),('tab=penerimaan','penerimaan')):
+   with header.page_context(path,query):self.assertIn('data-nav-back href="/pembelian-aset?tab='+stage+'"',header.page_header('Pembelian'))
  def test_quote_stage_has_correct_next_action(self):
   self.r.update(jenis='penawaran',status='disetujui');body=ui.detail(self.r,'penerimaan',writable=True);self.assertIn('Buat Pemesanan',body);self.assertNotIn('Catat Penerimaan',body)
  def test_canceled_document_has_no_write_dead_ends(self):

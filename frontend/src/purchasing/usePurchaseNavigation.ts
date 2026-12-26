@@ -37,6 +37,8 @@ export function usePurchaseNavigation({family,pathname,identity,evidence,back,as
     const crumbs=shell.querySelector('#page-breadcrumb');
     const nested=Boolean(action)||pathname.startsWith('/dp/pesanan/')||pathname==='/uangsupplier';
     const target=back==='/pembelian?tab=pemesanan'&&!allowed.has('pemesanan')?'/pembelian':back;
+    // One level deeper than goods, so the page itself takes a short name.
+    const leafText=inAsset&&action&&pathname.startsWith('/uangsupplier')?action.replace('dokumen','pembayaran'):[context,action].filter(Boolean).join(' / ');
     if(crumbs){
       const items:HTMLLIElement[]=[];
       if(nested){
@@ -48,7 +50,7 @@ export function usePurchaseNavigation({family,pathname,identity,evidence,back,as
         label.textContent='Pembelian';parent.append(label);items.push(parent);
         if(inAsset){const category=document.createElement('li'),link=document.createElement('a');link.href='/pembelian-aset?tab='+asset;link.textContent='Aset Tetap';category.append(link);items.push(category);}
       }
-      const leaf=document.createElement('li');const span=document.createElement('span');span.setAttribute('aria-current','page');span.textContent=[context,action].filter(Boolean).join(' / ');leaf.append(span);
+      const leaf=document.createElement('li');const span=document.createElement('span');span.setAttribute('aria-current','page');span.textContent=leafText;leaf.append(span);
       crumbs.replaceChildren(...items,leaf);
     }
     const backLink=shell.querySelector<HTMLAnchorElement>('#page-back');

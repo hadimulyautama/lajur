@@ -22,7 +22,7 @@ function Probe({asset,pathname=path}:{asset:'tagihan'|null;pathname?:string}){us
 test('an asset payment keeps the asset tabs, and leaving it restores the goods tabs',()=>{
  frame();const view=render(<Probe asset="tagihan"/>);
  expect(shown()).toEqual(['Aset Tetap','Tagihan & Pembayaran']);
- expect([...document.querySelectorAll('#page-breadcrumb li')].map(v=>v.textContent)).toEqual(['Pembelian','Aset Tetap','Pembayaran pemasok / Detail dokumen']);
+ expect([...document.querySelectorAll('#page-breadcrumb li')].map(v=>v.textContent)).toEqual(['Pembelian','Aset Tetap','Detail pembayaran']);
  expect(document.querySelector('#page-back')).toHaveAttribute('href',doc);
  view.rerender(<Probe asset={null} pathname="/tagihan"/>);expect(shown()).toEqual(['Barang Persediaan','Tagihan']);
 });

@@ -296,8 +296,8 @@ def _purchase_crumbs(path, crumbs, query):
             stage = 'pemesanan' if tab == 'pemesanan' or values.get('jenis') == 'pesanan' else 'penawaran'
             return [*root, ('/pembelian?tab=' + stage, 'Persediaan'), *crumbs[1:]], False
     if path.startswith('/pembelian-aset/') and crumbs and crumbs[0][0] == '/pembelian-aset':
-        stage = tab if tab in ('penawaran', 'pemesanan', 'penerimaan', 'tagihan') else 'penawaran'
         # A document opens on Tagihan unless its own stage is named.
+        stage = tab if tab in ('penawaran', 'pemesanan', 'penerimaan', 'tagihan') else 'tagihan' if re.fullmatch('/pembelian-aset/dokumen/' + _UUID, path) else 'penawaran'
         rest = [(href + '?tab=' + tab if stage == tab and re.fullmatch('/pembelian-aset/dokumen/' + _UUID, href) else href, label) for href, label in crumbs[1:]]
         return [*root, ('/pembelian-aset?tab=' + stage, 'Aset Tetap'), *rest], False
     return crumbs, False
