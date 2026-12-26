@@ -53,7 +53,9 @@ class AssetSnapshot(unittest.TestCase):
   rendered=self.mocked(page.view,'detail',return_value='detail')
   self.mocked(page.gate,'writable',return_value=False)
   self.mocked(page.web,'_stream_page',side_effect=lambda title,active,req,load,*a,**kw:load())
+  actor=uuid4();self.record['versions']=[(1,'buat','tercatat',actor,None,{})];names=self.mocked(page,'labels',return_value={actor:'staf@contoh.invalid'})
   body=page.detail(self.request,self.ident);self.once();self.assertIn('detail',body)
+  names.assert_called_once_with(self.active[1],{actor});self.assertEqual(self.record['nama_pelaku'],{actor:'staf@contoh.invalid'})
   self.assertIs(rendered.call_args.args[0],self.record);self.assertFalse(rendered.call_args.kwargs['writable'])
  def test_missing_or_foreign_document_still_returns404_before_stream(self):
   self.conn.execute.return_value.fetchone.return_value=None

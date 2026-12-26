@@ -5,6 +5,7 @@ from uuid import UUID,uuid4
 import psycopg
 from fastapi import APIRouter,Depends,HTTPException,Request
 from fastapi.responses import RedirectResponse,JSONResponse
+from .biaya_dimuka_penanggung import labels
 from . import web,aset_gate62 as gate,aset_startup65 as spec,aset_startup66 as tax_spec,aset_ui_web as ui
 from . import pembelian_aset65 as domain,pembelian_aset65_ui as view
 from . import purchase_form_defaults225 as account_defaults,purchase_defaults224 as default_errors
@@ -170,6 +171,7 @@ def detail(request:Request,ident:UUID,tab:str='tagihan'):
         if tab!='penawaran'and source[1]:return redirected(source[1],tab)
         record=read_record(c,ident);ppn_ready=domain.tax_ready(c);receipt77_ready=receipt77_eligible(c,record)
     def load():
+        record['nama_pelaku']=labels(active[1],{row[3]for row in record['versions']})
         return '<div class="purchase-workflow">'+view.detail(record,tab,writable=gate.writable(),ppn_ready=ppn_ready,include_nav=False,receipt77_ready=receipt77_ready)+'</div>'
     fixed=view.STYLE+'<div class="purchase-workflow">'+view.nav(tab,ident)+'</div>'
     return web._stream_page('Pembelian Aset',active,request,load,'<p role="status">Memuat dokumen…</p>',fixed=fixed)
@@ -374,7 +376,7 @@ def receipt_delete_response(request,active,record,values=None,*,error='',uncerta
     if uncertain:body+=ui.recovery(domain.BASE+'/status/'+v['permintaan'])
     body+=ui.form_open(domain.DETAIL+str(record['id'])+'/penerimaan/hapus',uncertain)
     for key in domain.CONTROL+('tindakan_penerimaan','revisi_dokumen','revisi_penerimaan'):body+=view.hidden(key,v.get(key,''))
-    body+='<fieldset'+(' disabled'if uncertain else'')+'>'+view.field('alasan','Alasan penghapusan',v['alasan'],limit=240)+'</fieldset><div class="purchase-actions"><button>'+('Kirim ulang permintaan yang sama'if uncertain else'Hapus Penerimaan')+'</button>'+view.link(domain.DETAIL+str(record['id'])+'?tab=penerimaan','Batal',secondary=True)+'</div>'
+    body+='<fieldset'+(' disabled'if uncertain else'')+'>'+view.field('alasan','Alasan penghapusan',v['alasan'],limit=240)+'</fieldset><div class="purchase-actions"><button>'+('Kirim ulang permintaan yang sama'if uncertain else'Hapus Penerimaan')+'</button>'+view.cancel(domain.DETAIL+str(record['id'])+'?tab=penerimaan')+'</div>'
     if uncertain:body+=view.hidden('alasan',v['alasan'])
     return response(body+'</form></section>',active,code)
 
@@ -410,7 +412,7 @@ def order_response(request,active,record,values=None,*,error='',uncertain=False,
     if uncertain:body+=ui.recovery(domain.BASE+'/status/'+v['permintaan'])
     body+=ui.form_open(domain.DETAIL+str(record['id'])+'/pesan',uncertain)
     for key in('csrf','company','permintaan','event','pesanan','sumber'):body+=view.hidden(key,v[key])
-    body+='<fieldset'+(' disabled'if uncertain else'')+'>'+view.field('tanggal','Tanggal Pemesanan',v['tanggal'],attrs='placeholder="DD-MM-YYYY"')+view.field('referensi','Referensi (opsional)',v['referensi'],required=False)+'</fieldset><div class="purchase-actions"><button>'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan Pemesanan')+'</button>'+view.link(domain.DETAIL+str(record['id'])+'?tab=penawaran','Batal',secondary=True)+'</div>'
+    body+='<fieldset'+(' disabled'if uncertain else'')+'>'+view.field('tanggal','Tanggal Pemesanan',v['tanggal'],attrs='placeholder="DD-MM-YYYY"')+view.field('referensi','Referensi (opsional)',v['referensi'],required=False)+'</fieldset><div class="purchase-actions"><button>'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan Pemesanan')+'</button>'+view.cancel(domain.DETAIL+str(record['id'])+'?tab=penawaran')+'</div>'
     if uncertain:
         for key in('tanggal','referensi'):body+=view.hidden(key,v[key])
     return response(body+'</form></section>',active,code)
@@ -449,7 +451,7 @@ def action_response(request,active,record,action,values=None,*,error='',uncertai
     if uncertain:body+=ui.recovery(domain.BASE+'/status/'+v['permintaan'])
     body+=ui.form_open(domain.DETAIL+str(record['id'])+'/tindakan/'+action,uncertain)
     for key in('csrf','company','permintaan','event','revisi'):body+=view.hidden(key,v[key])
-    body+='<fieldset'+(' disabled'if uncertain else'')+'>'+view.field('alasan','Alasan / catatan',v['alasan'],required=action!='setujui',limit=500)+'</fieldset><div class="purchase-actions"><button>'+('Kirim ulang permintaan yang sama'if uncertain else view.h(action.capitalize()))+'</button>'+view.link(domain.DETAIL+str(record['id'])+'?tab='+('penawaran'if record['jenis']=='penawaran'else'pemesanan'),'Batal',secondary=True)+'</div>'
+    body+='<fieldset'+(' disabled'if uncertain else'')+'>'+view.field('alasan','Alasan / catatan',v['alasan'],required=action!='setujui',limit=500)+'</fieldset><div class="purchase-actions"><button>'+('Kirim ulang permintaan yang sama'if uncertain else view.h(action.capitalize()))+'</button>'+view.cancel(domain.DETAIL+str(record['id'])+'?tab='+('penawaran'if record['jenis']=='penawaran'else'pemesanan'))+'</div>'
     if uncertain:body+=view.hidden('alasan',v['alasan'])
     return response(body+'</form></section>',active,code)
 

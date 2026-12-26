@@ -3,7 +3,9 @@ from . import purchasing_lifecycle226 as lifecycle
 from html import escape
 from urllib.parse import urlencode
 from . import pembelian_aset65 as domain,pembelian_dokumen as documents,aset_ui_web as ui
+from . import pembelian_dokumen_ui as editor
 from .header_navigasi import icon
+from .tampilan_tanggal import waktu_tampil
 from .isian_tanggal import field as date_field,STYLE as DATE_STYLE,SCRIPT as DATE_SCRIPT
 from . import pembelian_ppn_aset66_tampilan as tax_ui
 
@@ -17,6 +19,7 @@ STYLE=ui.STYLE+'''<style>.purchase-workflow button[hidden]{display:none!importan
 def h(value):return escape(str(value),quote=True)
 def hidden(key,value):return '<input type="hidden" name="'+h(key)+'" value="'+h(value)+'">'
 def link(url,label,*,secondary=False):return '<a class="action'+(' secondary'if secondary else'')+'" href="'+h(url)+'">'+h(label)+'</a>'
+def cancel(url):return link(url,'Batal',secondary=True).replace('<a ','<a data-nav-cancel ',1)
 def path(record):return domain.DETAIL+str(record['id'])
 def nav(stage,doc=None):
     base=domain.DETAIL+str(doc)if doc else domain.BASE
@@ -47,7 +50,9 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True,receipt77_re
     root=path(record);kind=record['jenis'];balance=record['balance'];body=nav(stage,record['id'])if include_nav else''
     receipt_registered=any(x[6]for x in record['units']);receipt_improvement=record.get('receipt_improvement')is True
     receipt_recognition='/pembelian/penyelesaian/baru/asset_receipt/'+str(record['id'])
-    body+='<section class="panel"><p><strong>'+h(record['nomor'])+'</strong> · '+h(documents.STATES[record['status']])+'</p><h2>'+h(record['snapshot']['pemasok']['nama'])+'</h2><p>'+h(ui.day(record['tanggal']))+'</p>'
+    # The list names the latest stage; approval itself stays in the history below.
+    state=domain.STAGE_STATUSES['penawaran']['dipesan']if kind=='penawaran'and record['pesanan']else domain.STAGE_STATUSES['pemesanan']['disetujui']if kind=='pesanan'and record['status']=='disetujui'else documents.STATES[record['status']]
+    body+='<section class="panel"><p><strong>'+h(record['nomor'])+'</strong> · '+h(state)+'</p><h2>'+h(record['snapshot']['pemasok']['nama'])+'</h2><p>'+h(ui.day(record['tanggal']))+'</p>'
     source=record['snapshot'].get('asal_penawaran')
     if source:body+='<p>Pesanan dari '+link(domain.DETAIL+source['id']+'?tab=penawaran','Penawaran sumber',secondary=True)+'. Data sumber tetap tercatat.</p>'
     raw=record['snapshot']['isian']
@@ -171,7 +176,7 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True,receipt77_re
         body+='<p class="purchase-guard">Koreksi Tagihan yang memiliki riwayat alokasi, pembayaran atau rencana penyusutan belum didukung. Riwayat dan jurnal asal tetap tersimpan.</p></section>'
     body+='<section class="panel"><h2>Riwayat dokumen</h2><div data-list-items data-record-items>'
     for revision,action,status,actor,when,payload in record.get('versions',[]):
-        body+='<article class="asset-card"data-row-key="version:'+str(revision)+'"><strong>Versi '+str(revision)+' · '+h(action)+'</strong><p>'+h(documents.STATES[status])+' · '+h(when)+'</p><p>Oleh '+h(actor)+'</p></article>'
+        body+='<article class="asset-card"data-row-key="version:'+str(revision)+'"><strong>Versi '+str(revision)+' · '+h(editor.ACTIONS.get(action,action))+'</strong><p>'+h(documents.STATES[status])+' · '+h(waktu_tampil(when))+' · oleh '+h(record.get('nama_pelaku',{}).get(actor,'Pengguna terdahulu'))+'</p></article>'
     body+='</div>'
     state=record.get('paging',{}).get('version_page')
     if state:
@@ -231,7 +236,7 @@ def finance_form(record,action,values,options,*,error='',snapshot=None,uncertain
     else:body+='<p>Lengkapi isian untuk menampilkan dampak. Simpan memvalidasi saldo, tanggal dan akun sebelum membukukan satu kali.</p>'
     body+='</section>'
     if not uncertain:body+='<noscript><button class="secondary"type="submit"name="tindakan"value="pratinjau"'+(' disabled'if blocked else'')+'>Periksa dampak tanpa menyimpan</button></noscript>'
-    body+='<div class="purchase-actions"><button type="submit"name="tindakan"value="simpan"'+(' disabled'if blocked else'')+'>'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan')+'</button>'+link(root+'?tab=tagihan','Batal',secondary=True)+'</div>'
+    body+='<div class="purchase-actions"><button type="submit"name="tindakan"value="simpan"'+(' disabled'if blocked else'')+'>'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan')+'</button>'+cancel(root+'?tab=tagihan')+'</div>'
     if uncertain:
         keys=tuple(dict.fromkeys((*domain.FINANCE_FIELDS[action],'konfirmasi_ppn')))if action=='akui'else domain.FINANCE_FIELDS[action]
         for key in keys:body+=hidden(key,values.get(key,''))
@@ -258,7 +263,7 @@ def receipt_form(record,values,*,error='',uncertain=False):
             body+=field('item.'+str(n)+'.'+key,label,unit.get(key,''),required=required,limit=limit,attrs='inputmode="decimal"'if key=='jumlah'else'')
         body+='</div><button class="secondary"type="submit"name="aksi"value="hapus_unit.'+str(n)+'"formnovalidate'+(' disabled'if len(values['items'])==1 else'')+'>Hapus unit '+str(n+1)+'</button></fieldset>'
     body+='<div class="purchase-actions">'+''.join('<button class="secondary"type="submit"name="aksi"value="tambah_unit.'+h(x['id'])+'"formnovalidate>Tambah unit '+h(x['nama'])+'</button>'for x in record['snapshot']['isian']['item'])+'</div><p>Jumlah dan satuan dokumen tetap. Atur rincian unit fisik di sini; total jumlah unit pada setiap barang harus sama dengan dokumen sumber.</p>'
-    body+='<label><input style="width:auto;min-height:20px"type="checkbox"name="penguasaan"value="terverifikasi"required'+(' checked'if values.get('penguasaan')=='terverifikasi'else'')+'> Saya mengonfirmasi barang diterima dan penguasaan sesuai bukti.</label><p class="purchase-guard">Saat ini penerimaan harus mencakup seluruh jumlah dokumen. Penerimaan sebagian ditahan dan tidak akan dibulatkan menjadi seluruh jumlah.</p></fieldset><div class="purchase-actions"><button type="submit"name="aksi"value="simpan">'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan Penerimaan')+'</button>'+link(root+'?tab=penerimaan','Batal',secondary=True)+'</div>'
+    body+='<label><input style="width:auto;min-height:20px"type="checkbox"name="penguasaan"value="terverifikasi"required'+(' checked'if values.get('penguasaan')=='terverifikasi'else'')+'> Saya mengonfirmasi barang diterima dan penguasaan sesuai bukti.</label><p class="purchase-guard">Saat ini penerimaan harus mencakup seluruh jumlah dokumen. Penerimaan sebagian ditahan dan tidak akan dibulatkan menjadi seluruh jumlah.</p></fieldset><div class="purchase-actions"><button type="submit"name="aksi"value="simpan">'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan Penerimaan')+'</button>'+cancel(root+'?tab=penerimaan')+'</div>'
     if uncertain:
         for key in('tanggal','tanggal_penguasaan','nomor_bukti','referensi','penguasaan'):body+=hidden(key,values.get(key,''))
         for n,row in enumerate(values['items']):

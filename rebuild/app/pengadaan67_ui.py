@@ -14,7 +14,7 @@ CONTROL=('csrf','company','permintaan','event','revisi','jenis','alasan','sumber
 ITEM=('id','produk','nama','jenis','merek','model','spesifikasi','deskripsi','jumlah','satuan','harga','produk_revisi','mode_pajak','pajak_id','versi_pajak')
 STATES=dict(tercatat='Tercatat',disetujui='Disetujui',ditolak='Ditolak',dibatalkan='Dibatalkan',dihapus='Dihapus',dipesan='Pemesanan sudah dibuat')
 BLANK='baris-baru'  # Row number placeholder in the blank row the browser clones.
-ACTIONS=dict(buat='Dibuat',ubah='Diubah',pesan='Dibuat dari Penawaran',setujui='Disetujui',tolak='Ditolak',batal='Dibatalkan',hapus='Dihapus')
+ACTIONS=base.ACTIONS
 MODES=(('belum_ditetapkan','PPN belum ditetapkan'),('tanpa_pajak','Tanpa PPN'),('belum_termasuk','Harga belum termasuk PPN'),('termasuk','Harga sudah termasuk PPN'))
 NOTICE='Belum mengubah stok, utang, atau kas.'
 TOTAL=dict(penawaran='Total penawaran',pesanan='Total pesanan')

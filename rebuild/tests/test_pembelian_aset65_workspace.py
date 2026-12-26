@@ -86,6 +86,16 @@ class Workspace(unittest.TestCase):
   for bad in(path+'&next=https://example.com',path.replace('tagihan','wrong'),path+'#fragment'):self.assertEqual(mobile._url(bad),'')
  def test_breadcrumb_form_has_detail_parent(self):
   path=d.DETAIL+str(self.r['id']);self.assertIn((path,'Detail Pembelian'),header.route(path+'/keuangan/akui')[1])
+ def test_detail_names_latest_stage_and_history_reads_plainly(self):
+  from datetime import datetime,timezone
+  actor=uuid4();self.r.update(jenis='penawaran',pesanan=uuid4(),versions=[(2,'setujui','disetujui',actor,datetime(2026,12,25,9,7,16,341375,tzinfo=timezone.utc),{}),(1,'buat','tercatat',uuid4(),datetime(2026,12,24,20,0,tzinfo=timezone.utc),{})],nama_pelaku={actor:'staf@contoh.invalid'})
+  body=ui.detail(self.r,'penawaran',writable=True);head=body.split('</p>',1)[0]
+  self.assertIn('Pemesanan sudah dibuat',head);self.assertIn('Buka Pemesanan terkait',body)
+  self.assertIn('Versi 2 · Disetujui</strong><p>Disetujui · 25-12-2026 16:07 WIB · oleh staf@contoh.invalid',body);self.assertIn('Versi 1 · Dibuat</strong><p>Tercatat · 25-12-2026 03:00 WIB · oleh Pengguna terdahulu',body);self.assertNotIn(str(actor),body)
+ def test_every_cancel_follows_the_page_it_was_opened_from(self):
+  v=c.financial_values(self.request,self.active,self.r,'dp');body=ui.finance_form(self.r,'dp',v,dict(aset=[],dp=[],utang=[],kas=[],dp_sumber=dict(items=[],more=False)))
+  self.assertIn('<a data-nav-cancel class="action secondary" href="'+d.DETAIL+str(self.r['id'])+'?tab=tagihan">Batal',body)
+  self.assertIn('<a data-nav-cancel',ui.receipt_form(self.r,c.receipt_values(self.request,self.active,self.r)))
  def test_quote_stage_has_correct_next_action(self):
   self.r.update(jenis='penawaran',status='disetujui');body=ui.detail(self.r,'penerimaan',writable=True);self.assertIn('Buat Pemesanan',body);self.assertNotIn('Catat Penerimaan',body)
  def test_canceled_document_has_no_write_dead_ends(self):

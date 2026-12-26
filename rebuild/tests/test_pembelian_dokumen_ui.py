@@ -67,6 +67,24 @@ class NewSupplierEditor(unittest.TestCase):
         self.assertIn('aria-invalid="true"',body)
         self.assertNotIn('maxlength="2000" aria-invalid',body)
 
+    def test_short_form_folds_optional_fields_and_keeps_their_values(self):
+        import re
+        for kind in('penawaran','pesanan','pembelian'):
+            v=f.initial(uuid4(),'csrf',kind);body=re.sub('<(template|script).*?</\\1>','',ui.editor(uuid4(),v,dict(items=[],more=False),None),flags=re.S)
+            folded=re.search('<details data-optional-details>(.*?)</details>',body,re.S)[1];main=body.replace(folded,'')
+            for name in('nomor_pemasok','termin','referensi','pesan'):self.assertIn('name="'+name+'"',folded)
+            for name in('pemasok','tanggal','item.0.nama','item.0.jumlah','item.0.satuan','item.0.harga'):self.assertIn('name="'+name+'"',main)
+            self.assertEqual('Berlaku sampai'in body,kind=='penawaran');self.assertEqual(len(re.findall('name="berlaku_sampai"',body)),1);self.assertNotIn('Konversi ke Pesanan',body);self.assertNotIn('Hapus barang',body)
+        v['raw'].update(termin='30 hari');self.assertIn('<details data-optional-details open>',ui.editor(uuid4(),v,dict(items=[],more=False),None))
+        v['raw'].update(termin='');self.assertIn('<details data-optional-details open>',ui.editor(uuid4(),v,dict(items=[],more=False),None,error='Periksa referensi',field='referensi'))
+
+    def test_blank_row_matches_a_server_row(self):
+        import re
+        from starlette.datastructures import FormData
+        v=f.initial(uuid4(),'csrf');row,=re.findall('<template data-goods-blank>(.*?)</template>',ui.editor(uuid4(),v,dict(items=[],more=False),None),re.S)
+        names={a['name']for t,a in Nodes(row.replace(ui.BLANK,'1')).tags if t in('input','textarea')};self.assertEqual(names,{'item.1.'+x for x in f.blank_item()})
+        self.assertNotIn('data-goods-blank>',ui.editor(uuid4(),v,dict(items=[],more=False),None,uncertain=True))
+
     def test_escape_input_and_keep_original_request(self):
         v=f.initial(uuid4(),'csrf');v['raw']['item'][0]['nama']='<script>alert(1)</script>'
         body=ui.editor(uuid4(),v,dict(items=[],more=False),None);parsed=Nodes(body)
