@@ -52,7 +52,7 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True,receipt77_re
     receipt_recognition='/pembelian/penyelesaian/baru/asset_receipt/'+str(record['id'])
     # The list names the latest stage; approval itself stays in the history below.
     state=domain.STAGE_STATUSES['penawaran']['dipesan']if kind=='penawaran'and record['pesanan']else domain.STAGE_STATUSES['pemesanan']['disetujui']if kind=='pesanan'and record['status']=='disetujui'else documents.STATES[record['status']]
-    body+='<section class="panel"><p><strong>'+h(record['nomor'])+'</strong> · '+h(state)+'</p><h2>'+h(record['snapshot']['pemasok']['nama'])+'</h2><p>'+h(ui.day(record['tanggal']))+'</p>'
+    body+='<section class="panel"><p><strong>'+h(record['nomor'])+'</strong><br>Status dokumen: '+h(state)+'</p><h2>'+h(record['snapshot']['pemasok']['nama'])+'</h2><p>'+h(ui.day(record['tanggal']))+'</p>'
     source=record['snapshot'].get('asal_penawaran')
     if source:body+='<p>Pesanan dari '+link(domain.DETAIL+source['id']+'?tab=penawaran','Penawaran sumber',secondary=True)+'. Data sumber tetap tercatat.</p>'
     raw=record['snapshot']['isian']
@@ -87,10 +87,11 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True,receipt77_re
         body+='<section class="panel"><h2>Penerimaan barang</h2>'
         if kind=='penawaran':body+='<p>Buat Pemesanan dari Penawaran yang disetujui terlebih dahulu.</p>'
         elif not record['receipt']:
+            if record['status']=='disetujui':body+='<p>Status penerimaan: <strong>Belum diterima</strong></p>'
             body+='<p>Catat unit yang diterima, nomor seri dan lokasi bila tersedia. Setelah data penerimaan tersimpan, lanjutkan verifikasi biaya dan akun untuk mengakui aset tanpa menunggu faktur.</p>'
             if writable and record['status']=='disetujui':body+=link(root+'/penerimaan','Catat Penerimaan')
         else:
-            receipt=record['receipt'];body+='<p>'+h(ui.day(receipt['tanggal']))+' · '+h(receipt['nomor_bukti'])+' · '+h(receipt['status'].capitalize())+'</p><div class="table-wrap"><table data-record-list><thead><tr><th>Unit</th><th>Nomor seri</th><th>Lokasi</th><th>Aset tercatat</th></tr></thead><tbody>'
+            receipt=record['receipt'];body+='<p>Status penerimaan: <strong>'+h(receipt['status'].capitalize())+'</strong><br>'+h(ui.day(receipt['tanggal']))+' · '+h(receipt['nomor_bukti'])+'</p><div class="table-wrap"><table data-record-list><thead><tr><th>Unit</th><th>Nomor seri</th><th>Lokasi</th><th>Aset tercatat</th></tr></thead><tbody>'
             for n,(unit,item,qty,serial,location,snapshot,asset,number)in enumerate(record['units']):
                 cells=[h(snapshot['sumber']['nama'])+'<br>'+h(qty),h(serial or'—'),h(location or'—'),link('/aset-tetap/'+str(asset),number,secondary=True)if asset else'Belum diakui']
                 body+=ui.mobile.record_row(cells,labels=('Unit','Nomor seri','Lokasi','Aset tercatat'),row_key=str(unit))
@@ -107,7 +108,7 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True,receipt77_re
             if recognition:
                 if receipt77_ready and not receipt_registered:body+=link(receipt_recognition,'Akui aset saat serah terima')
                 body+=link(recognition,'Catat Tagihan'if receipt_registered or receipt_improvement else'Catat Tagihan & Akui Aset',secondary=not receipt_registered)
-            body+=link(root+'?tab=tagihan','Lanjut ke Tagihan')+'</div>'
+            body+=link(root+'?tab=tagihan','Buka Tagihan'if balance['akui_aktif']else'Lanjut ke Tagihan')+'</div>'
             if recognition and receipt77_ready:body+='<p class="asset-note">Serah terima dapat diakui sebelum faktur melalui verifikasi dasar biaya dan akun. Aset yang sudah terdaftar dipakai kembali pada Tagihan; kas tidak berubah saat pengakuan. Penyusutan memerlukan aktivasi tersendiri.</p>'
             elif recognition and not receipt_registered:body+='<p class="asset-note">Penerimaan tersimpan. Lanjutkan melalui Catat Tagihan. Pengakuan awal hanya tersedia untuk pembelian aset baru yang memenuhi syarat; perbaikan tetap mengikuti sumber aset yang sudah ada.</p>'
         body+='</section>'

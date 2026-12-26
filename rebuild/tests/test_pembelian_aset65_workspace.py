@@ -96,6 +96,13 @@ class Workspace(unittest.TestCase):
   v=c.financial_values(self.request,self.active,self.r,'dp');body=ui.finance_form(self.r,'dp',v,dict(aset=[],dp=[],utang=[],kas=[],dp_sumber=dict(items=[],more=False)))
   self.assertIn('<a data-nav-cancel class="action secondary" href="'+d.DETAIL+str(self.r['id'])+'?tab=tagihan">Batal',body)
   self.assertIn('<a data-nav-cancel',ui.receipt_form(self.r,c.receipt_values(self.request,self.active,self.r)))
+ def test_receipt_names_both_statuses_and_opens_an_existing_bill(self):
+  root=d.DETAIL+str(self.r['id']);self.r.update(jenis='pesanan');body=ui.detail(self.r,'penerimaan',writable=True)
+  self.assertIn('Status dokumen: Pemesanan tercatat',body);self.assertIn('Status penerimaan: <strong>Belum diterima',body)
+  self.r['receipt']=dict(status='diterima',revisi=1,tanggal=date(2026,12,8),nomor_bukti='Terima-1');body=ui.detail(self.r,'penerimaan',writable=True)
+  self.assertIn('Status penerimaan: <strong>Diterima',body);self.assertIn('?tab=tagihan">Lanjut ke Tagihan',body);self.assertIn(root+'/keuangan/akui',body)
+  self.r['balance']['akui_aktif']=1;body=ui.detail(self.r,'penerimaan',writable=True)
+  self.assertIn('href="'+root+'?tab=tagihan">Buka Tagihan',body);self.assertNotIn('Lanjut ke Tagihan',body);self.assertNotIn('/keuangan/akui',body)
  def test_quote_stage_has_correct_next_action(self):
   self.r.update(jenis='penawaran',status='disetujui');body=ui.detail(self.r,'penerimaan',writable=True);self.assertIn('Buat Pemesanan',body);self.assertNotIn('Catat Penerimaan',body)
  def test_canceled_document_has_no_write_dead_ends(self):
