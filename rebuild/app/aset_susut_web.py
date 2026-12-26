@@ -6,7 +6,7 @@ from uuid import UUID,uuid4
 import psycopg
 from fastapi import APIRouter,Request,Depends,HTTPException
 from fastapi.responses import RedirectResponse
-from . import aset_susut as domain,aset_susut_gate as gate,web,aset_susut_posting_gate
+from . import aset_susut as domain,aset_susut_gate as gate,web,aset_susut_posting_gate,aset_projection110
 from .aset_register_web import STYLE
 from .produk_web import browser_form
 from .isian_tanggal import field as date_field,STYLE as DATE_STYLE,SCRIPT as DATE_SCRIPT
@@ -21,8 +21,8 @@ def session(request):
         ui.bind_verified(c)
     return active
 
-def page(title,body,active,status=200):
-    note=('<p class="asset-note">Aktivasi dilakukan sekali. Setelah aktif, Sistem perusahaan membukukan penyusutan bulanan pada tanggal 20. Riwayat aktual berasal dari jurnal; pratinjau tetap estimasi.</p>'if ui.formal()else'<p class="asset-note">Kandidat sintetis · rencana buku dan pratinjau estimasi, bukan entri atau jurnal. Kebijakan HMU dan fiskal belum ditetapkan. Tiba, siap, pengakuan, dan mulai buku tetap terpisah.</p>')
+def page(title,body,active,status=200,*,activation=True):
+    note=''if ui.formal()and not activation else('<p class="asset-note">Aktivasi dilakukan sekali. Setelah aktif, Sistem perusahaan membukukan penyusutan bulanan pada tanggal 20. Riwayat aktual berasal dari jurnal; pratinjau tetap estimasi.</p>'if ui.formal()else'<p class="asset-note">Kandidat sintetis · rencana buku dan pratinjau estimasi, bukan entri atau jurnal. Kebijakan HMU dan fiskal belum ditetapkan. Tiba, siap, pengakuan, dan mulai buku tetap terpisah.</p>')
     response=web._page(title,STYLE+note+ui.content_navigation(body),active);response.status_code=status;return response
 
 def table(result):
@@ -95,6 +95,7 @@ def form(request:Request,asset:UUID,action:str):
             if ui.formal():state=formal_state(c,asset,state)
         except domain.Invalid as exc:raise HTTPException(404,str(exc))from None
     if ui.formal()and action=='mulai'and state['plan']is not None:return RedirectResponse(base(asset),303)
+    if ui.formal()and action=='mulai'and(state['mode']=='tanpa'or aset_projection110.by_component(state['book'])):return page('Aktivasi tidak berlaku','<p>'+escape(formal_activation_hold(state))+'</p>'+adjustment_link(asset,state),active,409,activation=False)
     if ui.formal()and action=='hentikan'and state['plan']is None:return page('Penghentian belum tersedia','<p>Belum ada aktivasi penyusutan yang dapat dihentikan.</p>',active,409)
     return editor(request,active,asset,state,action)
 
@@ -134,6 +135,7 @@ def formal_state(c,asset,state=None):
     config=aset_pengaturan62.facts(c,asset)
     state['profile']=config['profile'];state['account_choices']=config['choices']
     state['automation']=aset_otomasi63.status(c,asset)
+    state['book']=aset_projection110.canonical(c,asset)
     return state
 
 
@@ -213,7 +215,12 @@ def formal_editor(request,active,asset,state,action,*,v=None,error='',status=200
 
 def formal_activation_hold(state):
     if state.get('plan')is not None:return 'Rencana sudah tersimpan. Periksa jadwal dan riwayat; jangan membuat aktivasi kedua.'
+    if state.get('mode')=='tanpa':return 'Aset ini Tanpa Penyusutan. Aktivasi tidak berlaku.'
     if state.get('mode')!='dengan':return 'Aset ini belum memilih Dengan Penyusutan.'
+    book=state.get('book')
+    # The asset-level writer still takes the first recognition as its basis.
+    if aset_projection110.by_component(book):return 'Aset ini memakai jadwal per komponen. Mulai penyusutan melalui Penyesuaian aset dan komponen.'
+    if book and book.get('unreadable'):return 'Buku aset belum terverifikasi, sehingga jalur aktivasinya belum dapat dipastikan.'
     if not state.get('siap')or len(state.get('sources',[]))!=1:return 'Aktivasi memerlukan kesiapan dan satu pengakuan sumber yang aktif.'
     profile=state.get('profile')or{}
     if not profile.get('akun_beban')or not profile.get('akun_akumulasi'):return 'Lengkapi akun beban dan akumulasi penyusutan pada Akun aset sebelum aktivasi.'
@@ -226,6 +233,7 @@ def pending_requirements(c,asset,state):
     """What activation still lacks, read from the same state the activation checks."""
     from . import aset_register as register,aset_register_web as register_web
     root='/aset-tetap/'+str(asset);items=[]
+    if(state.get('book')or{}).get('unreadable'):items.append('Buku aset belum terverifikasi; periksa pengakuan dan akun aset.')
     item=register.get(c,asset)
     if item and ui.formal():
         # An unreadable return projection is not proof of a return; the writer still decides.
@@ -245,28 +253,44 @@ def pending_requirements(c,asset,state):
     return items
 
 
+def adjustments_open():
+    import os
+    from . import period_control_startup
+    return os.getenv('LAJUR_ASSET_ADJUSTMENT76_ENABLED')=='1'and period_control_startup.compiled_contract()
+
+
+def adjustment_link(asset,state):
+    book=state.get('book')or{}
+    if not adjustments_open()or not aset_projection110.by_component(book)or book.get('disposed_return'):return ''
+    return '<p><a href="/aset-tetap/'+str(asset)+'/penyesuaian">Penyesuaian aset dan komponen</a></p>'
+
+
 def formal_detail(request,active,asset):
     with web._principal(active,read_snapshot=True)as c:
         context=ui.asset_context(c,asset)
         try:
             state=formal_state(c,asset);result=domain.preview(state)
-            pending=pending_requirements(c,asset,state)if state['automation']['status']=='belum_aktif'and not state['plan']and state['mode']!='tanpa'else[]
+            pending=pending_requirements(c,asset,state)if state['automation']['status']=='belum_aktif'and not state['plan']and state['mode']!='tanpa'and not aset_projection110.by_component(state['book'])else[]
         except domain.Invalid as exc:return page('Penyusutan ditahan',context+'<p role="alert">'+escape(str(exc))+'</p>',active,409)
-    auto=state['automation'];body=context+ui.automation_panel(auto)
+    auto=state['automation'];parts=aset_projection110.by_component(state['book']);body=context+ui.schedule_panel(auto,state['book'],state['mode'])
     body+='<section class="panel"><h2>Kesiapan penyusutan</h2><dl class="asset-facts">'
-    for label,value in(('Tiba fisik',state['tiba']),('Siap digunakan',state['siap']),('Mulai pilihan pengguna',(state['plan']or{}).get('tanggal_mulai'))):body+='<div><dt>'+label+'</dt><dd>'+escape(ui.day(value))+'</dd></div>'
+    for label,value in(('Tiba fisik',state['tiba']),('Siap digunakan',state['siap']),*(()if parts or state['mode']=='tanpa'else(('Mulai pilihan pengguna',(state['plan']or{}).get('tanggal_mulai')),))):body+='<div><dt>'+label+'</dt><dd>'+escape(ui.day(value))+'</dd></div>'
     body+='</dl><p><a href="/aset-tetap/'+str(asset)+'/posting-buku">Riwayat pembukuan dan jurnal</a></p>'
-    if state['mode']=='tanpa':body+='<p>Tanpa Penyusutan dipilih untuk aset ini.</p>'
+    if state['mode']=='tanpa':pass
+    elif parts:body+='<p>Mulai atau hentikan penyusutan per komponen.</p>'+adjustment_link(asset,state)
     elif auto['status']=='belum_aktif'and not state['plan']:
         if not pending:body+='<a class="action" href="'+base(asset)+'/form/mulai">Aktifkan Penyusutan</a>'
         else:body+='<h3>Belum dapat diaktifkan</h3><ul class="asset-pending">'+''.join('<li>'+x+'</li>'for x in pending)+'</ul>'
     elif state['plan']and not auto['jadwal_id']:body+='<p role="alert">Rencana tersimpan belum membuktikan aktivasi jadwal Sistem. Periksa keterkaitan jadwal sebelum melanjutkan.</p>'
-    if auto['status']in('aktif','tertahan')and not auto['penghentian']and gate.writable():body+='<p><a href="'+base(asset)+'/form/hentikan">Hentikan permanen</a></p>'
+    if not parts and auto['status']in('aktif','tertahan')and not auto['penghentian']and gate.writable():body+='<p><a href="'+base(asset)+'/form/hentikan">Hentikan permanen</a></p>'
     body+='</section>'
-    if result:body+='<section class="panel"><h2>Estimasi jadwal</h2>'+formal_table(result,paginate=True)+'</section>'
-    body+='<section class="panel asset-history"><h2>Riwayat aktivasi dan penghentian</h2>'+('<ol>'if state['audit']else'<p>Belum ada riwayat aktivasi atau penghentian.</p>')
+    if result and not parts:body+='<section class="panel"><h2>Estimasi jadwal</h2>'+formal_table(result,paginate=True)+'</section>'
+    if parts and adjustments_open():
+        from . import asset_adjustment_web
+        body+=asset_adjustment_web.history_panel(active,state['book']['acquisition_id'],asset)
+    body+='<section class="panel asset-history"><h2>'+('Riwayat aktivasi tingkat aset'if parts else'Riwayat aktivasi dan penghentian')+'</h2>'+('<ol>'if state['audit']else'<p>Belum ada riwayat aktivasi atau penghentian.</p>')
     for action,payload,actor,when,ident in state['audit']:body+='<li>'+('Aktivasi penyusutan'if action=='mulai'else'Penghentian permanen')+' · '+escape(ui.day(when))+' · pelaku <span class="asset-ref">'+escape(str(actor))+'</span>'+ui.history(payload['data'])+'</li>'
-    return page('Penyusutan Aset',body+('</ol>'if state['audit']else'')+'</section>',active)
+    return page('Penyusutan Aset',body+('</ol>'if state['audit']else'')+'</section>',active,activation=not parts and state['mode']!='tanpa')
 
 
 @router.post('/aset-tetap/{asset}/penyusutan-buku/pratinjau/mulai')

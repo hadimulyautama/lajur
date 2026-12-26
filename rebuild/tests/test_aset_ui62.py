@@ -149,8 +149,8 @@ class Presentation(TestCase):
         def principal(*args,**kwargs):yield object()
         entry=dict(periode='2026-12',jumlah=100,jurnal=uuid4());row=dict(id=str(uuid4()),asal_id=str(entry['jurnal']),tanggal='2026-12-20',jumlah=100,verified=True,payload=dict(data=dict(alasan='Uji')))
         for journals,corrections in(([],[]),([entry],[row])):
-            state=dict(actual=dict(total=0),nilai_buku_aktual=None,clean=True,journals=journals,corrections=corrections)
-            with patch.object(correction,'session',lambda r:self.active),patch.object(correction.web,'_principal',principal),patch.object(correction.posting,'reconciliation',lambda c,a:state),patch.object(ui,'asset_context',lambda c,a:ui.asset_identity('AST-1','Mesin')):html=self.html(correction.detail(self.request,self.asset))
+            state=dict(actual=dict(total=0),nilai_buku_aktual=None,clean=True,held=None,book=None,journals=journals,corrections=corrections)
+            with patch.object(correction,'session',lambda r:self.active),patch.object(correction.web,'_principal',principal),patch.object(correction.posting,'book_state',lambda c,a:state),patch.object(ui,'asset_context',lambda c,a:ui.asset_identity('AST-1','Mesin')):html=self.html(correction.detail(self.request,self.asset))
             self.assertIn('data-asset-context',html);self.assertNotIn('Riwayat posting',html)
             self.assertEqual('Belum ada pembalik penyusutan.'in html,not corrections);self.assertEqual(html.count('<ol>'),html.count('</ol>'))
     def test_backend_control_flags_restrict_offered_accounts(self):

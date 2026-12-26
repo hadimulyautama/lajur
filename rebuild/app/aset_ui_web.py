@@ -179,6 +179,34 @@ def automation_panel(state):
     return body+'</details></section>'
 
 
+def schedule_panel(state,book,mode):
+    """Say which schedule applies before describing it: none, components, or the asset's own."""
+    from . import aset_projection110 as projection
+    if mode=='tanpa'and state['status']=='belum_aktif':
+        return '<section class="panel"><h2>Otomasi penyusutan</h2><p><strong>Tidak berlaku — Tanpa Penyusutan</strong></p><p>Sistem perusahaan tidak menjadwalkan atau membukukan penyusutan untuk aset ini.</p></section>'+components_panel(book,mode)
+    if not projection.by_component(book):return automation_panel(state)
+    body='<section class="panel"><h2>Otomasi penyusutan</h2><p><strong>Jadwal per komponen</strong></p><p>Setiap komponen mempunyai jadwal sendiri. Jadwal tingkat aset tidak dipakai lagi sejak aset ini disesuaikan.</p></section>'+components_panel(book,mode)
+    if state.get('jadwal_id'):
+        body+='<details class="asset-more"><summary>Jadwal tingkat aset sebelum penyesuaian</summary><p>Hanya berlaku untuk periode sebelum diambil alih jadwal komponen.</p>'+automation_panel(state)+'</details>'
+    return body
+
+
+def components_panel(book,mode):
+    from . import aset_projection110 as projection
+    if not projection.by_component(book):return ''
+    scheduled=mode=='dengan';labels=('Komponen','Perolehan','Akumulasi','Nilai buku')+(('Status','Mulai','Tanggal buku berikutnya')if scheduled else())
+    body='<section class="panel"><h2>Komponen aset</h2><div class="table-wrap"><table data-record-list><thead><tr>'+''.join('<th>'+x+'</th>'for x in labels)+'</tr></thead><tbody>'
+    for ordinal,c in enumerate(book['components']):
+        # A component that was never split off is the asset itself.
+        cells=[escape('Seluruh aset'if len(book['components'])==1 else c['name']),money(c['cost']),money(c['accumulated']),money(c['cost']-c['accumulated'])]
+        if scheduled:
+            status=projection.component_state(c);due=c['next']if status=='Terjadwal'else None
+            cells+=[status+(' '+escape(day(c['stop']))if c['stop']else''),escape(day(c['start']))if c['start']else'Belum ditetapkan',escape(day(due))if due else'Tidak ada']
+        body+=mobile.record_row(cells,labels=labels,row_key='komponen:'+str(ordinal))
+    pending=''if book['book_verified']else'<p>Nilai komponen belum mencakup sumber perbaikan yang menunggu rekonsiliasi.</p>'
+    return body+'</tbody></table></div>'+pending+'</section>'+mobile.SCRIPT
+
+
 def content_navigation(body):
     """The sidebar owns global list navigation; retain contextual object links."""
     if not formal():return body

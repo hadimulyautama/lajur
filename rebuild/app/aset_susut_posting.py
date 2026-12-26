@@ -144,6 +144,22 @@ def reconciliation(c,asset):
     return result
 
 
+def book_state(c,asset):
+    """Asset-level journals next to the canonical book, never one for the other.
+
+    An adjusted asset's value moves with its revisions, so subtracting the old
+    asset-level entries from the first recognition is not its current value.
+    """
+    from . import aset_projection110 as projection
+    result=reconciliation(c,asset);book=projection.canonical(c,asset);result['book']=book
+    if book is None:return result
+    result['nilai_buku_aktual']=book['book_value']if result['clean']and book['book_verified']else None
+    if not book['book_verified']and not result['held']:
+        result['held']=('Ada sumber perbaikan yang belum direkonsiliasi; nilai buku ditahan.'if book.get('pending_adjustment_source_count',0)>0
+            else'Pengakuan aset atau saldo jurnal belum terverifikasi; nilai buku ditahan.')
+    return result
+
+
 def _reconcile_return_book(result,summary):
     # Preserve the original depreciation and its mirrors; disposition is a
     # separate canonical journal effect, not extra depreciation.
