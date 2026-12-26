@@ -95,6 +95,19 @@ class Presentation(TestCase):
             self.assertTrue(any(t=='a'and a['href'].startswith('/pembelian-aset/dokumen/'+str(source[0]))for t,a in tags if a.get('href')))
             self.assertEqual([a['value']for t,a in tags if t=='input'and a.get('name')=='referensi'],[reference])
             self.assertEqual('dicatat dari pembelian PA-2026-000005'in html,explained)
+    def test_held_mapping_is_read_only_and_shows_the_saved_values(self):
+        profile=dict(akun_aset='A1',akun_dp='A2',akun_utang='L1',akun_beban=None,akun_akumulasi=None,referensi='Sumber lama')
+        state=dict(asset=dict(nama='Mesin',nomor='AST-1',mode='tanpa'),profile=profile,revision=1,choices=[],locked=False,core_locked=True,can_add_depreciation_accounts=True,held='Aset ini sudah disesuaikan.')
+        refused=dict(profile,akun_beban='E9',akun_akumulasi='A9',referensi='Isian ditolak')
+        for values in(None,refused):
+            html=self.html(settings.render(self.request,self.active,self.asset,state,values));main=html[html.index('data-asset-context'):];tags=Tags(main).tags
+            self.assertFalse([t for t,a in tags if t=='select'or t=='button'and'Simpan'in main]);self.assertTrue(any(t=='fieldset'and'disabled'in a for t,a in tags))
+            self.assertIn('Aset ini sudah disesuaikan.',main);self.assertIn('Sumber lama',main);self.assertNotIn('Isian ditolak',main);self.assertNotIn('E9',main);self.assertNotIn('Simpan akun aset',main)
+        html=self.html(settings.render(self.request,self.active,self.asset,state,refused,uncertain=True));self.assertIn('Kirim ulang isian',html);self.assertIn('value="E9"',html)
+    def test_only_proven_adjustment_facts_hold_the_mapping(self):
+        from app import aset_projection110 as projection
+        for book,held in((None,False),(dict(adjustment_revision=0,pending_adjustment_source_count=0),False),(dict(adjustment_revision=None,unreadable=True),False),(dict(adjustment_revision=2),True),(dict(adjustment_revision=0,pending_adjustment_source_count=1),True)):
+            with self.subTest(book=book),patch.object(projection,'canonical',lambda c,a:book):self.assertEqual(bool(settings.adjustment_hold(object(),self.asset)),held)
     def test_locked_account_names_are_full_readonly_text_with_hidden_contract(self):
         name='Peralatan produksi dan fasilitas untuk pengolahan hasil pertanian '+('& gudang '*20)
         profile=dict(akun_aset='A1',akun_dp='A2',akun_utang='L1',akun_beban=None,akun_akumulasi=None)

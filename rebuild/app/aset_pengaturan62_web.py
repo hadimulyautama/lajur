@@ -26,6 +26,17 @@ def source_line(source):
     from .aset_register_web import source_link
     return'<p class="asset-source"><span class="asset-field-label">Sumber pembelian</span> '+source_link(source)+'</p>'if source else''
 
+def adjustment_hold(conn,asset):
+    """Why the writer refuses every mapping change now, or '' when it still decides.
+
+    Reads the proven book only. An unproven book is no evidence either way.
+    """
+    from . import aset_projection110 as projection
+    book=projection.canonical(conn,asset)or{}
+    if(book.get('adjustment_revision')or 0)>0:return'Akun aset hanya dapat dibaca karena aset ini sudah disesuaikan.'
+    if(book.get('pending_adjustment_source_count')or 0)>0:return'Akun aset hanya dapat dibaca karena ada sumber perbaikan yang belum direkonsiliasi.'
+    return''
+
 def reference_note(reference,source):
     """Names the document a purchase-written reference points to; the saved text stays."""
     return'Referensi awal ini dicatat dari pembelian '+escape(source[1])+'.'if source and reference=='Pembelian '+str(source[0])else''
@@ -33,14 +44,17 @@ def reference_note(reference,source):
 def render(request,active,asset,state,v=None,*,error='',status=200,uncertain=False):
     profile=state['profile']or{};v=v if v is not None else dict(profile)
     v={k:(''if value is None else value)for k,value in v.items()};v.setdefault('permintaan',str(uuid4()));v.setdefault('revisi',str(state['revision']))
-    can_add=state.get('can_add_depreciation_accounts',False);core_locked=state.get('core_locked',state['locked']);locked=state['locked']and not can_add
+    held=''if uncertain else state.get('held','')
+    can_add=state.get('can_add_depreciation_accounts',False)and not held;core_locked=state.get('core_locked',state['locked'])or bool(held);locked=bool(held)or state['locked']and not can_add
+    # Read-only means the saved mapping, never a refused submission.
+    if held:v.update({k:profile.get(k)or''for k in(*[name for name,label in FIELDS],'referensi')})
     # Same rule as the writer: only Dengan Penyusutan needs the pair.
     item=state['asset'];mode=item.get('mode');depreciation_required=mode=='dengan';source=state.get('source');empty='Tidak diperlukan'if mode=='tanpa'else'Belum dipilih'
-    body=ui.asset_identity(item.get('nomor',''),item['nama'],mode)+'<section class="panel asset-form">'+source_line(source)+'<p>Pilih akun untuk aset ini. Menyimpan pemetaan tidak membuat jurnal, pembayaran, atau penyusutan.</p>'
+    body=ui.asset_identity(item.get('nomor',''),item['nama'],mode)+'<section class="panel asset-form">'+source_line(source)+('<p role="note">'+held+' Pemetaan dan jurnal yang tersimpan tetap.</p>'if held else'<p>Pilih akun untuk aset ini. Menyimpan pemetaan tidak membuat jurnal, pembayaran, atau penyusutan.</p>')
     body+='<p>Versi pemetaan: '+str(state['revision'])+'</p>'
-    if not state['choices']:body+='<p role="status">Belum ada akun aktif yang dapat dipilih. Tambahkan akun melalui menu Akun; pemetaan tersimpan tetap ditampilkan.</p>'
+    if not state['choices']and not held:body+='<p role="status">Belum ada akun aktif yang dapat dipilih. Tambahkan akun melalui menu Akun; pemetaan tersimpan tetap ditampilkan.</p>'
     if error:body+='<p role="alert">'+escape(error)+'</p>'
-    if locked:body+='<p role="note">Pemetaan terkunci karena aset sudah memiliki riwayat keuangan. Jurnal dan pemetaan historis tetap dipertahankan.</p>'
+    if locked and not held:body+='<p role="note">Pemetaan terkunci karena aset sudah memiliki riwayat keuangan. Jurnal dan pemetaan historis tetap dipertahankan.</p>'
     if can_add and mode=='tanpa':body+='<p role="note">Akun perolehan, uang muka dan utang tetap. Aset Tanpa Penyusutan tidak memerlukan akun penyusutan, jadi tidak ada yang perlu disimpan.</p>'
     elif can_add:body+='<p role="note">Akun perolehan, uang muka dan utang tetap. Anda dapat melengkapi akun penyusutan sebelum rencana atau pembukuan penyusutan dibuat. Ini tidak memulai penyusutan.</p>'
     if uncertain:body+=ui.recovery(base(asset)+'/status/'+v['permintaan'])
@@ -67,7 +81,10 @@ def render(request,active,asset,state,v=None,*,error='',status=200,uncertain=Fal
         current=v.get(name,'')
         if current and current not in shown:body+='<option value="'+escape(current,quote=True)+'" selected>Tersimpan: '+escape(current)+' — periksa status akun</option>'
         body+='</select></label>'
-    body+='<p>'+('Pilihan Dengan Penyusutan memerlukan kedua akun penyusutan. Memilih akun tidak memulai atau membukukan penyusutan.'if depreciation_required else'Untuk Tanpa Penyusutan, kedua akun penyusutan boleh dikosongkan bersama.'if mode=='tanpa'else'Penyusutan belum ditentukan. Kedua akun penyusutan baru wajib bila memilih Dengan Penyusutan.')+'</p><label>Referensi/alasan pemetaan<input name="referensi" value="'+escape(v.get('referensi',''),quote=True)+'" maxlength="240" required></label>'+('<p>'+note+'</p>'if(note:=reference_note(v.get('referensi',''),source))else'')+'<button>Simpan akun aset</button></fieldset>'
+    if held:
+        note=reference_note(v['referensi'],source)
+        body+='<div class="asset-readonly-field"><span class="asset-field-label">Referensi/alasan pemetaan</span><p class="asset-readonly">'+escape(v['referensi']or'Belum dicatat')+'</p></div>'+('<p>'+note+'</p>'if note else'')+'</fieldset>'
+    else:body+='<p>'+('Pilihan Dengan Penyusutan memerlukan kedua akun penyusutan. Memilih akun tidak memulai atau membukukan penyusutan.'if depreciation_required else'Untuk Tanpa Penyusutan, kedua akun penyusutan boleh dikosongkan bersama.'if mode=='tanpa'else'Penyusutan belum ditentukan. Kedua akun penyusutan baru wajib bila memilih Dengan Penyusutan.')+'</p><label>Referensi/alasan pemetaan<input name="referensi" value="'+escape(v.get('referensi',''),quote=True)+'" maxlength="240" required></label>'+('<p>'+note+'</p>'if(note:=reference_note(v.get('referensi',''),source))else'')+'<button>Simpan akun aset</button></fieldset>'
     if core_locked and not locked and not uncertain:
         for k in ('akun_aset','akun_dp','akun_utang'):body+='<input type="hidden" name="'+k+'" value="'+escape(v.get(k,''),quote=True)+'">'
     if uncertain:
@@ -82,7 +99,7 @@ def detail(request:Request,asset:UUID):
     with web._principal(active,read_snapshot=True)as c:
         try:state=domain.facts(c,asset)
         except domain.Invalid as exc:raise HTTPException(404,'Aset atau pemetaan tidak dapat diakses.')from exc
-        state['source']=purchase_source(c,asset)
+        state['source']=purchase_source(c,asset);state['held']=adjustment_hold(c,asset)
     return render(request,active,asset,state)
 
 @router.post('/aset-tetap/{asset}/akun')
@@ -92,7 +109,7 @@ def save(request:Request,asset:UUID,data=Depends(browser_form)):
     with web._principal(active,read_snapshot=True)as c:
         try:state=domain.facts(c,asset)
         except domain.Invalid as exc:raise HTTPException(404,'Aset atau pemetaan tidak dapat diakses.')from exc
-        state['source']=purchase_source(c,asset)
+        state['source']=purchase_source(c,asset);state['held']=adjustment_hold(c,asset)
     try:v,payload=domain.parse(data)
     except ValueError as exc:return render(request,active,asset,state,raw,error=str(exc),status=422)
     if not gate.writable():return render(request,active,asset,state,raw,error='Penyimpanan sedang dinonaktifkan. Isian tetap.',status=503)
@@ -100,7 +117,7 @@ def save(request:Request,asset:UUID,data=Depends(browser_form)):
         with web._principal(active)as c:domain.save(c,asset,v,payload)
     except(ValueError,psycopg.Error)as exc:
         uncertain=isinstance(exc,psycopg.OperationalError)
-        held='Tidak ada perubahan yang disimpan: akun perolehan terkunci dan akun penyusutan kosong. Isian tetap.'if state.get('core_locked')and not payload['akun_beban']else'Pemetaan ditahan. Periksa akun aktif, pemakaian akun kontrol dan revisi. Isian tetap.'
+        held='Tidak ada perubahan yang disimpan.'if state['held']else'Tidak ada perubahan yang disimpan: akun perolehan terkunci dan akun penyusutan kosong. Isian tetap.'if state.get('core_locked')and not payload['akun_beban']else'Pemetaan ditahan. Periksa akun aktif, pemakaian akun kontrol dan revisi. Isian tetap.'
         return render(request,active,asset,state,raw,error='Hasil belum pasti; periksa akun aset.'if uncertain else held,status=503 if uncertain else 409,uncertain=uncertain)
     return RedirectResponse('/aset-tetap/'+str(asset),303)
 
