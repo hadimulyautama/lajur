@@ -160,6 +160,8 @@ fn known_business_message(message: &str) -> Option<Failure> {
             ("conflict","","Tagihan memiliki riwayat pembayaran. Tangani pembayaran melalui riwayatnya sebelum mengoreksi tagihan; alokasi tidak dipindahkan otomatis."),
         "Dokumen memiliki riwayat lanjutan; tangani transaksi terkait dahulu" =>
             ("conflict","","Dokumen memiliki transaksi lanjutan. Buka riwayat dan tangani transaksi terkait dahulu."),
+        "Pilih akun laba pelepasan aktif yang terpisah dari akun kontrol" =>
+            ("validation","input.gain_account","Kredit pemasok melebihi nilai buku unit. Pilih akun laba pelepasan yang aktif, terinci, dan terpisah dari akun lain pada retur ini."),
         "Refund melampaui kredit pemasok tersedia" =>
             ("insufficient_source","input.amount_minor","Refund melampaui kredit pemasok yang masih tersedia."),
         "Ada aktivitas stok setelah retur asal; koreksi berantai belum tersedia" =>
@@ -408,6 +410,7 @@ mod failure_tests {
     fn purchasing_limits_are_clear_without_publishing_private_diagnostics(){
         let cost=known_business_message("Metode biaya persediaan belum aktif; retur tidak menebak nilai stok").unwrap();
         assert_eq!(cost.code,"stock_dependency");
+        let gain=known_business_message("Pilih akun laba pelepasan aktif yang terpisah dari akun kontrol").unwrap();assert_eq!(gain.field,"input.gain_account");
         let refund=known_business_message("Refund melampaui kredit pemasok tersedia").unwrap();assert_eq!(refund.field,"input.amount_minor");
         assert!(known_business_message("Refund melampaui kredit pemasok tersedia INTERNAL SECRET").is_none());
     }

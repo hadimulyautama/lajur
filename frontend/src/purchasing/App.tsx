@@ -4,6 +4,7 @@ import {SourceDocument226} from './SourceDocument226';
 import {usePurchaseNavigation} from './usePurchaseNavigation';
 import {purchaseParent,returnOrigin} from './purchase-stage';
 import {useKnownKind} from './knownKind';
+import {keepsReport,reportEntry} from './reportEntry';
 import {assetStage,usePaymentSources} from './assetContext';
 import {originHref,sourceReturn,withOrigin} from '../supplier-money/navigation';
 import {usePurchaseShellGuard} from './usePurchaseShellGuard';
@@ -70,7 +71,7 @@ function List({session,kind,onAccessLost}:{session:Session;kind:Kind;onAccessLos
  const render=(r:Schema['PurchaseDocumentSummary']):TransactionRow=>({id:r.document_id,date:r.date,name:r.supplier.label,number:r.number,amount:r.total_minor,status:status(r),hint:r.kind==='invoice'?(r.origin==='direct'?'Tagihan langsung':'Dari penerimaan')+' · '+r.source_number+partial(r):(r.kind==='refund'?'Retur ':r.origin==='asset'?'Aset tetap · Tagihan ':'Tagihan ')+r.source_number+partial(r),...r.origin==='direct'?{href:r.detail_path}:{to:'/dokumen/'+r.document_id}});
  const action=kind==='invoice'?<div className="receiving-actions"><a className="btn btn-outline-secondary" href="/pembelian/tagihan/baru">＋ Tagihan langsung</a>{supplierMoney()&&<Link className="btn btn-outline-secondary" to="/uangsupplier/baru/direct_goods_advance?from=/pembelian/penyelesaian/tagihan">＋ DP pembelian langsung</Link>}<Link className="btn btn-primary" to="/sumber/invoice" state={here}>Tagih penerimaan</Link></div>:<Link className="btn btn-primary" to={'/sumber/'+kind} state={here}>＋ {kind==='return'?'Catat retur':'Terima refund'}</Link>;
  const refunds=kind==='return'&&<Link className="btn btn-outline-secondary" to="/refund">Riwayat refund</Link>;
- return <PagedTransactions identity={[...scope(session),'documents',kind]} titleRole="page" title={kind==='refund'?'Riwayat refund':labels[kind]+' Pembelian'} description={kind==='invoice'?'Tagihan langsung dan dari penerimaan berada dalam daftar yang sama.':kind==='return'?'Nilai barang yang dikembalikan menjadi kredit pemasok sampai uangnya diterima.':'Uang yang sudah diterima dari pemasok atas retur.'} action={refunds?<div className="receiving-actions">{refunds}{session.capabilities.write&&action}</div>:session.capabilities.write?action:undefined} empty="Belum ada transaksi yang cocok." onAccessLost={onAccessLost}
+ return <PagedTransactions identity={[...scope(session),'documents',kind]} titleRole="page" title={kind==='refund'?'Riwayat refund':labels[kind]+' Pembelian'} description={kind==='invoice'?'Tagihan langsung dan dari penerimaan berada dalam daftar yang sama.':kind==='return'?'Nilai barang dan aset tetap yang dikembalikan menjadi kredit pemasok sampai uangnya diterima.':'Uang yang sudah diterima dari pemasok atas retur barang dan aset tetap.'} action={refunds?<div className="receiving-actions">{refunds}{session.capabilities.write&&action}</div>:session.capabilities.write?action:undefined} empty="Belum ada transaksi yang cocok." onAccessLost={onAccessLost}
   load={(q,page,size,signal)=>call<Schema['PurchaseDocumentPage']>('/documents?'+new URLSearchParams({kind,q,page:String(page),per_page:String(size)}),session,signal)} row={render}/>;
 }
 function Sources({session,onAccessLost}:{session:Session;onAccessLost:()=>void}){
@@ -147,7 +148,7 @@ function Detail({session,onAccessLost}:{session:Session;onAccessLost:()=>void}){
  const billed=(item?:Schema['PurchaseSourceItem'],quantity?:string)=>item&&item.quantity===quantity?' · '+rupiah(item.value_minor):'';
 
  const pay=<>{session.capabilities.write&&d.actions.pay.allowed&&<a className="btn btn-primary" href={'/pembelian/tagihan/'+id+'/bayar'}>Catat pembayaran</a>}{session.capabilities.write&&d.actions.pay.allowed&&supplierMoney()&&<Link className="btn btn-outline-secondary" to={'/uangsupplier/baru/batch_payment?'+new URLSearchParams({supplier:s.supplier.value,invoice:id!,nomor:s.number,from:'/pembelian/penyelesaian/dokumen/'+id})}>Bayar bersama tagihan lain</Link>}</>;
- const facts=<section className="receiving-section"><dl className="receiving-facts"><div><dt>{invoice?'Tanggal faktur':s.kind==='return'?'Tanggal dikembalikan':'Tanggal diterima'}</dt><dd>{date(s.date)}</dd></div><div><dt>{invoice?'Penerimaan':s.kind==='return'?'Tagihan':'Retur'}</dt><dd><SourceDocument226 source={source}/></dd></div><>{source.warehouse&&<div><dt>Gudang</dt><dd>{source.warehouse.label}</dd></div>}</>{record.input.kind==='invoice'&&<><div><dt>Nomor faktur pemasok</dt><dd>{record.input.vendor_number}</dd></div><div><dt>Jatuh tempo</dt><dd>{record.input.due_on?date(record.input.due_on):'Belum ditentukan'}</dd></div></>}<div><dt>Referensi</dt><dd>{record.input.reference||'—'}</dd></div></dl>
+ const facts=<section className="receiving-section"><dl className="receiving-facts"><div><dt>{invoice?'Tanggal faktur':s.kind==='return'?'Tanggal dikembalikan':'Tanggal diterima'}</dt><dd>{date(s.date)}</dd></div><div><dt>{invoice?'Penerimaan':s.kind==='return'?'Tagihan asal':'Retur asal'}</dt><dd><SourceDocument226 source={source}/></dd></div><>{source.warehouse&&<div><dt>Gudang</dt><dd>{source.warehouse.label}</dd></div>}</>{record.input.kind==='invoice'&&<><div><dt>Nomor faktur pemasok</dt><dd>{record.input.vendor_number}</dd></div><div><dt>Jatuh tempo</dt><dd>{record.input.due_on?date(record.input.due_on):'Belum ditentukan'}</dd></div></>}<div><dt>Referensi</dt><dd>{record.input.reference||'—'}</dd></div></dl>
    {record.input.kind!=='refund'&&<div className="receiving-items">{record.input.items.map(i=>{const item=source.items.find(x=>x.order_item_id===i.order_item_id);return <div key={i.order_item_id}><strong>{item?.label??'Barang sumber'}</strong><span>{amount(i.quantity)} {item?.unit}{billed(item,i.quantity)}</span></div>;})}</div>}
    <div className="receiving-actions">{documentAction('update','Ubah','ubah')}{documentAction('delete','Hapus','hapus')}{documentAction('duplicate','Duplikat','duplikat')}{write&&d.actions.create_return.allowed&&<Link className="btn btn-outline-secondary" to={'/baru/return/'+id} state={{returnTo:'/dokumen/'+id,parent:location.state??undefined}}>Catat retur</Link>}</div>
    {invoice&&active&&d.actions.create_return.allowed&&s.remaining_minor!=='0'&&<p className="muted">Retur tidak otomatis mengurangi utang ini.</p>}
@@ -174,6 +175,9 @@ function Workspace({session}:{session:Session}){
  const known=useKnownKind(session,location.pathname,evidence?.kind);
  const fallback=purchaseParent(location.pathname,evidence?.kind??known);
  const origin=location.state?.returnTo;
+ // Only the list Laporan opened returns there; deeper pages keep their own parent.
+ const report=useRef(reportEntry(document.referrer,window.location.origin,location.pathname));
+ if(!keepsReport(location.pathname))report.current=undefined;
  const payment=usePaymentSources(session,location.pathname);
  // One payment settles one bill, which is also where its own Kembali and Batal lead.
  const bill=payment?.summary.kind==='single_payment'?payment.sources[0]?.source_path:undefined;
@@ -181,12 +185,12 @@ function Workspace({session}:{session:Session}){
  // An advance or allocation opened from a bill returns to that bill; its form returns to the document first.
  const moneyFrom=location.pathname.startsWith('/dp/dokumen/')?new URLSearchParams(location.search).get('from'):null;
  const advanceBack=/\/(?:ubah|hapus)$/.test(location.pathname)?withOrigin(fallback,moneyFrom):originHref(moneyFrom)??undefined;
- const back=returnOrigin(location.pathname,location.search)??(moneyFrom&&advanceBack?advanceBack:moneyReturn?(moneyReturn.outsideWorkspace?moneyReturn.path:'/pembelian/penyelesaian'+moneyReturn.path):!mode.test(location.pathname)&&parentPath(location,'')?'/pembelian/penyelesaian'+parentPath(location,''):fallback);
+ const back=(report.current?.list===location.pathname?report.current.href:undefined)??returnOrigin(location.pathname,location.search)??(moneyFrom&&advanceBack?advanceBack:moneyReturn?(moneyReturn.outsideWorkspace?moneyReturn.path:'/pembelian/penyelesaian'+moneyReturn.path):!mode.test(location.pathname)&&parentPath(location,'')?'/pembelian/penyelesaian'+parentPath(location,''):fallback);
  // Within this workspace the header's Kembali keeps the parent's own list and filter.
  useEffect(()=>{
   const link=document.getElementById('page-back');if(!link)return;
   const click=(e:MouseEvent)=>{
-   if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!/^\/(?:sumber|dokumen|baru\/(?:invoice|return|refund))\//.test(location.pathname))return;
+   if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!/^\/(?:refund$|(?:sumber|dokumen|baru\/(?:invoice|return|refund))\/)/.test(location.pathname))return;
    const to=link.getAttribute('href')??'',root='/pembelian/penyelesaian/';if(!to.startsWith(root))return;
    e.preventDefault();navigate(to.slice(root.length-1),{state:mode.test(location.pathname)?location.state:parentState(location.state)});
   };

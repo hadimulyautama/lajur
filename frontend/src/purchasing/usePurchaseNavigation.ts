@@ -35,13 +35,15 @@ export function usePurchaseNavigation({family,pathname,identity,evidence,back,as
     const text=shell.querySelector('[data-purchase-context]');
     if(text)text.textContent=[context,action].filter(Boolean).join(' / ');
     const crumbs=shell.querySelector('#page-breadcrumb');
-    const nested=Boolean(action)||pathname.startsWith('/dp/pesanan/')||pathname==='/uangsupplier';
+    const fromReport=back.split('?')[0]==='/laporan';
+    const nested=Boolean(action)||pathname.startsWith('/dp/pesanan/')||pathname==='/uangsupplier'||fromReport;
     const target=back==='/pembelian?tab=pemesanan'&&!allowed.has('pemesanan')?'/pembelian':back;
     // One level deeper than goods, so the page itself takes a short name.
-    const leafText=inAsset&&action&&pathname.startsWith('/uangsupplier')?action.replace('dokumen','pembayaran'):[context,action].filter(Boolean).join(' / ');
+    const leafText=inAsset&&pathname.startsWith('/baru/return/')?'Catat retur':inAsset&&action&&pathname.startsWith('/uangsupplier')?action.replace('dokumen','pembayaran'):[context,action].filter(Boolean).join(' / ');
     if(crumbs){
       const items:HTMLLIElement[]=[];
-      if(nested){
+      if(fromReport){const li=document.createElement('li'),text=document.createElement('span');text.textContent='Laporan';li.append(text);items.push(li);}
+      else if(nested){
         const parent=document.createElement('li');
         // The immediate parent is already offered by Back. Keep its breadcrumb
         // label; link only a genuinely different higher ancestor.

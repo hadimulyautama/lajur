@@ -1,6 +1,6 @@
 """Authenticated metadata-only catalogue. No ledger queries or report activation."""
 from html import escape
-import json
+import json,os
 from uuid import UUID
 from fastapi import APIRouter,HTTPException,Request
 from . import web,frontend_assets,faktur_jasa_web,persediaan_gate,dokumen_biaya_gate,biaya_terutang
@@ -19,15 +19,19 @@ DESCRIPTORS=(
  ('kas-bank','Kas & Bank','Kas & Bank','Saldo dan mutasi rekening perusahaan.','/kas-bank','posting'),
  ('piutang','Piutang Pelanggan','Penjualan','Piutang dan jatuh tempo pelanggan.','/penjualan/piutang','sales'),
  ('utang','Utang Pemasok','Pembelian','Kewajiban pemasok dan kontrol buku besar.','/pembelian/utang','inventory'),
+ ('retur-pembelian','Retur Pembelian','Pembelian','Barang dan aset tetap yang dikembalikan beserta sisa kredit pemasoknya.','/pembelian/penyelesaian/retur','purchasing'),
+ ('refund-pembelian','Refund Pemasok','Pembelian','Uang yang diterima dari pemasok atas retur barang dan aset tetap.','/pembelian/penyelesaian/refund','purchasing'),
  ('utang-biaya','Saldo Utang Biaya','Biaya','Saldo pengakuan dan pembayaran per item biaya.','/biaya/dokumen/laporan','expense'),
  ('utang-biaya-lama','Saldo Biaya Terdahulu','Biaya','Laporan biaya dari format sebelumnya.','/biaya-terutang/laporan','legacy_expense'),
  ('kartu-stok','Kartu Stok','Persediaan','Riwayat kuantitas dan nilai per barang dan gudang.','/persediaan/kartu-stok','inventory'),
 )
 
 def reports(request):
- from . import jurnal_umum_gate,canonical_reports_web
- flags=dict(canonical_reports=web._posting_enabled()and canonical_reports_web.available(),posting=web._posting_enabled(),journal=web._posting_enabled()and jurnal_umum_gate.configured(),sales=faktur_jasa_web.enabled(),inventory=persediaan_gate.enabled(),expense=dokumen_biaya_gate.enabled(),legacy_expense=biaya_terutang.enabled())
+ from . import jurnal_umum_gate,canonical_reports_web,purchasing_web
+ flags=dict(canonical_reports=web._posting_enabled()and canonical_reports_web.available(),posting=web._posting_enabled(),journal=web._posting_enabled()and jurnal_umum_gate.configured(),sales=faktur_jasa_web.enabled(),inventory=persediaan_gate.enabled(),purchasing=os.getenv('LAJUR_PURCHASING69_ENABLED')=='1',expense=dokumen_biaya_gate.enabled(),legacy_expense=biaya_terutang.enabled())
  def mounted(path):
+  # One workspace route serves every purchasing list.
+  if path.startswith(purchasing_web.BASE+'/'):path=purchasing_web.BASE+'/{rest:path}'
   return any('GET'in getattr(route,'methods',())and getattr(route,'path','')==path for route in request.app.routes)
  return [dict(id=i,title=t,category=c,description=d,href=h)for i,t,c,d,h,f in DESCRIPTORS if flags[f]and mounted(h)]
 

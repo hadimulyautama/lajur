@@ -29,5 +29,7 @@ class ReportSeparation(unittest.TestCase):
   descriptors={row[0]:row[4]for row in report_catalog_web.DESCRIPTORS}
   self.assertEqual(descriptors['utang'],'/pembelian/utang')
   self.assertEqual(descriptors['jurnal-umum'],'/jurnal-umum')
-  self.assertEqual(len(descriptors),12)
+  self.assertEqual(descriptors['retur-pembelian'],'/pembelian/penyelesaian/retur')
+  self.assertEqual(descriptors['refund-pembelian'],'/pembelian/penyelesaian/refund')
+  self.assertEqual(len(descriptors),14)
 if __name__=='__main__':unittest.main()

@@ -66,6 +66,11 @@ class Host110(unittest.TestCase):
   self.session.side_effect=HTTPException(401,'Sesi tidak tersedia.')
   self.assertEqual(self.get().status_code,401)
   with patch.object(web,'_posting_enabled',return_value=False):self.assertEqual(self.get().status_code,404)
+ def test_purchase_returns_and_refunds_follow_their_own_feature(self):
+  for gate in('1','0'):
+   with self.subTest(gate=gate),patch.dict(os.environ,LAJUR_PURCHASING69_ENABLED=gate):
+    page=self.get('/laporan?kategori=Pembelian').text if gate=='1'else self.get().text
+    for path in('/pembelian/penyelesaian/retur','/pembelian/penyelesaian/refund'):self.assertEqual('<a href="'+path+'">'in page,gate=='1')
  def test_disabled_descriptors_excluded_even_when_route_mounted(self):
   from starlette.requests import Request
   request=Request({'type':'http','app':app,'headers':[]})
