@@ -29,6 +29,8 @@ app.include_router(pwa_router)
 app.add_exception_handler(StarletteHTTPException, pemulihan_web.http_error)
 app.add_exception_handler(RequestValidationError, pemulihan_web.validation_error)
 app.include_router(router)
+from .akun_console.presentation.endpoints import router as akun_console_router
+app.include_router(akun_console_router)
 app.include_router(kas_bank_router)
 from .rekonsiliasi_bank_web import router as rekonsiliasi_bank_router
 app.include_router(rekonsiliasi_bank_router)
